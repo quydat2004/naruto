@@ -137,6 +137,7 @@ Shader "Leaf/InkAndSun"
    #pragma fragment shadowFrag
    float3 _LightDirection;
    float4 depth(App a):SV_POSITION {
+    UNITY_SETUP_INSTANCE_ID(a);
     float3 p=TransformObjectToWorld(a.vertex.xyz);
     float3 n=TransformObjectToWorldNormal(a.normal);
     float4 c=TransformWorldToHClip(ApplyShadowBias(p,n,_LightDirection));
@@ -154,7 +155,7 @@ Shader "Leaf/InkAndSun"
   {
    Name "Depth"
    Tags { "LightMode"="DepthOnly" }
-   ColorMask R ZWrite On Cull Off
+   ColorMask 0 ZWrite On Cull Off
    HLSLPROGRAM
    #pragma vertex mainVert
    #pragma fragment zpass

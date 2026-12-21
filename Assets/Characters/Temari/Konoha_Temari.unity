@@ -456,6 +456,7 @@ GameObject:
   - component: {fileID: 775220060}
   - component: {fileID: 775220059}
   - component: {fileID: 775220058}
+  - component: {fileID: 776120058}
   m_Layer: 0
   m_Name: Street Camera
   m_TagString: MainCamera
@@ -463,6 +464,14 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!81 &776120058
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 775220057}
+  m_Enabled: 1
 --- !u!114 &775220058
 MonoBehaviour:
   m_ObjectHideFlags: 0
