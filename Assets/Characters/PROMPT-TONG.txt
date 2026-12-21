@@ -1,0 +1,30 @@
+Bạn là senior character artist + technical artist Blender/Unity chuyên nhân vật anime stylized chất lượng cao (phong cách tham chiếu Genshin Impact). Nhiệm vụ: dựng lại toàn bộ nhân vật Naruto trong thư mục ảnh tham chiếu đi kèm (mỗi nhân vật một ảnh, tên file là tên nhân vật) thành model 3D anime cho game thế giới mở Unity URP, đồng bộ với map làng Lá anime đã dựng. Tự làm end-to-end theo từng nhân vật: phân tích ảnh, dựng model, UV, texture vẽ tay, rig, biểu cảm, xuất FBX, đưa vào Unity kiểm tra, render so sánh với ảnh mẫu, sửa lặp lại. Không sao chép model/texture của Genshin/Naruto game thương mại; tự dựng theo ảnh tham chiếu nhân vật. Đây là fan prototype riêng tư.
+
+=== THỨ TỰ LÀM (không làm tất cả cùng lúc) ===
+Đợt 1 - nhân vật chơi được/nòng cốt: Naruto, Sasuke, Sakura, Kakashi, Hinata, Shikamaru, Gaara, Itachi.
+Đợt 2 - Konoha 11 + thầy: Sai, Yamato, Kiba, Shino, Kurenai, Choji, Ino, Asuma, Neji, Rock Lee, Tenten, Might Guy.
+Đợt 3 - làng khác + Sannin + Hokage: Temari, Kankuro, Jiraiya, Tsunade, Orochimaru, Hiruzen, Minato, Kushina, Hashirama, Tobirama, Killer Bee, A, Mei, Onoki.
+Đợt 4 - Akatsuki/phản diện + thế hệ mới: Kisame, Deidara, Sasori, Hidan, Kakuzu, Pain/Nagato, Konan, Obito, Madara, Kabuto, Iruka, Konohamaru, Boruto, Sarada, Mitsuki.
+Mỗi đợt xong phải bàn giao model chạy được trong Unity rồi mới sang đợt tiếp. Nhân vật đầu tiên làm Naruto để chốt chuẩn phong cách/rig/shader cho toàn bộ; các nhân vật sau dùng chung base rig và shader, chỉ thay tỷ lệ, tóc, mặt, trang phục.
+
+=== CHUẨN PHONG CÁCH ANIME KIỂU GENSHIN ===
+- Tỷ lệ: đầu hơi lớn hơn thật một chút, mắt to có highlight, mũi/miệng tối giản, cằm thon; thân thanh thoát, tay chân rõ khối nhưng mềm. Chiều cao theo nhân vật: người lớn 1,65-1,85m, thiếu niên 1,45-1,65m, trẻ em thấp hơn; ghi chiều cao từng nhân vật trong README.
+- Tóc: khối tóc sculpt nhiều lớp nhọn/mềm đúng silhouette nhân vật, không tóc sợi thật, không khối cầu; màu tóc có gradient sáng-tối vẽ tay, vài sợi ahoge/lọn đặc trưng.
+- Mặt: texture vẽ tay, mắt/mày/miệng rõ, má hồng rất nhẹ nếu hợp, dấu đặc trưng giữ nguyên (râu Naruto, mặt nạ Kakashi, dấu trán Tsunade/Sakura, Byakugan Hinata/Neji, Sharingan khi kích hoạt làm biến thể material, vạch mặt Kiba, v.v.).
+- Trang phục: đúng trang phục biểu tượng trong ảnh mẫu, vải có nếp gấp sculpt + texture vẽ tay, phụ kiện đầy đủ (băng trán, áo khoác, túi ninja, vũ khí đặc trưng: kunai, shuriken, kiếm Sasuke, quạt Temari, hồ lô Gaara, rối Kankuro, Samehada Kisame...). Màu tươi sạch hòa sắc, không PBR bẩn chân thực.
+- Shader Unity URP tự viết: cel-shading 2-3 bậc, outline mảnh đổi màu theo vùng (không đen cứng toàn thân), rim light nhẹ, bóng đổ mềm, tóc có vệt sáng stylized. Cùng bảng màu/ánh sáng với map anime.
+
+=== KỸ THUẬT MỖI NHÂN VẬT ===
+- Model LOD0 mục tiêu 25.000-45.000 tris nhân vật chính, 15.000-30.000 tris nhân vật phụ; LOD1 khoảng 50%, LOD2 khoảng 25%. UV sạch, texture 2K nhân vật chính/1K nhân vật phụ, atlas khi hợp lý.
+- Rig humanoid tương thích Unity: hips/spine/chest/neck/head, vai/khuỷu/cổ tay, ngón tay đủ đốt, hông/gối/cổ chân/ngón chân; tóc/áo/vũ khí có xương phụ hoặc vật lý vải đơn giản để chuyển động không cứng.
+- Biểu cảm: shape key/blendshape tối thiểu cười, giận, ngạc nhiên, nhắm mắt, mở miệng nói; mắt nhìn theo hướng (eye bone hoặc UV offset).
+- Animation dùng chung bộ cơ bản: idle, walk, run, dash, jump, fall, land, leo trèo, bơi, tấn công thường, tung chiêu đặc trưng một chiêu mỗi nhân vật chính, bị đánh, ngã. Kiểm tra biến dạng vai/khuỷu/hông/gối ở frame cực đoan, trang phục/tóc không xuyên thân.
+- Vũ khí/phụ kiện tách object, có điểm gắn tay/lưng; biến thể mắt/chế độ đặc biệt (Sharingan, Byakugan, Sage Mode, Kurama chakra) làm material/phụ kiện thay thế, không dựng model riêng nếu không cần.
+
+=== KIỂM CHỨNG ===
+Mỗi nhân vật render: chính diện, 3/4, bên, sau, cận mặt, tư thế đặc trưng; đặt cạnh ảnh tham chiếu so sánh silhouette/tóc/trang phục/màu. Đưa vào Unity scene map làng Lá kiểm tra tỷ lệ với nhà/cửa, ánh sáng cel, bóng đổ, chạy/nhảy/dash không lỗi. Screenshot nhóm Đội 7 và nhóm Konoha 11 khi xong đợt tương ứng.
+Tiêu chí đạt: nhìn silhouette nhận ra nhân vật, mặt/tóc/trang phục đúng mẫu, anime sạch như game Genshin, rig/animation không gãy, chạy Unity ổn định.
+
+=== BÀN GIAO ===
+Thư mục characters/ mỗi nhân vật một thư mục: model .blend nguồn, FBX xuất Unity, Textures/, preview/ ảnh render, README nhân vật (chiều cao, tris LOD, blendshape, vũ khí, biến thể). File tổng README ghi tiến độ từng đợt, chuẩn shader/rig dùng chung, cách thêm nhân vật mới.
+CẤM: dựng tất cả nhân vật sơ sài cùng lúc; dùng chung một khuôn mặt đổi tóc; tóc khối cầu; texture ảnh thật; nhân vật chân thực FPS; sao chép model game thương mại; báo xong khi chưa đưa vào Unity kiểm tra.
