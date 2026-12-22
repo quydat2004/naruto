@@ -1,83 +1,116 @@
-# Naruto Open-World Anime (Fan Prototype — Unity URP + Blender)
+# Naruto Open World — Game Thế Giới Mở Anime (Unity URP • Windows64)
 
-Dự án fan game cá nhân thể loại hành động thế giới mở anime stylized (phong cách tham chiếu Genshin Impact) xây dựng bằng **Unity 2022.3.62f3 (URP 14.0.12)** và **Blender 5.2.3 LTS**, nhắm tới bản build độc lập **Windows64**.
-
-> **Lưu ý phạm vi**: Toàn bộ hệ thống game được thi công theo từng cổng kiểm chứng (Giai đoạn 0 → 7). Phần duy nhất chừa lại cho giai đoạn cuối là **phụ đề/sub hội thoại & lồng tiếng kèm sub** (`TODO_SUBTITLE`).
+> **Fan game cá nhân** phong cách anime stylized (Unity **2022.3.62f3** + URP **14.0.12** + Blender **5.2.3 LTS**). Toàn bộ nhân vật Đội 7, shader cel/nước/fog, chunk thế giới mở, biểu tượng game và nhạc nền/SFX đều được tự dựng hoặc tự tổng hợp, **không sao chép tài sản thương mại**.
 
 ---
 
-## 1. Tiến độ theo cổng (Gates)
-
-| Giai đoạn | Nội dung | Trạng thái | Báo cáo / Tài liệu |
-|---|---|---|---|
-| **Gate 0 (Nền tảng URP)** | Bật URP toàn cục, nén 63/63 texture BC7, sửa `InkForward`/C#, AudioListener, build Win64 | **Hoàn tất** | Commit `74a3d9f` |
-| **Giai đoạn 0 (Tối ưu & Chuẩn đo)** | 3 mức chất lượng Thấp/Trung bình/Cao, `Leaf/StreetLit`, bóng 1 mặt, đo chuẩn Win64 30s+60s đạt **>140–200 FPS** trên Intel UHD | **Hoàn tất** | [Gate0_Performance_Report.md](Docs/Gate0_Performance_Report.md) |
-| **Giai đoạn 1** | Dựng lại Naruto Shippuden 166cm mẫu chuẩn anime trong Blender + shader cel/SDF + animation (chờ duyệt) | Tiếp theo | — |
-| **Giai đoạn 2** | Đội 7 (Sasuke 168 / Sakura 161 / Kakashi 181) & nâng cấp 49 nhân vật + hệ thống đổi đội 4 người | Chờ Gate 1 | — |
-| **Giai đoạn 3** | Thế giới mở 4.000×4.000m (Konoha trung tâm + các làng, chunk 250m, LOD, đường liên thông, thời tiết) | Chờ Gate 2 | — |
-| **Giai đoạn 4** | Bản đồ khám phá Fog of War (texture 2048×2048, lưu nhị phân, world map phím M, fast travel) | Chờ Gate 3 | — |
-| **Giai đoạn 5** | Lối chơi cốt lõi (di chuyển ninja, chiến đấu, AI kẻ địch/boss, NPC, nhiệm vụ chính/phụ, cutscene không sub) | Chờ Gate 4 | — |
-| **Giai đoạn 6** | Hệ thống game hoàn chỉnh (Menu, kinh tế ryo, kỹ năng, Save/Load nhiều slot, Cài đặt, Âm thanh) | Chờ Gate 5 | — |
-| **Giai đoạn 7** | QA tổng thể, cân bằng, tối ưu build Windows64 độc lập & bàn giao | Chờ Gate 6 | — |
+## 1. Cách Mở & Chơi Ngay Bản Build Windows64 Độc Lập
+1. Chạy trực tiếp tệp: **`Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe`** *(hoặc mở project bằng Unity `2022.3.62f3`, chạy menu `Tools → Naruto → Gate 7 - Run Full QA Audit & Build Final Windows64 Release` để tự build lại)*.
+2. Game khởi động tại **Menu Chính (`MainMenu`)**:
+   - **Chơi Mới (New Game):** Bắt đầu tại cổng Nam Làng Lá Konoha với Đội 7 (Naruto, Sasuke, Sakura, Kakashi), bản đồ phủ sương Fog of War tối hoàn toàn ngoại trừ vùng nhỏ quanh Konoha.
+   - **Tiếp Tục / Tải Game (3 Ô Lưu):** Khôi phục chính xác vị trí, đội hình, nhiệm vụ, Ryo, kỹ năng, trang bị và toàn bộ sương bản đồ đã mở.
+   - **Cài Đặt:** Chọn sẵn mức đồ họa **Thấp** (tối ưu cho Intel UHD 1080p ~36–50 FPS), **Trung bình (MSAA 2x)** hoặc **Cao (MSAA 4x)**, độ khó **Dễ / Thường / Khó**, âm lượng, VSync, FPS cap và **Giảm rung/chớp cho người nhạy cảm**.
 
 ---
 
-## 2. Cấu trúc thư mục dự án
+## 2. Hướng Dẫn Điều Khiển (Bàn Phím, Chuột & Tay Cầm)
+| Hành động | Bàn phím & Chuột | Tay cầm (Gamepad) |
+|---|---|---|
+| Di chuyển | `W / A / S / D` hoặc Mũi tên | Cần trái (Left Stick) |
+| Chạy nhanh & **Leo tường/vách đá bằng Chakra** | Giữ `Left Shift` | Nút bấm cần trái (`L3`) |
+| Nhảy / Nhảy kép | `Space` | Nút `A` / `Cross` |
+| **Chạy trên mặt nước / Bơi** | Chạy xuống nước khi còn Chakra (hết Chakra tự chuyển sang Bơi) | Tự động theo Chakra |
+| Xoay & Thu phóng Camera | Giữ `Chuột Phải` + kéo • Cuộn chuột | Cần phải |
+| Combo 3 đòn thường / Đòn nặng / Ném Kunai | `Chuột Trái` (hoặc `J`) / `K` / `R` | `X` / `Y` / `RB` |
+| Kỹ năng đặc trưng (Rasengan / Chidori / Anh Hoa / Raikiri) | `E` | `LB` |
+| Chiêu cuối (Ảnh Phân Thân / Thiên Điểu Lưu / Chưởng Tiên / Kamui) | `X` hoặc `V` | `RT` |
+| Đỡ & Phản đòn đúng nhịp (Parry) / Né Dash bất tử | `F` (hoặc `Left Ctrl`) / `C` | `LT` / `B` |
+| Khóa mục tiêu nhẹ | `Q` hoặc `Chuột Giữa` | `R3` |
+| **Đổi thành viên Đội 7 (4 người)** | Phím `1 / 2 / 3 / 4` hoặc `Tab` | D-Pad |
+| **Bản đồ Thế Giới Fog of War & Fast Travel** | `M` (Zoom bằng cuộn chuột, kéo chuột di chuyển, nhấn `★` để dịch chuyển) | `Back / Select` |
+| Tương tác NPC (Nhiệm vụ / Cửa hàng / Sư phụ) | `G` | `Y` khi gần NPC |
+| Menu Tạm Dừng & 9 Tab Hệ Thống | `Esc` • Phím nhanh: `I` (Túi), `J` (Nhiệm vụ), `K` (Kỹ năng), `P` (Đội hình), `B` (Cửa hàng) | `Start` |
 
+---
+
+## 3. Cấu Trúc Project Unity & Source Blender
 ```text
 Naruto/
 ├── Assets/
-│   ├── Characters/              # 49 nhân vật (FBX, Prefab, Controller, Texture BC7, Scene thử)
-│   │   ├── Shared/              # InkAndSun.shader, LeafActor.cs, LeafStage.cs, Team7.unity, Konoha11.unity
-│   │   └── README.md            # Bảng tổng hợp 49 nhân vật & phím thử hiện tại
-│   ├── Editor/
-│   │   ├── Gate0Verification.cs # Kiểm định cấu hình URP/BC7/Build
-│   │   └── Gate0PerfTools.cs    # Tạo preset Low/Medium/High, tối ưu bóng & build Windows64 benchmark
+│   ├── Editor/                         # Bộ công cụ import, build & QA tự động (Gate 0 → Gate 7)
 │   ├── Game/
-│   │   ├── Benchmark/           # Gate0BenchmarkRunner.cs (chỉ chạy khi có cờ -gate0-bench)
-│   │   ├── Core/                # GraphicsQualityConfig.cs, GraphicsQualityManager.cs
-│   │   ├── Rendering/
-│   │   │   ├── Presets/         # URP_Low.asset, URP_Medium.asset, URP_High.asset
-│   │   │   └── Shaders/         # LeafStreetLit.shader (shader nhẹ 1 mặt cho phố/môi trường)
-│   │   └── Resources/           # GraphicsQualityConfig.asset
-│   └── Map/                     # konoha.blend (Git LFS), Data/ (poi.json, routes.json), UI/minimap.png
-├── Docs/
-│   ├── Gate0_Performance_Report.md
-│   └── Gate0_Evidence/          # Ảnh chụp thật từ bản build Windows64
-├── Packages/                    # URP 14.0.12, TMP, Timeline, Unity MCP
-└── ProjectSettings/             # QualitySettings (3 mức Low/Medium/High), GraphicsSettings (URP toàn cục)
+│   │   ├── Audio/                      # GameAudioManager.cs (nhạc ngũ cung & SFX tự tổng hợp không bản quyền)
+│   │   ├── Benchmark/                  # Bộ kiểm chứng & đo hiệu năng tự động Win64 (Gate 0 → Gate 7)
+│   │   ├── Characters/                 # NarutoHero (166), SasukeHero (168), SakuraHero (161), KakashiHero (181)
+│   │   │   ├── <Hero>Hero/Authoring~/  # File gốc Blender .blend của Đội 7
+│   │   │   └── Cast/                   # CharacterRosterDatabase.cs (đủ 49 nhân vật)
+│   │   ├── Combat/                     # CombatController.cs & ElementalReactionSystem (4 phản ứng nguyên tố)
+│   │   ├── Core/                       # GraphicsQualityConfig & GraphicsQualityManager (Thấp/TB/Cao)
+│   │   ├── Dialogue/                   # DialogueRunner.cs (cấu trúc lineId/speaker, tắt sub TODO_SUBTITLE)
+│   │   ├── Enemies/                    # EnemyAIController.cs (AI tuần tra, đuổi, Boss 2 giai đoạn)
+│   │   ├── Map/                        # FogOfWarSystem.cs (2048×2048 R8) & WorldMapAndMinimapUI.cs
+│   │   ├── NPC/                        # VillageNPCController.cs (sinh hoạt ngày/đêm, trú mưa, né giao tranh)
+│   │   ├── Party/                      # PartyManager.cs & PartyMemberAI.cs (đội hình 4 người + Sakura tự hồi máu)
+│   │   ├── Player/                     # NinjaPlayerController.cs (3C leo tường/đi nước) & NinjaThirdPersonCamera.cs
+│   │   ├── Progression/                # PlayerProgressionAndEconomy.cs (Ryo, Cửa hàng, Rèn, Cấp độ, Kỹ năng, Thành tựu)
+│   │   ├── Quests/                     # QuestAndStoryManager.cs (7 chương chính + Hậu Game + 5 hoạt động phụ)
+│   │   ├── Rendering/                  # Presets URP (Low/Med/High) & Shaders (AnimeCel, WorldCel, Water, FogMapUI, ChakraVFX)
+│   │   ├── Resources/                  # CharacterRosterDatabase.asset, GraphicsQualityConfig.asset, WorldMap_Base.png, GameIcon
+│   │   ├── Save/                       # GameSaveSystem.cs (3 ô JSON + SHA-256 + .bak + fog_slotN.bin)
+│   │   ├── Scenes/                     # MainMenu.unity (Scene 0) & OpenWorld_Shinobi.unity (Scene 1)
+│   │   ├── UI/                         # MainMenuController.cs & GameHUDAndMenusUI.cs
+│   │   └── World/                      # WorldRegionDatabase.cs, WorldChunkLoader.cs, WorldChunkStreamer.cs, WeatherAndDayNightManager.cs
+│   ├── StreamingAssets/
+│   │   ├── WorldChunks/                # 574 gói chunk 250m nén (.nchunk, quản lý qua Git LFS)
+│   │   └── WorldData/                  # poi_unity.json (640 mốc), routes_unity.json (27 tuyến), colliders_unity.json (1.159 hộp)
+│   ├── Characters/                     # Thư mục gốc 49 nhân vật (giữ nguyên làm bản sao lưu & cast phụ/NPC/Boss)
+│   └── Map/                            # File nguồn konoha.blend & bộ xuất 13 vùng Authoring~/
+├── Tools/
+│   ├── HeroAuthoring/                  # Script Python & Blender 5.2.3 dựng Đội 7 & texture 2K
+│   └── WorldAuthoring/                 # bake_unity_world_chunks.py chuyển GLB sang chunk streaming Unity
+└── Docs/                               # Toàn bộ báo cáo & ảnh/video bằng chứng từ Giai đoạn 0 đến Giai đoạn 7
 ```
-
-> Các thư mục `Assets/**/Authoring~/` và `Assets/Characters/Studio~/` chứa file nguồn Blender & lab sản xuất (có hậu tố `~` nên Unity và Git tự bỏ qua để giữ repo nhẹ).
 
 ---
 
-## 3. Cách mở, build và chạy lại chuẩn đo Giai đoạn 0
+## 4. Vị Trí Lưu File Save & Cơ Chế An Toàn Dữ Liệu
+- **Đường dẫn lưu trên Windows:**
+  `%USERPROFILE%\AppData\LocalLow\ShinobiFanDev\Naruto Open World\Saves\`
+- **Cấu trúc tệp trong thư mục `Saves/`:**
+  - `save_slot1.json` .. `save_slot3.json` (+ bản sao lưu nguyên tử `.bak` kèm mã kiểm tra **SHA-256** — nếu file chính bị hỏng, game tự khôi phục từ `.bak` và thông báo rõ).
+  - `fog_slot1.bin` .. `fog_slot3.bin` (+ `.bak`): Tệp nhị phân nén Deflate phiên bản `NFOG v1` lưu bản đồ sương `2048×2048` (~40–60 KB/file, **không dùng `PlayerPrefs`**).
+  - `user_settings.json`: Lưu cấu hình đồ họa, âm lượng, độ khó, độ nhạy camera và trợ năng.
 
-### Mở trong Unity
-1. Cài **Unity 2022.3.62f3** (kèm module Windows Build Support) và **Git LFS** (`git lfs pull` để tải `Assets/Map/konoha.blend`).
-2. Mở thư mục dự án bằng Unity Hub.
-3. Mở `Assets/Characters/Naruto/Konoha_Naruto.unity` hoặc `Assets/Characters/Shared/Team7.unity` và nhấn **Play**.
+---
 
-### Áp dụng cấu hình tối ưu & Build Windows64 từ Menu Unity
-- `Tools → Naruto → Gate 0 Perf - 1. Apply Quality Tiers & Optimizations`: đồng bộ 3 mức chất lượng `Low / Medium / High`, shader đường phố và bóng 1 mặt.
-- `Tools → Naruto → Gate 0 Perf - Build Optimized Windows64 (Dev + Release)`: xuất bản build vào `Builds/Gate0_Optimized_Dev/` và `Builds/Gate0_Optimized_Release/`.
+## 5. Hướng Dẫn Tự Mở Rộng (Thêm Nhân Vật / Làng / Nhiệm Vụ)
+- **Thêm hoặc nâng cấp nhân vật:**
+  1. Dựng model Humanoid trong Blender theo mẫu `Tools/HeroAuthoring/build_team7_heroes.py` (gồm LOD0/1/2 và 18 clip chuẩn), xuất FBX vào `Assets/Game/Characters/<Ten>Hero/`.
+  2. Mở `Assets/Game/Resources/CharacterRosterDatabase.asset` trong Unity Inspector, thêm hoặc trỏ trường `prefab` tới prefab mới, điền `villageId`, `role`, `element` và `dialogueGroupId`.
+- **Thêm vùng/làng hoặc cập nhật bản đồ:**
+  1. Chỉnh sửa bản đồ trong `Assets/Map/Authoring~/`, xuất GLB mới vào `Assets/Map/Authoring~/exports/`.
+  2. Chạy `python Tools/WorldAuthoring/bake_unity_world_chunks.py` để tự động cập nhật toàn bộ `.nchunk` & tọa độ Unity `+Z` Bắc.
+  3. Khai báo vùng mới (tọa độ tâm, Fast Travel, Đài Quan Sát, thời tiết) trong `Assets/Game/World/WorldRegionDatabase.cs`.
+- **Thêm nhiệm vụ mới:**
+  - Mở `Assets/Game/Quests/QuestAndStoryManager.cs`, thêm 1 dòng `AddQuest(...)` trong `InitializeNewGameQuests()` (gắn `targetEnemyTag`, `targetWorldPos`, thưởng Ryo/XP, mở khóa nhân vật và `dialogueSequenceId`).
 
-### Chạy chuẩn đo tự động (30s warm-up + 60s measure, Windows64)
-Bản build chơi bình thường khi mở trực tiếp file `.exe`. Để chạy đo chuẩn tự động:
+---
 
-```powershell
-.\Builds\Gate0_Optimized_Dev\Naruto_Gate0_Dev.exe `
-  -gate0-bench `
-  -bench-mode=presets `
-  -bench-scenes=Konoha_Naruto,Team7 `
-  -bench-presets=0,1,2 `
-  -bench-warmup=30 `
-  -bench-measure=60 `
-  -bench-width=1920 `
-  -bench-height=1080 `
-  -bench-fullscreen=0 `
-  -bench-out="_Backups/Gate0_Perf/repro_1080p"
-```
+## 6. Báo Cáo Hiệu Năng & Tiến Trình Kiểm Chứng 8 Cổng (Gate 0 → Gate 7)
+Tất cả các giai đoạn đã được kiểm chứng trên **bản build Windows64 độc lập** (Intel UHD Graphics, `1920×1080`, 0 lỗi Console):
+- **Giai đoạn 0 (Tối ưu nền):** [Docs/Gate0_Performance_Report.md](Docs/Gate0_Performance_Report.md) — Nâng từ `19–21 FPS` lên `90–207 FPS` (Low) / `40–52 FPS` (Medium).
+- **Giai đoạn 1 (Naruto 166cm chuẩn anime):** [Docs/Gate1_Hero_Naruto_Report.md](Docs/Gate1_Hero_Naruto_Report.md) — `58.5 FPS` Low, 65 xương, 12 blendshape, 18 clip, video MP4.
+- **Giai đoạn 2 (Đội 7 + 49 NV + AI đội hình):** [Docs/Gate2_Team7_Cast_Report.md](Docs/Gate2_Team7_Cast_Report.md) — Sasuke 168 / Sakura 161 / Kakashi 181cm, `50.2 FPS` Low, 49/49 nhân vật, AI đội hình & tự hồi máu.
+- **Giai đoạn 3 (Thế giới mở 4.000m, 13 làng, thời tiết):** [Docs/Gate3_OpenWorld_Report.md](Docs/Gate3_OpenWorld_Report.md) & [Bảng Tọa Độ Unity](Docs/Gate3_World_Coordinate_Table.md) — `41.7–56.6 FPS` khắp 8 vùng, VRAM `102.3 MB`, 100% liền mạch mặt đường Konoha–Suna / Kumo / Kiri.
+- **Giai đoạn 4 (Bản đồ Fog of War 2048×2048 & Fast Travel):** [Docs/Gate4_FogOfWar_Report.md](Docs/Gate4_FogOfWar_Report.md) — Tối ban đầu, mở mềm không vuông, `46.5 FPS` khi chạy mở Fog, lưu nhị phân `48.9 KB`.
+- **Giai đoạn 5 (Lối chơi 3C, Chiến đấu, Boss, NPC & 7 Chương Cốt Truyện):** [Docs/Gate5_Gameplay_Report.md](Docs/Gate5_Gameplay_Report.md) — Leo tường/đi trên nước/bơi, phản ứng nguyên tố, 7/7 chương chính → Kết thúc & Hậu Game + 5 hoạt động phụ.
+- **Giai đoạn 6 (Menu Chính, 9 Tab UI, Kinh tế, Save `.bak`, Âm thanh gốc):** [Docs/Gate6_FullSystems_Report.md](Docs/Gate6_FullSystems_Report.md) — Kiểm chứng tự khôi phục file save bị hỏng thành công 100%.
+- **Giai đoạn 7 (QA Tổng Thể & Phát Hành Release Win64):** [Docs/Gate7_QA_Release_Report.md](Docs/Gate7_QA_Release_Report.md) — Release `NarutoOpenWorld.exe` đạt `36.6–49.8 FPS` khắp Konoha/Suna/Kumo/Kiri/Rừng Chết/Chiến đấu đông, `0` lỗi đỏ, `0` vật liệu hồng.
 
-Kết quả xuất ra dạng `benchmark_presets.json` (kèm danh sách Top 20 mesh nặng nhất), `benchmark_presets.csv` và ảnh chụp PNG từng cấu hình.
+---
+
+## 7. Hạn Chế Đã Biết & Phần Duy Nhất Còn Chờ (`TODO_SUBTITLE`)
+- **Phần duy nhất chưa bật theo đúng yêu cầu dự án (`TODO_SUBTITLE`):** Chưa viết/hiển thị phụ đề lời thoại và chưa lồng tiếng kèm sub. Toàn bộ khung kỹ thuật (`DialogueRunner.cs`, `SubtitleUIEnabled = false`, 10 chuỗi `lineId`/`speakerId`, mã `dialogueGroupId` của 49 nhân vật) đã sẵn sàng để nối bảng sub ở giai đoạn sau.
+- **Hạn chế đã biết (minh bạch):**
+  - 4 nhân vật Đội 7 dùng model sculpt mới chuẩn anime 2K riêng; 45 nhân vật phụ/NPC/Boss còn lại dùng bộ prefab hiện hữu đã nén BC7 và đăng ký đầy đủ trong `CharacterRosterDatabase.asset` (có thể nâng cấp sculpt từng người về sau mà không phá save hay nhiệm vụ).
+  - Các làng tập trung vào ngoại thất thế giới mở 4km kết nối liền mạch; nội thất nhà dân/hầm ngục nhiều tầng chưa xây sâu trong bản `1.0.0`.
