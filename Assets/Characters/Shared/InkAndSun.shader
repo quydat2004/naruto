@@ -11,6 +11,8 @@ Shader "Leaf/InkAndSun"
   _Street("Use map pigment",Float)=0
   _Seal("Byakugo",Float)=0
   _Energy("Technique light",Float)=0
+  [Enum(UnityEngine.Rendering.CullMode)] _Cull("Face Cull",Float)=0
+  [Enum(UnityEngine.Rendering.CullMode)] _ShadowCull("Shadow Cull",Float)=2
  }
  SubShader
  {
@@ -44,8 +46,17 @@ Shader "Leaf/InkAndSun"
    #pragma vertex outline
    #pragma fragment ink
    #pragma multi_compile_fog
+   #pragma multi_compile _ _LEAF_OUTLINE_OFF
    Inter outline(App a) {
     Inter o=mainVert(a);
+    #if defined(_LEAF_OUTLINE_OFF)
+      o.pos=float4(0,0,0,0);
+      return o;
+    #endif
+    if(_Stroke<.01){
+      o.pos=float4(0,0,0,0);
+      return o;
+    }
     half strength=lerp(.18,1.0,step(.75,a.region.a))*(1-.51*a.region.g);
     o.world+=normalize(o.norm)*(.001*_Stroke*strength*clamp(o.pos.w*.43,.71,2.8));
     o.pos=TransformWorldToHClip(o.world);
@@ -68,7 +79,7 @@ Shader "Leaf/InkAndSun"
   {
    Name "Pigment"
    Tags { "LightMode"="UniversalForward" }
-   Cull Off ZWrite On ZTest LEqual
+   Cull [_Cull] ZWrite On ZTest LEqual
    HLSLPROGRAM
    #pragma target 3.5
    #pragma vertex mainVert
@@ -131,7 +142,7 @@ Shader "Leaf/InkAndSun"
   {
    Name "Cut shadow"
    Tags { "LightMode"="ShadowCaster" }
-   ColorMask 0 ZWrite On ZTest LEqual Cull Off
+   ColorMask 0 ZWrite On ZTest LEqual Cull [_ShadowCull]
    HLSLPROGRAM
    #pragma vertex depth
    #pragma fragment shadowFrag
@@ -155,7 +166,7 @@ Shader "Leaf/InkAndSun"
   {
    Name "Depth"
    Tags { "LightMode"="DepthOnly" }
-   ColorMask 0 ZWrite On Cull Off
+   ColorMask 0 ZWrite On Cull [_Cull]
    HLSLPROGRAM
    #pragma vertex mainVert
    #pragma fragment zpass
