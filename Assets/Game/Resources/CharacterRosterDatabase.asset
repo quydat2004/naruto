@@ -1,0 +1,897 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6559d0ef627cf1e4ea1f24a1d6761caa, type: 3}
+  m_Name: CharacterRosterDatabase
+  m_EditorClassIdentifier: 
+  entries:
+  - characterId: Naruto
+    displayNameVi: Uzumaki Naruto
+    wave: 1
+    heightCm: 166
+    villageId: Konoha
+    role: 0
+    element: 0
+    signatureSkillId: rasengan
+    signatureSkillNameVi: "Loa To\xE0n Ho\xE0n (Rasengan)"
+    ultimateSkillNameVi: "\u1EA2nh Ph\xE2n Th\xE2n \u0110\u1EA1i Chi\u1EBFn"
+    prefabPath: Assets/Game/Characters/NarutoHero/NarutoHero.prefab
+    prefab: {fileID: 941606127847763874, guid: 07cac257fd9c07141a1d1a9949ddd2f9, type: 3}
+    isUpgradedHeroModel: 1
+    baseMaxHp: 1200
+    baseMaxChakra: 300
+    baseAttack: 125
+    baseDefense: 65
+    dialogueGroupId: DLG_NARUTO
+  - characterId: Sasuke
+    displayNameVi: Uchiha Sasuke
+    wave: 1
+    heightCm: 168
+    villageId: Konoha
+    role: 0
+    element: 1
+    signatureSkillId: chidori
+    signatureSkillNameVi: "Thi\xEAn \u0110i\u1EC3u (Chidori)"
+    ultimateSkillNameVi: "L\xF4i \u0110\u1ED9n: Thi\xEAn \u0110i\u1EC3u L\u01B0u"
+    prefabPath: Assets/Game/Characters/SasukeHero/SasukeHero.prefab
+    prefab: {fileID: 2575369374539811052, guid: 33206e09188cbbd409dd35a04fbf3207, type: 3}
+    isUpgradedHeroModel: 1
+    baseMaxHp: 1100
+    baseMaxChakra: 260
+    baseAttack: 140
+    baseDefense: 58
+    dialogueGroupId: DLG_SASUKE
+  - characterId: Sakura
+    displayNameVi: Haruno Sakura
+    wave: 1
+    heightCm: 161
+    villageId: Konoha
+    role: 0
+    element: 5
+    signatureSkillId: cherry_impact
+    signatureSkillNameVi: "Anh Hoa Xung K\xEDch"
+    ultimateSkillNameVi: "Ch\u01B0\u1EDFng Ti\xEAn Thu\u1EADt H\u1ED3i Ph\u1EE5c"
+    prefabPath: Assets/Game/Characters/SakuraHero/SakuraHero.prefab
+    prefab: {fileID: 3751430437554822728, guid: 7c281ffa294cfac4a87483576ed0ca24, type: 3}
+    isUpgradedHeroModel: 1
+    baseMaxHp: 1150
+    baseMaxChakra: 280
+    baseAttack: 118
+    baseDefense: 72
+    dialogueGroupId: DLG_SAKURA
+  - characterId: Kakashi
+    displayNameVi: Hatake Kakashi
+    wave: 1
+    heightCm: 181
+    villageId: Konoha
+    role: 0
+    element: 1
+    signatureSkillId: raikiri
+    signatureSkillNameVi: "L\xF4i Thi\u1EBFt (Raikiri)"
+    ultimateSkillNameVi: "Th\u1EA7n Uy (Kamui Gi\u1EDBi H\u1EA1n)"
+    prefabPath: Assets/Game/Characters/KakashiHero/KakashiHero.prefab
+    prefab: {fileID: 7569450841081461599, guid: 60124311bae4f8040a2cf82107faa049, type: 3}
+    isUpgradedHeroModel: 1
+    baseMaxHp: 1250
+    baseMaxChakra: 250
+    baseAttack: 138
+    baseDefense: 70
+    dialogueGroupId: DLG_KAKASHI
+  - characterId: Hinata
+    displayNameVi: Hyuga Hinata
+    wave: 2
+    heightCm: 160
+    villageId: Konoha
+    role: 1
+    element: 6
+    signatureSkillId: twin_lion
+    signatureSkillNameVi: "Song S\u01B0 Quy\u1EC1n"
+    ultimateSkillNameVi: "B\xE1t Qu\xE1i Kh\xF4ng Ch\u01B0\u1EDFng"
+    prefabPath: Assets/Characters/Hinata/Hinata.prefab
+    prefab: {fileID: 628274650307656660, guid: 044440a7660d7234a831f8fcacf8f3de, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1020
+    baseMaxChakra: 220
+    baseAttack: 110
+    baseDefense: 62
+    dialogueGroupId: DLG_HINATA
+  - characterId: Shikamaru
+    displayNameVi: Nara Shikamaru
+    wave: 2
+    heightCm: 170
+    villageId: Konoha
+    role: 1
+    element: 7
+    signatureSkillId: shadow_bind
+    signatureSkillNameVi: "\u1EA2nh M\xF4 Ph\u1ECFng Thu\u1EADt"
+    ultimateSkillNameVi: "\u1EA2nh Ph\xF9ng Thu\u1EADt"
+    prefabPath: Assets/Characters/Shikamaru/Shikamaru.prefab
+    prefab: {fileID: 3010231599494968710, guid: 13f8cbb97b917044aa2c19589c5217d7, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 980
+    baseMaxChakra: 240
+    baseAttack: 102
+    baseDefense: 60
+    dialogueGroupId: DLG_SHIKAMARU
+  - characterId: RockLee
+    displayNameVi: Rock Lee
+    wave: 2
+    heightCm: 172
+    villageId: Konoha
+    role: 1
+    element: 6
+    signatureSkillId: leaf_hurricane
+    signatureSkillNameVi: "M\u1ED9c Di\u1EC7p To\xE0n Phong"
+    ultimateSkillNameVi: "B\xE1t M\xF4n: Li\xEAn Hoa"
+    prefabPath: Assets/Characters/RockLee/RockLee.prefab
+    prefab: {fileID: 2263003631267816435, guid: a2fff12f4a951f94ba4d06a2dbea9d8e, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1180
+    baseMaxChakra: 140
+    baseAttack: 142
+    baseDefense: 66
+    dialogueGroupId: DLG_ROCKLEE
+  - characterId: Neji
+    displayNameVi: Hyuga Neji
+    wave: 2
+    heightCm: 172
+    villageId: Konoha
+    role: 1
+    element: 6
+    signatureSkillId: rotation
+    signatureSkillNameVi: "H\u1ED3i Thi\xEAn"
+    ultimateSkillNameVi: "B\xE1t Qu\xE1i L\u1EE5c Th\u1EADp T\u1EE9 Ch\u01B0\u1EDFng"
+    prefabPath: Assets/Characters/Neji/Neji.prefab
+    prefab: {fileID: 5553191269350770920, guid: f949a5eeeacdb5747a346d260e2d4593, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1080
+    baseMaxChakra: 230
+    baseAttack: 128
+    baseDefense: 68
+    dialogueGroupId: DLG_NEJI
+  - characterId: Choji
+    displayNameVi: Akimichi Choji
+    wave: 2
+    heightCm: 172
+    villageId: Konoha
+    role: 2
+    element: 4
+    signatureSkillId: human_boulder
+    signatureSkillNameVi: "Nh\u1EE5c \u0110\u1EA1n Chi\u1EBFn Xa"
+    ultimateSkillNameVi: "B\u1ED9i H\xF3a Thu\u1EADt"
+    prefabPath: Assets/Characters/Choji/Choji.prefab
+    prefab: {fileID: 7538219360606563781, guid: 724b7b49c9d259a49a9d7c1f275a53df, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1350
+    baseMaxChakra: 200
+    baseAttack: 116
+    baseDefense: 82
+    dialogueGroupId: DLG_CHOJI
+  - characterId: Ino
+    displayNameVi: Yamanaka Ino
+    wave: 2
+    heightCm: 162
+    villageId: Konoha
+    role: 2
+    element: 5
+    signatureSkillId: mind_transfer
+    signatureSkillNameVi: "T\xE2m Chuy\u1EC3n Th\xE2n Thu\u1EADt"
+    ultimateSkillNameVi: "Y Thu\u1EADt Tr\u1ECB Li\u1EC7u"
+    prefabPath: Assets/Characters/Ino/Ino.prefab
+    prefab: {fileID: 9057594321976204895, guid: 7506a3fa8216a944cab482ecd97e1483, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 960
+    baseMaxChakra: 250
+    baseAttack: 94
+    baseDefense: 58
+    dialogueGroupId: DLG_INO
+  - characterId: Kiba
+    displayNameVi: Inuzuka Kiba
+    wave: 2
+    heightCm: 169
+    villageId: Konoha
+    role: 2
+    element: 0
+    signatureSkillId: fang_over_fang
+    signatureSkillNameVi: "Nha Th\xF4ng Nha"
+    ultimateSkillNameVi: "Song \u0110\u1EA7u Lang"
+    prefabPath: Assets/Characters/Kiba/Kiba.prefab
+    prefab: {fileID: 8496995611143728311, guid: e112dda0f91ed8d448087255831fb7ca, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1080
+    baseMaxChakra: 190
+    baseAttack: 122
+    baseDefense: 56
+    dialogueGroupId: DLG_KIBA
+  - characterId: Shino
+    displayNameVi: Aburame Shino
+    wave: 2
+    heightCm: 175
+    villageId: Konoha
+    role: 2
+    element: 7
+    signatureSkillId: insect_sphere
+    signatureSkillNameVi: "K\xFD Ho\u1EA1i Tr\xF9ng C\u1EA7u"
+    ultimateSkillNameVi: "B\xED Thu\u1EADt Tr\xF9ng Ng\u1ECDc"
+    prefabPath: Assets/Characters/Shino/Shino.prefab
+    prefab: {fileID: 4015252909211039590, guid: 0084dff986c1e7e4da1bb7fe94cf42cc, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1040
+    baseMaxChakra: 240
+    baseAttack: 108
+    baseDefense: 64
+    dialogueGroupId: DLG_SHINO
+  - characterId: Tenten
+    displayNameVi: Tenten
+    wave: 2
+    heightCm: 164
+    villageId: Konoha
+    role: 2
+    element: 6
+    signatureSkillId: twin_dragons
+    signatureSkillNameVi: "Song Th\u0103ng Long"
+    ultimateSkillNameVi: "M\u01B0a Nh\u1EABn C\u1EE5"
+    prefabPath: Assets/Characters/Tenten/Tenten.prefab
+    prefab: {fileID: 5863120071989876920, guid: 46f134814214b8a4b8e47946d83f3f0c, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 990
+    baseMaxChakra: 200
+    baseAttack: 115
+    baseDefense: 58
+    dialogueGroupId: DLG_TENTEN
+  - characterId: Sai
+    displayNameVi: Sai
+    wave: 2
+    heightCm: 172
+    villageId: Konoha
+    role: 2
+    element: 7
+    signatureSkillId: super_beast
+    signatureSkillNameVi: "Si\xEAu Th\xFA Ng\u1EE5y H\u1ECDa"
+    ultimateSkillNameVi: "H\u1ED5 Th\u1ECB \u0110\u1EA1n"
+    prefabPath: Assets/Characters/Sai/Sai.prefab
+    prefab: {fileID: 5812957755565169654, guid: 4a88e305a0face640bc34370950fff49, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1020
+    baseMaxChakra: 230
+    baseAttack: 112
+    baseDefense: 60
+    dialogueGroupId: DLG_SAI
+  - characterId: Iruka
+    displayNameVi: Umino Iruka
+    wave: 2
+    heightCm: 178
+    villageId: Konoha
+    role: 3
+    element: 2
+    signatureSkillId: barrier_seal
+    signatureSkillNameVi: "K\u1EBFt Gi\u1EDBi H\u1ECDc Vi\u1EC7n"
+    ultimateSkillNameVi: "H\u1ECFa \u0110\u1ED9n H\u1ED9 Th\xE2n"
+    prefabPath: Assets/Characters/Iruka/Iruka.prefab
+    prefab: {fileID: 8025283751615659829, guid: 4fe8c7dada329564a8a384396ced5df2, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 950
+    baseMaxChakra: 200
+    baseAttack: 88
+    baseDefense: 65
+    dialogueGroupId: DLG_IRUKA
+  - characterId: Asuma
+    displayNameVi: Sarutobi Asuma
+    wave: 2
+    heightCm: 190
+    villageId: Konoha
+    role: 3
+    element: 0
+    signatureSkillId: flying_swallow
+    signatureSkillNameVi: "Phi Y\u1EBFn Phong Nh\u1EADn"
+    ultimateSkillNameVi: "H\u1ECFa \u0110\u1ED9n: H\xF4i T\xEDch Thi\xEAu"
+    prefabPath: Assets/Characters/Asuma/Asuma.prefab
+    prefab: {fileID: 6423907277617793793, guid: ead34aad93e828e45b7623990a3af4fd, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1220
+    baseMaxChakra: 220
+    baseAttack: 130
+    baseDefense: 70
+    dialogueGroupId: DLG_ASUMA
+  - characterId: Kurenai
+    displayNameVi: Yuhi Kurenai
+    wave: 2
+    heightCm: 169
+    villageId: Konoha
+    role: 3
+    element: 8
+    signatureSkillId: tree_bind
+    signatureSkillNameVi: "Ma Huy\u1EC5n: Th\u1EE5 Ph\u01B0\u1EE3c S\xE1t"
+    ultimateSkillNameVi: "Huy\u1EC5n Hoa L\u1EA1c"
+    prefabPath: Assets/Characters/Kurenai/Kurenai.prefab
+    prefab: {fileID: 8470141100288491986, guid: 7cb0eb6e988494e4baa2d98dfc9e32aa, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 980
+    baseMaxChakra: 260
+    baseAttack: 100
+    baseDefense: 60
+    dialogueGroupId: DLG_KURENAI
+  - characterId: MightGuy
+    displayNameVi: Might Guy
+    wave: 2
+    heightCm: 184
+    villageId: Konoha
+    role: 3
+    element: 6
+    signatureSkillId: morning_peacock
+    signatureSkillNameVi: "Tri\xEAu Kh\u1ED5ng T\u01B0\u1EDBc"
+    ultimateSkillNameVi: "Tr\xFA H\u1ED5"
+    prefabPath: Assets/Characters/MightGuy/MightGuy.prefab
+    prefab: {fileID: 5108289119431102403, guid: e3512aaea6316d14e982dbf9e42ec36b, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1400
+    baseMaxChakra: 180
+    baseAttack: 155
+    baseDefense: 76
+    dialogueGroupId: DLG_MIGHTGUY
+  - characterId: Yamato
+    displayNameVi: Yamato
+    wave: 2
+    heightCm: 178
+    villageId: Konoha
+    role: 3
+    element: 4
+    signatureSkillId: wood_prison
+    signatureSkillNameVi: "M\u1ED9c \u0110\u1ED9n: T\u1EE9 Tr\u1EE5 Lao"
+    ultimateSkillNameVi: "M\u1ED9c \u0110\u1ED9n: \u0110\u1EA1i Th\u1EE5 L\xE2m"
+    prefabPath: Assets/Characters/Yamato/Yamato.prefab
+    prefab: {fileID: 8108123808320155216, guid: 4549dad081ec6444bb561ceddc329090, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1240
+    baseMaxChakra: 260
+    baseAttack: 118
+    baseDefense: 80
+    dialogueGroupId: DLG_YAMATO
+  - characterId: Tsunade
+    displayNameVi: Tsunade (Hokage V)
+    wave: 3
+    heightCm: 163
+    villageId: Konoha
+    role: 3
+    element: 5
+    signatureSkillId: heaven_kick
+    signatureSkillNameVi: "Thi\xEAn Th\u1EE7 C\u01B0\u1EDBc"
+    ultimateSkillNameVi: "B\xE1ch H\xE0o Chi Thu\u1EADt"
+    prefabPath: Assets/Characters/Tsunade/Tsunade.prefab
+    prefab: {fileID: 2190956400109043066, guid: fc6e94fb79ee576458de7a770b8ab0a7, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1450
+    baseMaxChakra: 320
+    baseAttack: 148
+    baseDefense: 84
+    dialogueGroupId: DLG_TSUNADE
+  - characterId: Jiraiya
+    displayNameVi: Jiraiya
+    wave: 3
+    heightCm: 191
+    villageId: Yu
+    role: 3
+    element: 2
+    signatureSkillId: giant_rasengan
+    signatureSkillNameVi: "\u0110\u1EA1i Ng\u1ECDc Loa To\xE0n Ho\xE0n"
+    ultimateSkillNameVi: "Ti\xEAn Thu\u1EADt: Ng\u0169 H\u1EEFu V\u1EC7 M\xF4n"
+    prefabPath: Assets/Characters/Jiraiya/Jiraiya.prefab
+    prefab: {fileID: 8250964858662093161, guid: 9aec4598af31b5d4fa5b8c94ca872136, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1420
+    baseMaxChakra: 310
+    baseAttack: 145
+    baseDefense: 78
+    dialogueGroupId: DLG_JIRAIYA
+  - characterId: Hiruzen
+    displayNameVi: Sarutobi Hiruzen
+    wave: 3
+    heightCm: 163
+    villageId: Konoha
+    role: 3
+    element: 2
+    signatureSkillId: dragon_flame
+    signatureSkillNameVi: "H\u1ECFa Long Vi\xEAm \u0110\u1EA1n"
+    ultimateSkillNameVi: "Ng\u0169 \u0110\u1ED9n \u0110\u1EA1i Li\xEAn \u0110\u1EA1n"
+    prefabPath: Assets/Characters/Hiruzen/Hiruzen.prefab
+    prefab: {fileID: 2963649774963713762, guid: 62f72775a715ceb4abccc156765a2934, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1280
+    baseMaxChakra: 280
+    baseAttack: 136
+    baseDefense: 75
+    dialogueGroupId: DLG_HIRUZEN
+  - characterId: Minato
+    displayNameVi: Namikaze Minato
+    wave: 3
+    heightCm: 179
+    villageId: Konoha
+    role: 3
+    element: 0
+    signatureSkillId: flying_raijin
+    signatureSkillNameVi: "Phi L\xF4i Th\u1EA7n Thu\u1EADt"
+    ultimateSkillNameVi: "Thi\u1EC3m Quang Loa To\xE0n Ho\xE0n"
+    prefabPath: Assets/Characters/Minato/Minato.prefab
+    prefab: {fileID: 4220830597502660132, guid: a351794681db5c743b19908a2ab8ca1c, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1360
+    baseMaxChakra: 300
+    baseAttack: 156
+    baseDefense: 72
+    dialogueGroupId: DLG_MINATO
+  - characterId: Kushina
+    displayNameVi: Uzumaki Kushina
+    wave: 3
+    heightCm: 165
+    villageId: Uzushio
+    role: 3
+    element: 0
+    signatureSkillId: adamantine_chain
+    signatureSkillNameVi: "Kim C\u01B0\u01A1ng Phong T\u1ECFa"
+    ultimateSkillNameVi: "K\u1EBFt Gi\u1EDBi Uzushio"
+    prefabPath: Assets/Characters/Kushina/Kushina.prefab
+    prefab: {fileID: 4320041784832007439, guid: 79bb38c9a18574e49b23e8f028edacde, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1260
+    baseMaxChakra: 320
+    baseAttack: 124
+    baseDefense: 74
+    dialogueGroupId: DLG_KUSHINA
+  - characterId: Hashirama
+    displayNameVi: Senju Hashirama
+    wave: 3
+    heightCm: 185
+    villageId: Valley
+    role: 3
+    element: 4
+    signatureSkillId: deep_forest
+    signatureSkillNameVi: "M\u1ED9c \u0110\u1ED9n: Th\u1EE5 Gi\u1EDBi Gi\xE1ng \u0110\u1EA3n"
+    ultimateSkillNameVi: "Ch\xE2n S\u1ED1 Thi\xEAn Th\u1EE7"
+    prefabPath: Assets/Characters/Hashirama/Hashirama.prefab
+    prefab: {fileID: 2060275175264841463, guid: 7406acef2c44f0f43ada9c1eca7f26eb, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1650
+    baseMaxChakra: 380
+    baseAttack: 165
+    baseDefense: 92
+    dialogueGroupId: DLG_HASHIRAMA
+  - characterId: Tobirama
+    displayNameVi: Senju Tobirama
+    wave: 3
+    heightCm: 182
+    villageId: Konoha
+    role: 3
+    element: 3
+    signatureSkillId: water_sever
+    signatureSkillNameVi: "Th\u1EE7y \u0110\u1ED9n: Th\u1EE7y \u0110o\u1EA1n Ba"
+    ultimateSkillNameVi: "Phi L\xF4i Th\u1EA7n Tr\u1EA3m"
+    prefabPath: Assets/Characters/Tobirama/Tobirama.prefab
+    prefab: {fileID: 5365842793133794098, guid: 91fd898cd14aeaf4792a5767d8d57067, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1420
+    baseMaxChakra: 300
+    baseAttack: 146
+    baseDefense: 80
+    dialogueGroupId: DLG_TOBIRAMA
+  - characterId: Gaara
+    displayNameVi: Gaara (Kazekage V)
+    wave: 3
+    heightCm: 166
+    villageId: Suna
+    role: 1
+    element: 4
+    signatureSkillId: sand_coffin
+    signatureSkillNameVi: "Sa B\u1ED9c T\u1ED1ng T\xE1ng"
+    ultimateSkillNameVi: "Sa B\u1ED9c \u0110\u1EA1i T\xE1ng"
+    prefabPath: Assets/Characters/Gaara/Gaara.prefab
+    prefab: {fileID: 4937773655334215929, guid: abeca1334eaee4b459e67fa6239672c4, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1320
+    baseMaxChakra: 320
+    baseAttack: 134
+    baseDefense: 88
+    dialogueGroupId: DLG_GAARA
+  - characterId: Temari
+    displayNameVi: Temari
+    wave: 3
+    heightCm: 165
+    villageId: Suna
+    role: 2
+    element: 0
+    signatureSkillId: wind_scythe
+    signatureSkillNameVi: "\u0110\u1EA1i Li\xEAm D\u1EE9u Thu\u1EADt"
+    ultimateSkillNameVi: "Phong \u0110\u1ED9n: Qu\u1EA3i V\xF5ng"
+    prefabPath: Assets/Characters/Temari/Temari.prefab
+    prefab: {fileID: 6181385169008561170, guid: d76b6fde35ba29e419d7c4b750235989, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1060
+    baseMaxChakra: 230
+    baseAttack: 122
+    baseDefense: 62
+    dialogueGroupId: DLG_TEMARI
+  - characterId: Kankuro
+    displayNameVi: Kankuro
+    wave: 3
+    heightCm: 175
+    villageId: Suna
+    role: 3
+    element: 4
+    signatureSkillId: puppet_trap
+    signatureSkillNameVi: "Kh\xF4i L\u1ED7i: \xD4 Nha"
+    ultimateSkillNameVi: "H\u1EAFc B\xED K\u1EF9: C\u01A1 C\u01A1 Nh\u1EA5t Ph\xE1t"
+    prefabPath: Assets/Characters/Kankuro/Kankuro.prefab
+    prefab: {fileID: 8659654879066364928, guid: 008d6c807abdcf449ac452b15a9814e7, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1100
+    baseMaxChakra: 220
+    baseAttack: 118
+    baseDefense: 66
+    dialogueGroupId: DLG_KANKURO
+  - characterId: Onoki
+    displayNameVi: Onoki (Tsuchikage)
+    wave: 3
+    heightCm: 130
+    villageId: Iwa
+    role: 3
+    element: 4
+    signatureSkillId: particle_style
+    signatureSkillNameVi: "Tr\u1EA7n \u0110\u1ED9n: Nguy\xEAn Gi\u1EDBi B\xE1c Ly"
+    ultimateSkillNameVi: "Th\u1ED5 \u0110\u1ED9n: Gia Tr\u1ECDng Nham"
+    prefabPath: Assets/Characters/Onoki/Onoki.prefab
+    prefab: {fileID: 1429419050396873877, guid: 54d5e03f7154f1b4e8979fe55ce22730, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1200
+    baseMaxChakra: 310
+    baseAttack: 152
+    baseDefense: 74
+    dialogueGroupId: DLG_ONOKI
+  - characterId: A
+    displayNameVi: A (Raikage IV)
+    wave: 3
+    heightCm: 198
+    villageId: Kumo
+    role: 3
+    element: 1
+    signatureSkillId: lariat
+    signatureSkillNameVi: "L\xF4i L\xEA Nhi\u1EC7t \u0110ao"
+    ultimateSkillNameVi: "L\xF4i \u0110\u1ED9n H\u1ED9 Kh\u1EA3i"
+    prefabPath: Assets/Characters/A/A.prefab
+    prefab: {fileID: 7351654491826562639, guid: 2281c0b28d4258341bcf3b57ee1036d2, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1550
+    baseMaxChakra: 280
+    baseAttack: 158
+    baseDefense: 86
+    dialogueGroupId: DLG_A
+  - characterId: KillerBee
+    displayNameVi: Killer Bee
+    wave: 3
+    heightCm: 192
+    villageId: Kumo
+    role: 2
+    element: 1
+    signatureSkillId: acrobat_blades
+    signatureSkillNameVi: "Th\u1EA5t Ki\u1EBFm Hoang V\u0169"
+    ultimateSkillNameVi: "B\xE1t V\u0129 L\xF4i L\xEA"
+    prefabPath: Assets/Characters/KillerBee/KillerBee.prefab
+    prefab: {fileID: 930950231997771750, guid: 39d1b2332889f5d4f8d760730b80cc0b, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1480
+    baseMaxChakra: 340
+    baseAttack: 148
+    baseDefense: 80
+    dialogueGroupId: DLG_KILLERBEE
+  - characterId: Mei
+    displayNameVi: Mei Terumi (Mizukage)
+    wave: 3
+    heightCm: 174
+    villageId: Kiri
+    role: 3
+    element: 3
+    signatureSkillId: lava_burst
+    signatureSkillNameVi: "Dung \u0110\u1ED9n: Dung Qu\xE1i Chi Thu\u1EADt"
+    ultimateSkillNameVi: "Th\u1EE7y Long \u0110\u1EA1n"
+    prefabPath: Assets/Characters/Mei/Mei.prefab
+    prefab: {fileID: 8886678076727790345, guid: 9733a4f3647500e4a963d0813c27bb34, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1280
+    baseMaxChakra: 300
+    baseAttack: 140
+    baseDefense: 74
+    dialogueGroupId: DLG_MEI
+  - characterId: Itachi
+    displayNameVi: Uchiha Itachi
+    wave: 4
+    heightCm: 178
+    villageId: Konoha
+    role: 1
+    element: 2
+    signatureSkillId: amaterasu
+    signatureSkillNameVi: "Thi\xEAn Chi\u1EBFu (Amaterasu)"
+    ultimateSkillNameVi: "Nguy\u1EC7t \u0110\u1ED9c (Tsukuyomi)"
+    prefabPath: Assets/Characters/Itachi/Itachi.prefab
+    prefab: {fileID: 2532004143023840961, guid: de8fe4bac6d3b244cad138d6a954d29b, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 1260
+    baseMaxChakra: 310
+    baseAttack: 156
+    baseDefense: 74
+    dialogueGroupId: DLG_ITACHI
+  - characterId: Orochimaru
+    displayNameVi: Orochimaru
+    wave: 4
+    heightCm: 172
+    villageId: Oto
+    role: 4
+    element: 4
+    signatureSkillId: shadow_snakes
+    signatureSkillNameVi: "Ti\u1EC1m \u1EA2nh \u0110a X\xE0 Th\u1EE7"
+    ultimateSkillNameVi: "Th\u1EA3o Th\u1EBF Ki\u1EBFm"
+    prefabPath: Assets/Characters/Orochimaru/Orochimaru.prefab
+    prefab: {fileID: 3921927020137995785, guid: 5d9c701e6a591344cbb473aece5bf113, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2600
+    baseMaxChakra: 360
+    baseAttack: 145
+    baseDefense: 78
+    dialogueGroupId: DLG_OROCHIMARU
+  - characterId: Kabuto
+    displayNameVi: Yakushi Kabuto
+    wave: 4
+    heightCm: 177
+    villageId: Oto
+    role: 4
+    element: 5
+    signatureSkillId: chakra_scalpel
+    signatureSkillNameVi: "Chakra \u0110ao Gi\u1EA3i Ph\u1EABu"
+    ultimateSkillNameVi: "Ti\xEAn Thu\u1EADt B\u1EA1ch K\xEDch"
+    prefabPath: Assets/Characters/Kabuto/Kabuto.prefab
+    prefab: {fileID: 450157186045264807, guid: fd90e90a96ea1e14b933872bac6531b6, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2200
+    baseMaxChakra: 340
+    baseAttack: 132
+    baseDefense: 74
+    dialogueGroupId: DLG_KABUTO
+  - characterId: Kisame
+    displayNameVi: Hoshigaki Kisame
+    wave: 4
+    heightCm: 195
+    villageId: Kiri
+    role: 4
+    element: 3
+    signatureSkillId: shark_bomb
+    signatureSkillNameVi: "Th\u1EE7y \u0110\u1ED9n: \u0110\u1EA1i Giao \u0110\u1EA1n"
+    ultimateSkillNameVi: "\u0110\u1EA1i B\u1ED9c Th\u1EE7y Xung Ba"
+    prefabPath: Assets/Characters/Kisame/Kisame.prefab
+    prefab: {fileID: 4501216228887709201, guid: b864a205d19fd6a4f8c094c552939e6e, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 3000
+    baseMaxChakra: 420
+    baseAttack: 154
+    baseDefense: 86
+    dialogueGroupId: DLG_KISAME
+  - characterId: Deidara
+    displayNameVi: Deidara
+    wave: 4
+    heightCm: 166
+    villageId: Suna
+    role: 4
+    element: 4
+    signatureSkillId: c2_clay
+    signatureSkillNameVi: "Kh\u1EDFi B\u1ED9c Ni\xEAn Th\u1ED5 C2"
+    ultimateSkillNameVi: "C3 Ngh\u1EC7 Thu\u1EADt B\xF9ng N\u1ED5"
+    prefabPath: Assets/Characters/Deidara/Deidara.prefab
+    prefab: {fileID: 8865374002537701159, guid: b1207357c80ddd04b8e49a8c601e6581, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2400
+    baseMaxChakra: 340
+    baseAttack: 152
+    baseDefense: 68
+    dialogueGroupId: DLG_DEIDARA
+  - characterId: Sasori
+    displayNameVi: Sasori
+    wave: 4
+    heightCm: 164
+    villageId: Suna
+    role: 4
+    element: 4
+    signatureSkillId: iron_sand
+    signatureSkillNameVi: "Sa Thi\u1EBFt Th\u1EDDi V\u0169"
+    ultimateSkillNameVi: "X\xEDch B\xED K\u1EF9: B\xE1ch C\u01A1 Thao Di\u1EC5n"
+    prefabPath: Assets/Characters/Sasori/Sasori.prefab
+    prefab: {fileID: 8113019588148249638, guid: bf0e76516c8babd4eafeef83c41356d4, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2550
+    baseMaxChakra: 340
+    baseAttack: 146
+    baseDefense: 80
+    dialogueGroupId: DLG_SASORI
+  - characterId: Hidan
+    displayNameVi: Hidan
+    wave: 4
+    heightCm: 177
+    villageId: Yu
+    role: 4
+    element: 6
+    signatureSkillId: crimson_scythe
+    signatureSkillNameVi: "Tam Nh\u1EADn Li\xEAm Tr\u1EA3m"
+    ultimateSkillNameVi: "Ch\xFA Thu\u1EADt T\u1EED T\u01B0 B\u1EB1ng Huy\u1EBFt"
+    prefabPath: Assets/Characters/Hidan/Hidan.prefab
+    prefab: {fileID: 1167950973820007700, guid: 94cfb1eb2131c3a49be4717581f2f671, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2800
+    baseMaxChakra: 220
+    baseAttack: 142
+    baseDefense: 82
+    dialogueGroupId: DLG_HIDAN
+  - characterId: Kakuzu
+    displayNameVi: Kakuzu
+    wave: 4
+    heightCm: 185
+    villageId: Taki
+    role: 4
+    element: 2
+    signatureSkillId: searing_migraine
+    signatureSkillNameVi: "H\u1ECFa \u0110\u1ED9n: \u0110\u1EA7u Kh\u1EAFc Kh\u1ED5"
+    ultimateSkillNameVi: "\u0110\u1ECBa O\xE1n Ngu Ng\u0169 T\xE2m"
+    prefabPath: Assets/Characters/Kakuzu/Kakuzu.prefab
+    prefab: {fileID: 7972645916157062758, guid: 0e7afd8c985c81b43a94800bb7159f80, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2950
+    baseMaxChakra: 380
+    baseAttack: 150
+    baseDefense: 88
+    dialogueGroupId: DLG_KAKUZU
+  - characterId: Pain
+    displayNameVi: "Pain (Thi\xEAn \u0110\u1EA1o)"
+    wave: 4
+    heightCm: 176
+    villageId: Ame
+    role: 4
+    element: 0
+    signatureSkillId: almighty_push
+    signatureSkillNameVi: "Th\u1EA7n La Thi\xEAn Chinh"
+    ultimateSkillNameVi: "\u0110\u1ECBa B\u1ED9c Thi\xEAn Tinh"
+    prefabPath: Assets/Characters/Pain/Pain.prefab
+    prefab: {fileID: 2111191816069958445, guid: d70b3dff14ea6b24b97b1db9cdd3053a, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 3600
+    baseMaxChakra: 480
+    baseAttack: 168
+    baseDefense: 92
+    dialogueGroupId: DLG_PAIN
+  - characterId: Konan
+    displayNameVi: Konan
+    wave: 4
+    heightCm: 169
+    villageId: Ame
+    role: 4
+    element: 0
+    signatureSkillId: paper_shuriken
+    signatureSkillNameVi: "Th\u1EE9c Ch\u1EC9 Chi V\u0169"
+    ultimateSkillNameVi: "Th\u1EA7n Chi Ch\u1EC9 Gi\u1EA3"
+    prefabPath: Assets/Characters/Konan/Konan.prefab
+    prefab: {fileID: 5921934533082403318, guid: 0f3f7a2988bf8ba4b84cd3c97726f8e4, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 2450
+    baseMaxChakra: 350
+    baseAttack: 138
+    baseDefense: 74
+    dialogueGroupId: DLG_KONAN
+  - characterId: Obito
+    displayNameVi: Uchiha Obito
+    wave: 4
+    heightCm: 175
+    villageId: Iron
+    role: 4
+    element: 2
+    signatureSkillId: blast_wave
+    signatureSkillNameVi: "H\u1ECFa \u0110\u1ED9n: B\u1ED9c Phong Lo\u1EA1n V\u0169"
+    ultimateSkillNameVi: "Th\u1EA7n Uy To\xE0n Khung"
+    prefabPath: Assets/Characters/Obito/Obito.prefab
+    prefab: {fileID: 3718593571586544069, guid: 0e1a5e76dab0f234783c839f23eec854, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 3800
+    baseMaxChakra: 460
+    baseAttack: 172
+    baseDefense: 90
+    dialogueGroupId: DLG_OBITO
+  - characterId: Madara
+    displayNameVi: Uchiha Madara
+    wave: 4
+    heightCm: 179
+    villageId: Valley
+    role: 4
+    element: 2
+    signatureSkillId: majestic_flame
+    signatureSkillNameVi: "H\u1ECFa \u0110\u1ED9n: H\xE0o H\u1ECFa Di\u1EC7t Kh\u01B0\u1EDBc"
+    ultimateSkillNameVi: "Thi\xEAn Ng\u1EA1i Ch\u1EA5n Tinh"
+    prefabPath: Assets/Characters/Madara/Madara.prefab
+    prefab: {fileID: 3182158310026733937, guid: 7e637f635c0748b4eb988f727a69bff2, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 4500
+    baseMaxChakra: 560
+    baseAttack: 188
+    baseDefense: 98
+    dialogueGroupId: DLG_MADARA
+  - characterId: Konohamaru
+    displayNameVi: Sarutobi Konohamaru
+    wave: 4
+    heightCm: 141
+    villageId: Konoha
+    role: 3
+    element: 0
+    signatureSkillId: mini_rasengan
+    signatureSkillNameVi: "Ti\u1EC3u Loa To\xE0n Ho\xE0n"
+    ultimateSkillNameVi: "H\u1ECFa \u0110\u1ED9n: H\xF4i T\xEDch Thi\xEAu"
+    prefabPath: Assets/Characters/Konohamaru/Konohamaru.prefab
+    prefab: {fileID: 7888842676549733760, guid: 5adc816c200d85a4989157138db3e1f7, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 920
+    baseMaxChakra: 210
+    baseAttack: 102
+    baseDefense: 55
+    dialogueGroupId: DLG_KONOHAMARU
+  - characterId: Boruto
+    displayNameVi: Uzumaki Boruto
+    wave: 4
+    heightCm: 145
+    villageId: Konoha
+    role: 5
+    element: 1
+    signatureSkillId: vanishing_orb
+    signatureSkillNameVi: "Loa To\xE0n Ho\xE0n \u1EA8n H\xECnh"
+    ultimateSkillNameVi: "L\xF4i Ti\u1EC5n"
+    prefabPath: Assets/Characters/Boruto/Boruto.prefab
+    prefab: {fileID: 1121266597716688458, guid: 58fbfd295427857448f9356f5146b8fd, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 900
+    baseMaxChakra: 200
+    baseAttack: 98
+    baseDefense: 52
+    dialogueGroupId: DLG_BORUTO
+  - characterId: Sarada
+    displayNameVi: Uchiha Sarada
+    wave: 4
+    heightCm: 147
+    villageId: Konoha
+    role: 5
+    element: 2
+    signatureSkillId: fireball
+    signatureSkillNameVi: "H\xE0o H\u1ECFa C\u1EA7u"
+    ultimateSkillNameVi: "Qu\xE1i L\u1EF1c Tr\u1EA3m"
+    prefabPath: Assets/Characters/Sarada/Sarada.prefab
+    prefab: {fileID: 5161668095389991122, guid: 5e31c475b5417ca4389ffba7162c156b, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 900
+    baseMaxChakra: 210
+    baseAttack: 100
+    baseDefense: 54
+    dialogueGroupId: DLG_SARADA
+  - characterId: Mitsuki
+    displayNameVi: Mitsuki
+    wave: 4
+    heightCm: 149
+    villageId: Konoha
+    role: 5
+    element: 0
+    signatureSkillId: wind_break
+    signatureSkillNameVi: "Phong \u0110\u1ED9n: \u0110\u1ED9t Ph\xE1"
+    ultimateSkillNameVi: "L\xF4i X\xE0"
+    prefabPath: Assets/Characters/Mitsuki/Mitsuki.prefab
+    prefab: {fileID: 6817217233107410787, guid: c48f1792a2653814d9c80ae77ea33ea9, type: 3}
+    isUpgradedHeroModel: 0
+    baseMaxHp: 940
+    baseMaxChakra: 230
+    baseAttack: 104
+    baseDefense: 56
+    dialogueGroupId: DLG_MITSUKI
