@@ -20,6 +20,7 @@ namespace NarutoGame.World
         [Range(0f, 24f)] public float timeOfDayHours = 14.5f;
         public float daySpeedHoursPerMinute = 0.65f;
         public bool autoAdvanceTime = true;
+        public bool preserveSceneLighting = false;
 
         [Header("References")]
         public Light sunLight;
@@ -177,25 +178,33 @@ namespace NarutoGame.World
                     break;
             }
 
-            if (sunLight != null)
+            if (!preserveSceneLighting)
             {
-                float pitch = Mathf.Clamp(Mathf.Lerp(16f, 52f, dayFactor), 14f, 62f);
-                sunLight.transform.rotation = Quaternion.Euler(pitch, 138f + sunAngle * 0.22f, 0f);
-                sunLight.color = sunCol;
-                sunLight.intensity = sunIntensity;
-            }
+                if (sunLight != null)
+                {
+                    float pitch = Mathf.Clamp(Mathf.Lerp(16f, 52f, dayFactor), 14f, 62f);
+                    sunLight.transform.rotation = Quaternion.Euler(pitch, 138f + sunAngle * 0.22f, 0f);
+                    sunLight.color = sunCol;
+                    sunLight.intensity = sunIntensity;
+                }
 
-            RenderSettings.fogColor = skyCol;
-            RenderSettings.fogStartDistance = fogStart;
-            RenderSettings.fogEndDistance = fogEnd;
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.18f, 0.23f, 0.36f), skyCol * 1.04f, 0.75f);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.16f, 0.18f, 0.25f), skyCol * 0.76f, 0.70f);
-            RenderSettings.ambientGroundColor = new Color(0.28f, 0.26f, 0.24f);
+                RenderSettings.fogColor = skyCol;
+                RenderSettings.fogStartDistance = fogStart;
+                RenderSettings.fogEndDistance = fogEnd;
+                RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.18f, 0.23f, 0.36f), skyCol * 1.04f, 0.75f);
+                RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.16f, 0.18f, 0.25f), skyCol * 0.76f, 0.70f);
+                RenderSettings.ambientGroundColor = new Color(0.28f, 0.26f, 0.24f);
 
-            if (mainCamera != null)
-            {
-                mainCamera.clearFlags = CameraClearFlags.SolidColor;
-                mainCamera.backgroundColor = skyCol;
+                if (mainCamera != null)
+                {
+                    if (RenderSettings.skybox != null)
+                        mainCamera.clearFlags = CameraClearFlags.Skybox;
+                    else
+                    {
+                        mainCamera.clearFlags = CameraClearFlags.SolidColor;
+                        mainCamera.backgroundColor = skyCol;
+                    }
+                }
             }
 
             if (force || _lastAppliedWeather != weather || _lastWasNight != isNight)
@@ -234,7 +243,15 @@ namespace NarutoGame.World
             _psVel.enabled = true;
             _psRend.shadowCastingMode = ShadowCastingMode.Off;
             _psRend.receiveShadows = false;
-            if (weatherParticleMaterial != null)
+            Shader alphaSh = Shader.Find("Naruto/AnimeVFXAlpha");
+            if (alphaSh != null)
+            {
+                var matInst = new Material(alphaSh);
+                matInst.SetTexture("_BaseMap", VFXProceduralTextures.KonohaLeaf);
+                matInst.SetColor("_Color", Color.white);
+                _psRend.sharedMaterial = matInst;
+            }
+            else if (weatherParticleMaterial != null)
             {
                 var matInst = new Material(weatherParticleMaterial);
                 matInst.mainTexture = VFXProceduralTextures.SoftGlow;
@@ -321,20 +338,26 @@ namespace NarutoGame.World
                     _psEmit.rateOverTime = 24f * qScale;
                     _psRend.renderMode = ParticleSystemRenderMode.Billboard;
                     break;
-                default: // Konoha drifting green leaves in wind!
-                    _psMain.startColor = new Color(0.54f, 0.90f, 0.40f, 0.82f);
-                    _psMain.startSize = 0.18f;
+                default: // Konoha drifting green leaves in wind (soft alpha cutout, NEVER green squares!)
+                    _psMain.startColor = new Color(0.68f, 0.94f, 0.52f, 0.85f);
+                    _psMain.startSize = 0.14f;
                     _psMain.startSpeed = 0f;
-                    _psVel.x = 1.8f; _psVel.y = -1.1f; _psVel.z = 1.0f;
-                    _psEmit.rateOverTime = 26f * qScale;
+                    _psVel.x = 1.6f; _psVel.y = -0.95f; _psVel.z = 0.85f;
+                    _psEmit.rateOverTime = 18f * qScale;
                     _psRend.renderMode = ParticleSystemRenderMode.Billboard;
                     if (_psRend.sharedMaterial != null)
+                    {
+                        _psRend.sharedMaterial.SetTexture("_BaseMap", VFXProceduralTextures.KonohaLeaf);
                         _psRend.sharedMaterial.mainTexture = VFXProceduralTextures.KonohaLeaf;
+                    }
                     break;
             }
 
             if (w != RegionWeatherType.Sun && _psRend.sharedMaterial != null)
+            {
+                _psRend.sharedMaterial.SetTexture("_BaseMap", VFXProceduralTextures.SoftGlow);
                 _psRend.sharedMaterial.mainTexture = VFXProceduralTextures.SoftGlow;
+            }
         }
 
         void ConfigureAmbientLifeParticles(RegionWeatherType w, bool isNight)

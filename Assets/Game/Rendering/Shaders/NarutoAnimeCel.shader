@@ -266,9 +266,17 @@ Shader "Naruto/AnimeCel"
                     // Map fDotL from [-1..1] -> [0..1] lighting progression
                     half lightProg = saturate(fDotL * 0.5 + 0.5);
                     half sdfLit = smoothstep(sdfThreshold - _FaceSDFSmooth, sdfThreshold + _FaceSDFSmooth, lightProg);
-                    // Eye & face area preserves soft shadow (never harsh cast shadow noise across eyes)
-                    litFactor = sdfLit * lerp(0.55h, 1.0h, shadowAtten);
-                    deepFactor = smoothstep(0.05h, 0.45h, litFactor);
+                    // Eye & iris atlas region (v < 0.28) stays clean luminous anime white/sapphire (Genshin trick!)
+                    if (input.uv.y < 0.28h)
+                    {
+                        litFactor = lerp(0.82h, 1.0h, shadowAtten);
+                        deepFactor = 1.0h;
+                    }
+                    else
+                    {
+                        litFactor = sdfLit * lerp(0.55h, 1.0h, shadowAtten);
+                        deepFactor = smoothstep(0.05h, 0.45h, litFactor);
+                    }
                 #else
                     half ndotl = dot(n, lightDir);
                     half halfLambert = ndotl * 0.5h + 0.5h;
