@@ -476,6 +476,7 @@ GameObject:
   - component: {fileID: 8475057952639573785}
   - component: {fileID: 6178518487863431743}
   - component: {fileID: 5001707103020133183}
+  - component: {fileID: 2550596202249769904}
   m_Layer: 0
   m_Name: Boruto
   m_TagString: Untagged
@@ -628,6 +629,21 @@ LODGroup:
     - renderer: {fileID: 788625328208016690}
     - renderer: {fileID: 8714640677685813687}
   m_Enabled: 1
+--- !u!114 &2550596202249769904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121266597716688458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &1156312948155378051
 GameObject:
   m_ObjectHideFlags: 0

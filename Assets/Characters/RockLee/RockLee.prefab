@@ -1842,6 +1842,7 @@ GameObject:
   - component: {fileID: 6053658260524263381}
   - component: {fileID: 5103786124331934087}
   - component: {fileID: 2688153454888214752}
+  - component: {fileID: 8108037090673142653}
   m_Layer: 0
   m_Name: RockLee
   m_TagString: Untagged
@@ -1985,6 +1986,21 @@ LODGroup:
     - renderer: {fileID: 7029414887141101986}
     - renderer: {fileID: 8857613150866687400}
   m_Enabled: 1
+--- !u!114 &8108037090673142653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2263003631267816435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &2373736341901927477
 GameObject:
   m_ObjectHideFlags: 0

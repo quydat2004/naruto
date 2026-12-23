@@ -5427,6 +5427,7 @@ GameObject:
   - component: {fileID: 5372602288886425600}
   - component: {fileID: 5664750508330506480}
   - component: {fileID: 5689484149111553222}
+  - component: {fileID: 5140834680870540116}
   m_Layer: 0
   m_Name: Deidara
   m_TagString: Untagged
@@ -5597,6 +5598,21 @@ LODGroup:
     - renderer: {fileID: 3630942600638173668}
     - renderer: {fileID: 8875914328572387361}
   m_Enabled: 1
+--- !u!114 &5140834680870540116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8865374002537701159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8912866902218850489
 GameObject:
   m_ObjectHideFlags: 0

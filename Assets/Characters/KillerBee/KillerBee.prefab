@@ -678,6 +678,7 @@ GameObject:
   - component: {fileID: 8204159740743119443}
   - component: {fileID: 2537750486355284261}
   - component: {fileID: 145379637158415227}
+  - component: {fileID: 5993705362253081530}
   m_Layer: 0
   m_Name: KillerBee
   m_TagString: Untagged
@@ -920,6 +921,21 @@ LODGroup:
     - renderer: {fileID: 8364167546635243737}
     - renderer: {fileID: 3606226436396937890}
   m_Enabled: 1
+--- !u!114 &5993705362253081530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930950231997771750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &1118342196256024580
 GameObject:
   m_ObjectHideFlags: 0

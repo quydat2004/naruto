@@ -1626,6 +1626,7 @@ GameObject:
   - component: {fileID: 8388927545142799755}
   - component: {fileID: 183745329800315866}
   - component: {fileID: 5192369223442327923}
+  - component: {fileID: 8690134369173363399}
   m_Layer: 0
   m_Name: Hashirama
   m_TagString: Untagged
@@ -1814,6 +1815,21 @@ LODGroup:
     - renderer: {fileID: 6954466552075526858}
     - renderer: {fileID: 7925983561511279472}
   m_Enabled: 1
+--- !u!114 &8690134369173363399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2060275175264841463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &2076400813890171276
 GameObject:
   m_ObjectHideFlags: 0

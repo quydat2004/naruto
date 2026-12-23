@@ -32,6 +32,7 @@ namespace NarutoGame.Save
         public float cameraSensitivity = 2.4f;
         public int difficulty = 1;           // 0=Dễ, 1=Thường, 2=Khó
         public bool reduceShakeAndFlash = false;
+        public bool enableGamepadRumble = true;
         public bool aimAssistLockOn = true;
         public string keyInteract = "G";
         public string keySkill = "E";
@@ -377,6 +378,7 @@ namespace NarutoGame.Save
             {
                 NinjaThirdPersonCamera.Instance.mouseSensitivity = s.cameraSensitivity;
                 NinjaThirdPersonCamera.Instance.reduceCameraShake = s.reduceShakeAndFlash;
+                NinjaThirdPersonCamera.Instance.enableGamepadRumble = s.enableGamepadRumble;
             }
 
             EnemyAIController.GlobalDifficultyMultiplier = s.difficulty == 0 ? 0.75f : (s.difficulty == 2 ? 1.45f : 1.0f);

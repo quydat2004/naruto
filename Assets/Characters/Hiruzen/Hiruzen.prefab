@@ -1892,6 +1892,7 @@ GameObject:
   - component: {fileID: 3790976474331735683}
   - component: {fileID: 6809152993233000028}
   - component: {fileID: 8120596952657597580}
+  - component: {fileID: 155746618652923396}
   m_Layer: 0
   m_Name: Hiruzen
   m_TagString: Untagged
@@ -2071,6 +2072,21 @@ LODGroup:
     - renderer: {fileID: 6102514904027294387}
     - renderer: {fileID: 4028089965480663565}
   m_Enabled: 1
+--- !u!114 &155746618652923396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2963649774963713762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &3061770678407802588
 GameObject:
   m_ObjectHideFlags: 0

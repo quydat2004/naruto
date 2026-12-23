@@ -59,16 +59,37 @@ namespace NarutoGame.UI
         GameObject _bossBarRoot;
         Text _bossNameText;
         Image _bossHpFill;
+        Image _bossHpLagFill;
+        float _bossHpDisplay = 1f;
         GameObject _defeatOverlay;
 
         readonly Text[] _partySlotTexts = new Text[4];
         readonly Image[] _partyHpFills = new Image[4];
+        readonly Image[] _partyHpLagFills = new Image[4];
         readonly Image[] _partyChkFills = new Image[4];
         readonly Image[] _partyFrames = new Image[4];
+        readonly float[] _partyHpSmooth = { 1f, 1f, 1f, 1f };
+        readonly float[] _partyHpLag    = { 1f, 1f, 1f, 1f };
+        readonly float[] _partyChkSmooth= { 1f, 1f, 1f, 1f };
         Text _skillCooldownText;
+
+        // Pooled 3D-Projected Floating Damage & Elemental Reaction Numbers (zero GC!)
+        class FloatingDmgItem
+        {
+            public Text label;
+            public RectTransform rt;
+            public Vector3 worldPos;
+            public float elapsed;
+            public float duration;
+            public bool active;
+            public Color baseColor;
+            public bool isCrit;
+        }
+        readonly List<FloatingDmgItem> _dmgPool = new List<FloatingDmgItem>(16);
 
         // Pause Menu elements
         GameObject _pausePanel;
+        CanvasGroup _pauseCanvasGroup;
         RectTransform _tabContentRoot;
         Text _tabHeaderText;
         Text _toastStatusText;
@@ -93,6 +114,11 @@ namespace NarutoGame.UI
             BuildHUDAndMenus();
 
             VillageNPCController.OnNpcInteracted += HandleNpcInteract;
+            if (CombatController.Instance != null)
+            {
+                CombatController.Instance.OnHitLanded -= SpawnFloatingDamageNumber;
+                CombatController.Instance.OnHitLanded += SpawnFloatingDamageNumber;
+            }
 
             // If launched via Continue / Load Slot from MainMenu, load that slot now!
             if (GameSaveSystem.PendingLoadSlotOnSceneStart >= 0)
@@ -107,6 +133,45 @@ namespace NarutoGame.UI
         void OnDestroy()
         {
             VillageNPCController.OnNpcInteracted -= HandleNpcInteract;
+            if (CombatController.Instance != null)
+                CombatController.Instance.OnHitLanded -= SpawnFloatingDamageNumber;
+        }
+
+        void SpawnFloatingDamageNumber(string reactionLabel, Vector3 worldPos, float dmg, bool isCrit)
+        {
+            FloatingDmgItem slot = null;
+            for (int i = 0; i < _dmgPool.Count; i++)
+                if (!_dmgPool[i].active) { slot = _dmgPool[i]; break; }
+            if (slot == null && _dmgPool.Count > 0) slot = _dmgPool[0];
+            if (slot == null) return;
+
+            slot.active = true;
+            slot.elapsed = 0f;
+            slot.duration = string.IsNullOrEmpty(reactionLabel) ? 0.85f : 1.25f;
+            slot.worldPos = worldPos + new Vector3(UnityEngine.Random.Range(-0.35f, 0.35f), UnityEngine.Random.Range(0f, 0.25f), UnityEngine.Random.Range(-0.35f, 0.35f));
+            slot.isCrit = isCrit;
+
+            string dmgText = isCrit ? $"{Mathf.RoundToInt(dmg)}!" : $"{Mathf.RoundToInt(dmg)}";
+            if (!string.IsNullOrEmpty(reactionLabel))
+            {
+                slot.label.text = $"{reactionLabel}\n{dmgText}";
+                slot.baseColor = new Color(1.0f, 0.72f, 0.22f, 1f);
+                slot.label.fontSize = 26;
+            }
+            else if (isCrit)
+            {
+                slot.label.text = dmgText;
+                slot.baseColor = new Color(1.0f, 0.88f, 0.28f, 1f);
+                slot.label.fontSize = 28;
+            }
+            else
+            {
+                slot.label.text = dmgText;
+                slot.baseColor = new Color(0.96f, 0.98f, 1.0f, 1f);
+                slot.label.fontSize = 21;
+            }
+            slot.label.color = slot.baseColor;
+            slot.label.gameObject.SetActive(true);
         }
 
         void HandleNpcInteract(VillageNPCController npc)
@@ -161,6 +226,7 @@ namespace NarutoGame.UI
         {
             IsPauseMenuOpen = open;
             if (_pausePanel != null) _pausePanel.SetActive(open);
+            if (_pauseCanvasGroup != null) _pauseCanvasGroup.alpha = open ? 0.05f : 0f;
             if (NinjaPlayerController.Instance != null) NinjaPlayerController.Instance.inputLocked = open;
             Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.None;
             Cursor.visible = true;
@@ -218,10 +284,16 @@ namespace NarutoGame.UI
 
                     var m = party.members[i];
                     bool isActive = (i == party.activeIndex);
-                    _partyFrames[i].color = isActive ? new Color(0.88f, 0.56f, 0.14f, 0.88f) : new Color(0.08f, 0.10f, 0.16f, 0.76f);
+                    _partyFrames[i].color = isActive ? new Color(0.88f, 0.56f, 0.14f, 0.90f) : new Color(0.08f, 0.10f, 0.16f, 0.76f);
                     _partySlotTexts[i].text = $"[{i + 1}] {m.characterId}  HP {(int)m.currentHp}/{(int)m.maxHp}  CK {(int)m.currentChakra}";
-                    _partyHpFills[i].fillAmount  = Mathf.Clamp01(m.currentHp / Mathf.Max(1f, m.maxHp));
-                    _partyChkFills[i].fillAmount = Mathf.Clamp01(m.currentChakra / Mathf.Max(1f, m.maxChakra));
+                    float targetHp = Mathf.Clamp01(m.currentHp / Mathf.Max(1f, m.maxHp));
+                    float targetCk = Mathf.Clamp01(m.currentChakra / Mathf.Max(1f, m.maxChakra));
+                    _partyHpSmooth[i]  = Mathf.Lerp(_partyHpSmooth[i], targetHp, Mathf.Clamp01(Time.unscaledDeltaTime * 14f));
+                    _partyHpLag[i]     = targetHp < _partyHpLag[i] ? Mathf.Lerp(_partyHpLag[i], targetHp, Mathf.Clamp01(Time.unscaledDeltaTime * 3.2f)) : _partyHpSmooth[i];
+                    _partyChkSmooth[i] = Mathf.Lerp(_partyChkSmooth[i], targetCk, Mathf.Clamp01(Time.unscaledDeltaTime * 12f));
+                    _partyHpFills[i].fillAmount = _partyHpSmooth[i];
+                    if (_partyHpLagFills[i] != null) _partyHpLagFills[i].fillAmount = _partyHpLag[i];
+                    _partyChkFills[i].fillAmount = _partyChkSmooth[i];
                 }
 
                 var active = party.ActiveMember;
@@ -272,8 +344,41 @@ namespace NarutoGame.UI
                 {
                     string ph = nearestBoss.IsEnragedPhase2 ? " [GIAI ĐOẠN 2]" : "";
                     _bossNameText.text = $"{nearestBoss.displayNameVi}{ph}  ({(int)nearestBoss.currentHp}/{(int)nearestBoss.maxHp})";
-                    _bossHpFill.fillAmount = Mathf.Clamp01(nearestBoss.currentHp / Mathf.Max(1f, nearestBoss.maxHp));
+                    float bRatio = Mathf.Clamp01(nearestBoss.currentHp / Mathf.Max(1f, nearestBoss.maxHp));
+                    _bossHpFill.fillAmount = bRatio;
+                    _bossHpDisplay = bRatio < _bossHpDisplay ? Mathf.Lerp(_bossHpDisplay, bRatio, Mathf.Clamp01(Time.unscaledDeltaTime * 2.8f)) : bRatio;
+                    if (_bossHpLagFill != null) _bossHpLagFill.fillAmount = _bossHpDisplay;
                 }
+            }
+
+            // Smooth pause menu fade-in!
+            if (IsPauseMenuOpen && _pauseCanvasGroup != null && _pauseCanvasGroup.alpha < 1f)
+                _pauseCanvasGroup.alpha = Mathf.MoveTowards(_pauseCanvasGroup.alpha, 1f, Time.unscaledDeltaTime * 6.5f);
+
+            // Animate pooled 3D-projected floating damage & elemental reaction numbers!
+            var cam = Camera.main;
+            float dt = Time.unscaledDeltaTime;
+            for (int i = 0; i < _dmgPool.Count; i++)
+            {
+                var d = _dmgPool[i];
+                if (!d.active) continue;
+                d.elapsed += dt;
+                if (d.elapsed >= d.duration || cam == null)
+                {
+                    d.active = false;
+                    d.label.gameObject.SetActive(false);
+                    continue;
+                }
+                float u = d.elapsed / d.duration;
+                Vector3 pos = d.worldPos + Vector3.up * (u * 1.15f);
+                Vector3 scr = cam.WorldToScreenPoint(pos);
+                if (scr.z <= 0.1f) { d.label.enabled = false; continue; }
+                d.label.enabled = true;
+                d.rt.position = new Vector3(scr.x, scr.y, 0f);
+                float popScale = u < 0.14f ? Mathf.Lerp(0.55f, d.isCrit ? 1.32f : 1.12f, u / 0.14f) : Mathf.Lerp(d.isCrit ? 1.18f : 1.0f, 0.85f, (u - 0.14f) / 0.86f);
+                d.rt.localScale = Vector3.one * popScale;
+                float alpha = u > 0.65f ? (1f - (u - 0.65f) / 0.35f) : 1f;
+                d.label.color = new Color(d.baseColor.r, d.baseColor.g, d.baseColor.b, alpha);
             }
 
             // Nearby NPC interaction prompt
@@ -332,7 +437,10 @@ namespace NarutoGame.UI
                 _partySlotTexts[i] = Label(frame.transform, "Txt", new Vector2(0, 0.45f), new Vector2(1, 1), Vector2.zero, new Vector2(-12, 0), 14, TextAnchor.MiddleLeft, Color.white);
 
                 var hpBg = Panel(frame.transform, "HpBg", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 14), new Vector2(-16, 8), new Color(0.2f, 0.06f, 0.06f, 0.9f));
-                var hpFill = Panel(hpBg.transform, "Fill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.22f, 0.82f, 0.36f, 1f));
+                var hpLag = Panel(hpBg.transform, "LagFill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1.0f, 0.84f, 0.34f, 0.85f));
+                var hpLagImg = hpLag.GetComponent<Image>(); hpLagImg.type = Image.Type.Filled; hpLagImg.fillMethod = Image.FillMethod.Horizontal;
+                _partyHpLagFills[i] = hpLagImg;
+                var hpFill = Panel(hpBg.transform, "Fill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.22f, 0.84f, 0.38f, 1f));
                 var hpImg = hpFill.GetComponent<Image>(); hpImg.type = Image.Type.Filled; hpImg.fillMethod = Image.FillMethod.Horizontal;
                 _partyHpFills[i] = hpImg;
 
@@ -354,9 +462,25 @@ namespace NarutoGame.UI
             _bossBarRoot = Panel(cgo.transform, "BossHpBar", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -82), new Vector2(680, 44), new Color(0.12f, 0.04f, 0.06f, 0.88f));
             _bossNameText = Label(_bossBarRoot.transform, "BossName", new Vector2(0, 0.45f), new Vector2(1, 1), Vector2.zero, Vector2.zero, 17, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.45f));
             var bBg = Panel(_bossBarRoot.transform, "HpBg", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 10), new Vector2(-24, 12), new Color(0.25f, 0.05f, 0.05f, 1f));
+            var bLag = Panel(bBg.transform, "LagFill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1.0f, 0.82f, 0.36f, 0.90f));
+            _bossHpLagFill = bLag.GetComponent<Image>(); _bossHpLagFill.type = Image.Type.Filled; _bossHpLagFill.fillMethod = Image.FillMethod.Horizontal;
             var bFill = Panel(bBg.transform, "Fill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.92f, 0.18f, 0.20f, 1f));
             _bossHpFill = bFill.GetComponent<Image>(); _bossHpFill.type = Image.Type.Filled; _bossHpFill.fillMethod = Image.FillMethod.Horizontal;
             _bossBarRoot.SetActive(false);
+
+            // 4B. POOLED FLOATING DAMAGE NUMBERS LAYER (16 crisp zero-GC UI popups!)
+            _dmgPool.Clear();
+            for (int i = 0; i < 16; i++)
+            {
+                var lbl = Label(cgo.transform, $"DmgNum_{i}", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 74), 22, TextAnchor.MiddleCenter, Color.white);
+                lbl.fontStyle = FontStyle.Bold;
+                var outline = lbl.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0.05f, 0.06f, 0.10f, 0.92f);
+                outline.effectDistance = new Vector2(1.5f, -1.5f);
+                lbl.raycastTarget = false;
+                lbl.gameObject.SetActive(false);
+                _dmgPool.Add(new FloatingDmgItem { label = lbl, rt = lbl.GetComponent<RectTransform>(), active = false });
+            }
 
             // 5. DEFEAT / RESPAWN OVERLAY
             _defeatOverlay = Panel(cgo.transform, "DefeatOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.08f, 0.02f, 0.02f, 0.86f));
@@ -368,6 +492,7 @@ namespace NarutoGame.UI
 
             // 6. FULL TABBED PAUSE & CHARACTER MENU (Esc / I / J / K / P / B)
             _pausePanel = Panel(cgo.transform, "PauseMenuOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.10f, 0.94f));
+            _pauseCanvasGroup = _pausePanel.AddComponent<CanvasGroup>();
 
             // Top Tab Bar
             var tabs = new (PauseMenuTab tab, string label)[]
@@ -637,6 +762,11 @@ namespace NarutoGame.UI
             var fsBtn = Btn(_tabContentRoot, "SetFs", new Vector2(0.5f, 0.5f), new Vector2(560, 48), $"Chế độ màn hình: {(Screen.fullScreen ? "Toàn màn hình" : "Cửa sổ 1920x1080")}", new Color(0.32f, 0.46f, 0.52f));
             fsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(340, y);
             fsBtn.onClick.AddListener(() => { s.fullscreen = !s.fullscreen; Screen.SetResolution(s.resolutionWidth, s.resolutionHeight, s.fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed); GameSaveSystem.ApplySettings(s); RebuildTabContent(); });
+            y -= 86f;
+
+            var rmbBtn = Btn(_tabContentRoot, "SetRumble", new Vector2(0.5f, 0.5f), new Vector2(560, 48), $"Rung tay cầm (Gamepad Rumble): {(s.enableGamepadRumble ? "BẬT" : "TẮT")}", new Color(0.38f, 0.34f, 0.58f));
+            rmbBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-340, y);
+            rmbBtn.onClick.AddListener(() => { s.enableGamepadRumble = !s.enableGamepadRumble; GameSaveSystem.ApplySettings(s); RebuildTabContent(); });
         }
 
         void ShowToast(string msg)

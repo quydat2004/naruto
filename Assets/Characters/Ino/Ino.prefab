@@ -4750,6 +4750,7 @@ GameObject:
   - component: {fileID: 5712788915939542673}
   - component: {fileID: 3195209017054735548}
   - component: {fileID: 8980660955880873861}
+  - component: {fileID: 5100567366478537294}
   m_Layer: 0
   m_Name: Ino
   m_TagString: Untagged
@@ -4902,3 +4903,18 @@ LODGroup:
     - renderer: {fileID: 3019074004901220992}
     - renderer: {fileID: 4547655767462808565}
   m_Enabled: 1
+--- !u!114 &5100567366478537294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9057594321976204895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42

@@ -896,6 +896,7 @@ GameObject:
   - component: {fileID: 3231842626991231667}
   - component: {fileID: 1786258810921400930}
   - component: {fileID: 5739622592064187803}
+  - component: {fileID: 9170646181504071299}
   m_Layer: 0
   m_Name: Tsunade
   m_TagString: Untagged
@@ -1057,6 +1058,21 @@ LODGroup:
     - renderer: {fileID: 3198958645218598292}
     - renderer: {fileID: 8220224551249767110}
   m_Enabled: 1
+--- !u!114 &9170646181504071299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2190956400109043066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &2277711935220309348
 GameObject:
   m_ObjectHideFlags: 0

@@ -3200,6 +3200,7 @@ GameObject:
   - component: {fileID: 5107135281147711204}
   - component: {fileID: 6433215086810785449}
   - component: {fileID: 3075651311227472013}
+  - component: {fileID: 4005250269414093191}
   m_Layer: 0
   m_Name: Sarada
   m_TagString: Untagged
@@ -3362,6 +3363,21 @@ LODGroup:
     - renderer: {fileID: 8700206836791581905}
     - renderer: {fileID: 308991119770273426}
   m_Enabled: 1
+--- !u!114 &4005250269414093191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161668095389991122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &5263036855114923669
 GameObject:
   m_ObjectHideFlags: 0

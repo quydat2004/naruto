@@ -194,12 +194,45 @@ namespace NarutoGame.World
             Physics.SyncTransforms();
         }
 
+        static readonly RaycastHit[] _groundHits = new RaycastHit[32];
+
         public float SampleGroundHeight(Vector3 worldPos, float fallbackY = 0f)
         {
-            Vector3 origin = new Vector3(worldPos.x, Mathf.Max(worldPos.y + 120f, 340f), worldPos.z);
-            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 600f, ~0, QueryTriggerInteraction.Ignore))
-                return hit.point.y;
-            return fallbackY;
+            // Raycast from modest height above reference (or sky fallback) and skip characters/overhead arches!
+            float startY = Mathf.Max(worldPos.y + 80f, 220f);
+            Vector3 origin = new Vector3(worldPos.x, startY, worldPos.z);
+            int count = Physics.RaycastNonAlloc(origin, Vector3.down, _groundHits, startY + 120f, ~0, QueryTriggerInteraction.Ignore);
+            if (count <= 0) return fallbackY;
+
+            float bestY = fallbackY;
+            float bestScore = float.MaxValue;
+            bool found = false;
+
+            for (int i = 0; i < count; i++)
+            {
+                var h = _groundHits[i];
+                if (h.collider == null) continue;
+                // NEVER snap ground onto characters, companions, NPCs, or enemies!
+                if (h.collider is CharacterController) continue;
+                if (h.collider.GetComponentInParent<NarutoGame.Characters.NarutoHeroController>() != null) continue;
+                if (h.collider.GetComponentInParent<NarutoGame.Enemies.EnemyAIController>() != null) continue;
+                if (h.collider.GetComponentInParent<NarutoGame.NPC.VillageNPCController>() != null) continue;
+                if (h.normal.y < 0.45f) continue;
+
+                // Prefer Terrain/Road surfaces closest to fallbackY (avoids snapping onto overhead gates/conduits!)
+                string goName = h.collider.gameObject.name;
+                bool isTerrainOrRoad = goName.StartsWith("Terrain_") || goName.StartsWith("Roads_") || goName.Contains("Avenue") || goName.Contains("Land");
+                float distToRef = Mathf.Abs(h.point.y - fallbackY);
+                float score = distToRef + (isTerrainOrRoad ? 0f : 12f);
+
+                if (!found || score < bestScore)
+                {
+                    bestScore = score;
+                    bestY = h.point.y;
+                    found = true;
+                }
+            }
+            return found ? bestY : fallbackY;
         }
 
         void UpdateStreaming(Vector3 focus, int loadBudget)

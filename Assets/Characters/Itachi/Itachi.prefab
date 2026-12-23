@@ -1196,6 +1196,7 @@ GameObject:
   - component: {fileID: 8795649745721398146}
   - component: {fileID: 8667669576376515458}
   - component: {fileID: 823692321881732001}
+  - component: {fileID: 333653672686943746}
   m_Layer: 0
   m_Name: Itachi
   m_TagString: Untagged
@@ -1359,6 +1360,21 @@ LODGroup:
     - renderer: {fileID: 2667981791214859101}
     - renderer: {fileID: 1905841369841641037}
   m_Enabled: 1
+--- !u!114 &333653672686943746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2532004143023840961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &2538680032078542402
 GameObject:
   m_ObjectHideFlags: 0

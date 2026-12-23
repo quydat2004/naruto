@@ -1,4 +1,5 @@
 using System;
+using NarutoGame.Animation;
 using NarutoGame.Characters;
 using NarutoGame.Map;
 using NarutoGame.Party;
@@ -18,23 +19,29 @@ namespace NarutoGame.Player
     }
 
     /// <summary>
-    /// Gate 5 Third-Person Shinobi 3C Movement Controller:
-    ///   - Smooth Walk / Ninja Sprint / Dodge-Dash (with i-frames) / Jump & Double-Jump
-    ///   - Chakra Wall / Cliff / Tree Climbing (consumes chakra while scaling vertical surfaces)
-    ///   - Chakra Water-Walking on ocean/rivers/canals (auto-falls into Swimming when chakra runs dry!)
-    ///   - Full Keyboard + Gamepad input & instant sync when swapping active Team 7 / Party members
+    /// Upgraded Genshin-Feel Third-Person Shinobi 3C Movement Controller:
+    ///   - Smooth inertial acceleration, deceleration, braking weight shift & 180° pivot damping
+    ///   - Feeds exact planar velocity, vertical velocity & turn rate to ShinobiAnimationRigController
+    ///     (Blend Tree + stride-matched speed + Foot IK -> ZERO foot sliding!)
+    ///   - Smooth Jump anticipation, airborne drag, height-scaled landing compression + dust VFX callback
+    ///   - Seamless Chakra Wall/Tree Climbing & Chakra Water-Walking <-> Swimming with ripple callbacks
+    ///   - Publishes global shader _PlayerWorldPos every frame for living grass/foliage brush-through!
     /// </summary>
     public sealed class NinjaPlayerController : MonoBehaviour
     {
         public static NinjaPlayerController Instance { get; private set; }
+        static readonly int PropPlayerWorldPos = Shader.PropertyToID("_PlayerWorldPos");
 
-        [Header("Movement Tuning")]
-        public float walkSpeed = 4.6f;
-        public float runSpeed = 9.2f;
-        public float dashSpeed = 18.5f;
-        public float dashDuration = 0.24f;
-        public float jumpForce = 8.4f;
-        public float gravity = 22.0f;
+        [Header("Movement Tuning (Inertial & Responsive)")]
+        public float walkSpeed = 4.2f;
+        public float runSpeed = 8.4f;
+        public float acceleration = 28.0f;
+        public float deceleration = 22.0f;
+        public float airAcceleration = 11.0f;
+        public float dashSpeed = 17.5f;
+        public float dashDuration = 0.25f;
+        public float jumpForce = 8.8f;
+        public float gravity = 23.0f;
         public float climbSpeed = 5.4f;
         public float swimSpeed = 4.2f;
         public float waterSurfaceY = -9.6f;
@@ -46,22 +53,31 @@ namespace NarutoGame.Player
         public bool IsGuarding { get; private set; }
         public float LastParryTime { get; private set; } = -10f;
         public string CurrentSurfaceTag { get; private set; } = "stone";
+        public Vector3 HorizontalVelocity => _horizVel;
+        public float PlanarSpeed => _horizVel.magnitude;
 
         CharacterController _cc;
         Transform _activeActor;
         NarutoHeroController _activeHero;
+        ShinobiAnimationRigController _activeRig;
         PartyManager _party;
 
-        Vector3 _velocity;
+        Vector3 _horizVel;
+        float _verticalVel;
         float _dashTimer;
         float _invulnTimer;
         Vector3 _dashDir;
         int _jumpsUsed;
         Vector3 _wallNormal;
-        string _lastAnim = "Idle";
+        string _lastOneShotAnim = "";
         float _footstepTimer;
+        float _waterRippleTimer;
+        float _peakFallSpeed;
 
-        public event Action<string> OnFootstep; // surface tag for Gate 6 Audio!
+        public event Action<string> OnFootstep;
+        public event Action<Vector3, string> OnFootstepWorld;      // (pos, surface) for dust/water VFX
+        public event Action<Vector3, float> OnLandedImpact;        // (pos, impactDownSpeed) for dust ring & camera dip
+        public event Action<Vector3, Vector3> OnDashTriggeredVfx;  // (pos, dir) for afterimage & chakra trail
         public event Action OnDashTriggered;
         public event Action OnJumpTriggered;
 
@@ -102,7 +118,6 @@ namespace NarutoGame.Player
         {
             if (member == null || member.actorObject == null) return;
 
-            // Remove old CharacterController from previous actor so companion AI doesn't fight it
             if (_activeActor != null && _activeActor != member.actorObject.transform)
             {
                 var oldCc = _activeActor.GetComponent<CharacterController>();
@@ -111,6 +126,9 @@ namespace NarutoGame.Player
 
             _activeActor = member.actorObject.transform;
             _activeHero  = member.heroController ?? _activeActor.GetComponent<NarutoHeroController>();
+            _activeRig   = _activeActor.GetComponent<ShinobiAnimationRigController>() ?? _activeActor.gameObject.AddComponent<ShinobiAnimationRigController>();
+            if (_activeActor.GetComponent<ShinobiSecondaryMotion>() == null)
+                _activeActor.gameObject.AddComponent<ShinobiSecondaryMotion>();
 
             _cc = _activeActor.GetComponent<CharacterController>();
             if (_cc == null)
@@ -139,36 +157,56 @@ namespace NarutoGame.Player
             }
             if (_cc != null) _cc.enabled = false;
             _activeActor.position = worldPos;
-            _velocity = Vector3.zero;
+            _horizVel = Vector3.zero;
+            _verticalVel = 0f;
             if (_cc != null) _cc.enabled = true;
             FogOfWarSystem.Instance?.RevealAtPosition(worldPos, FogOfWarSystem.DefaultRevealRadiusMeters, true);
+        }
+
+        public bool TriggerDodgeDash(Vector3 desiredDir)
+        {
+            var state = _party != null ? _party.ActiveMember : null;
+            if (_dashTimer > 0f || (state != null && state.currentStamina < 16f)) return false;
+
+            if (state != null) state.currentStamina -= 16f;
+            _dashTimer = dashDuration;
+            _invulnTimer = 0.30f; // Crisp perfect-dodge i-frame window
+            _dashDir = desiredDir.sqrMagnitude > 0.05f ? desiredDir.normalized : _activeActor.forward;
+            _horizVel = _dashDir * runSpeed;
+            mode = NinjaLocomotionMode.Dashing;
+            PlayOneShot("Dodge", 0.05f);
+            OnDashTriggered?.Invoke();
+            OnDashTriggeredVfx?.Invoke(_activeActor.position, _dashDir);
+            NinjaThirdPersonCamera.Instance?.PulseFov(+5.5f, 0.28f);
+            return true;
         }
 
         void Update()
         {
             if (_activeActor == null || _cc == null || !_cc.enabled) return;
 
+            // Update global shader vector so world foliage/grass gently brushes aside as character runs!
+            Shader.SetGlobalVector(PropPlayerWorldPos, new Vector4(_activeActor.position.x, _activeActor.position.y, _activeActor.position.z, _horizVel.magnitude));
+
             float dt = Time.deltaTime;
             if (_invulnTimer > 0f) _invulnTimer -= dt;
 
-            // Pause movement if World Map or UI modal is open
             bool uiBlocked = inputLocked || (WorldMapAndMinimapUI.Instance != null && WorldMapAndMinimapUI.Instance.IsWorldMapOpen);
             if (uiBlocked)
             {
                 IsGuarding = false;
+                _horizVel = Vector3.MoveTowards(_horizVel, Vector3.zero, deceleration * dt);
                 ApplyGravityOnly(dt);
-                SetAnim("Idle");
+                _activeRig?.FeedLocomotionTelemetry(0f, _verticalVel, _cc.isGrounded, 0f);
                 return;
             }
 
             var state = _party != null ? _party.ActiveMember : null;
 
-            // Guard / Parry (F or LeftCtrl)
             bool guardNow = Input.GetKey(KeyCode.F) || Input.GetKey(KeyCode.LeftControl);
             if (guardNow && !IsGuarding) LastParryTime = Time.time;
             IsGuarding = guardNow;
 
-            // Move Input (WASD + Arrow Keys + Gamepad Left Stick)
             float ix = Input.GetAxisRaw("Horizontal");
             float iz = Input.GetAxisRaw("Vertical");
             Vector3 inputDir = new Vector3(ix, 0f, iz);
@@ -180,28 +218,21 @@ namespace NarutoGame.Player
             Vector3 camRight = Vector3.Cross(Vector3.up, camFwd).normalized;
             Vector3 moveDir = (camFwd * inputDir.z + camRight * inputDir.x);
 
-            // 1. Dodge / Ninja Dash (LeftShift tap or C / Gamepad B)
-            bool dashPressed = Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.JoystickButton1);
-            if (dashPressed && _dashTimer <= 0f && (state == null || state.currentStamina >= 18f))
-            {
-                if (state != null) state.currentStamina -= 18f;
-                _dashTimer = dashDuration;
-                _invulnTimer = 0.28f; // Perfect dodge i-frame window!
-                _dashDir = moveDir.sqrMagnitude > 0.05f ? moveDir.normalized : _activeActor.forward;
-                mode = NinjaLocomotionMode.Dashing;
-                SetAnim("Dodge");
-                OnDashTriggered?.Invoke();
-            }
+            // 1. Dodge / Ninja Dash (C / Gamepad B)
+            if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.JoystickButton1))
+                TriggerDodgeDash(moveDir);
 
             if (_dashTimer > 0f)
             {
                 _dashTimer -= dt;
-                _cc.Move(_dashDir * (dashSpeed * dt) + Vector3.down * (2f * dt));
-                _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, Quaternion.LookRotation(_dashDir), dt * 18f);
+                float curve = Mathf.Lerp(0.45f, 1.15f, _dashTimer / dashDuration);
+                _cc.Move(_dashDir * (dashSpeed * curve * dt) + Vector3.down * (2f * dt));
+                _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, Quaternion.LookRotation(_dashDir), dt * 20f);
+                _activeRig?.FeedLocomotionTelemetry(dashSpeed * curve, 0f, true, 0f);
                 return;
             }
 
-            // 2. Check Water Surface (Sea/Kiri/Waves/Rivers: Chakra Water-Walk vs Swim!)
+            // 2. Water Surface (Chakra Water-Walk vs Swim with chakra ripple callbacks!)
             bool atWaterLevel = _activeActor.position.y <= waterSurfaceY + 0.35f && !_cc.isGrounded;
             if (atWaterLevel)
             {
@@ -211,30 +242,36 @@ namespace NarutoGame.Player
                     mode = NinjaLocomotionMode.WaterWalking;
                     if (state != null && moveDir.sqrMagnitude > 0.05f)
                         state.currentChakra = Mathf.Max(0f, state.currentChakra - 6f * dt);
-                    Vector3 p = _activeActor.position;
-                    p.y = waterSurfaceY + 0.12f;
-                    _velocity.y = 0f;
+                    _verticalVel = 0f;
                     _jumpsUsed = 0;
                     CurrentSurfaceTag = "water";
-                    MoveHorizontal(moveDir, Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed, dt, isWater: true);
+                    MoveHorizontalInertial(moveDir, Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed, dt, isWater: true);
+                    _waterRippleTimer -= dt;
+                    if (_waterRippleTimer <= 0f)
+                    {
+                        _waterRippleTimer = _horizVel.magnitude > 2f ? 0.16f : 0.45f;
+                        OnFootstepWorld?.Invoke(new Vector3(_activeActor.position.x, waterSurfaceY + 0.06f, _activeActor.position.z), "water");
+                    }
                     if (Input.GetKeyDown(KeyCode.Space)) PerformJump();
                     return;
                 }
                 else
                 {
                     mode = NinjaLocomotionMode.Swimming;
-                    _velocity.y = Mathf.Lerp(_velocity.y, 0f, dt * 6f);
-                    Vector3 swimDelta = moveDir * (swimSpeed * dt);
+                    _verticalVel = Mathf.Lerp(_verticalVel, 0f, dt * 6f);
+                    _horizVel = Vector3.MoveTowards(_horizVel, moveDir * swimSpeed, acceleration * 0.5f * dt);
+                    Vector3 swimDelta = _horizVel * dt;
                     if (_activeActor.position.y < waterSurfaceY - 0.85f) swimDelta.y += 2.5f * dt;
                     _cc.Move(swimDelta);
-                    if (moveDir.sqrMagnitude > 0.05f)
-                        _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, Quaternion.LookRotation(moveDir.normalized), dt * 8f);
-                    SetAnim("Swim");
+                    if (_horizVel.sqrMagnitude > 0.05f)
+                        _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, Quaternion.LookRotation(_horizVel.normalized), dt * 7f);
+                    PlayOneShot("Swim", 0.12f);
+                    _activeRig?.FeedLocomotionTelemetry(_horizVel.magnitude, 0f, false, 0f);
                     return;
                 }
             }
 
-            // 3. Check Chakra Wall / Tree / Cliff Climbing!
+            // 3. Chakra Wall / Cliff / Tree Climbing
             RaycastHit wallHit = default;
             bool pushingWall = moveDir.sqrMagnitude > 0.25f &&
                                Physics.Raycast(_activeActor.position + Vector3.up * 0.9f, moveDir.normalized, out wallHit, 0.72f, ~0, QueryTriggerInteraction.Ignore) &&
@@ -247,34 +284,43 @@ namespace NarutoGame.Player
                 Vector3 climbMove = Vector3.up * (climbSpeed * dt) - _wallNormal * (1.2f * dt);
                 _cc.Move(climbMove);
                 _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, Quaternion.LookRotation(-_wallNormal), dt * 14f);
-                _velocity.y = 0f;
+                _verticalVel = 0f;
+                _horizVel = Vector3.zero;
                 _jumpsUsed = 0;
-                SetAnim("Climb");
+                PlayOneShot("Climb", 0.10f);
+                _activeRig?.FeedLocomotionTelemetry(0f, climbSpeed, false, 0f);
                 if (Input.GetKeyDown(KeyCode.Space))
                 {
-                    // Wall-kick jump!
-                    _velocity = _wallNormal * 6.5f + Vector3.up * (jumpForce * 0.95f);
+                    _horizVel = _wallNormal * 6.5f;
+                    _verticalVel = jumpForce * 0.95f;
                     mode = NinjaLocomotionMode.Airborne;
-                    SetAnim("Jump");
+                    PlayOneShot("Jump", 0.06f);
                     OnJumpTriggered?.Invoke();
                 }
                 return;
             }
 
-            // 4. Grounded & Airborne Standard Shinobi Movement
+            // 4. Grounded & Airborne Smooth Inertial Movement
             bool grounded = _cc.isGrounded;
             if (grounded)
             {
-                if (mode == NinjaLocomotionMode.Airborne && _velocity.y < -6f)
-                    SetAnim("Land");
+                if (mode == NinjaLocomotionMode.Airborne && _peakFallSpeed > 4.2f)
+                {
+                    // Height-scaled landing absorption + dust ring + gentle camera dip!
+                    _activeRig?.NotifyLandingImpact(_peakFallSpeed);
+                    OnLandedImpact?.Invoke(_activeActor.position, _peakFallSpeed);
+                    if (_peakFallSpeed > 9.5f) PlayOneShot("Land", 0.06f);
+                }
+                _peakFallSpeed = 0f;
                 mode = NinjaLocomotionMode.Grounded;
                 _jumpsUsed = 0;
-                if (_velocity.y < -2f) _velocity.y = -2f;
+                if (_verticalVel < -2f) _verticalVel = -2f;
                 UpdateSurfaceTag();
             }
             else
             {
                 mode = NinjaLocomotionMode.Airborne;
+                if (-_verticalVel > _peakFallSpeed) _peakFallSpeed = -_verticalVel;
             }
 
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0))
@@ -287,15 +333,14 @@ namespace NarutoGame.Player
             if (sprinting && state != null)
             {
                 if (state.currentStamina > 2f)
-                    state.currentStamina = Mathf.Max(0f, state.currentStamina - 12f * dt);
+                    state.currentStamina = Mathf.Max(0f, state.currentStamina - 10f * dt);
                 else
                     sprinting = false;
             }
 
             float targetSpeed = IsGuarding ? walkSpeed * 0.45f : (sprinting ? runSpeed : walkSpeed);
-            MoveHorizontal(moveDir, targetSpeed, dt, isWater: false);
+            MoveHorizontalInertial(moveDir, targetSpeed, dt, isWater: false);
 
-            // Prevent falling below ocean floor safety net
             if (_activeActor.position.y < -28f)
             {
                 Vector3 safe = _activeActor.position;
@@ -304,56 +349,69 @@ namespace NarutoGame.Player
             }
         }
 
-        void MoveHorizontal(Vector3 moveDir, float speed, float dt, bool isWater)
+        void MoveHorizontalInertial(Vector3 moveDir, float targetSpeed, float dt, bool isWater)
         {
-            Vector3 horiz = moveDir * speed;
-            if (!isWater) _velocity.y -= gravity * dt;
+            Vector3 desiredVel = moveDir * targetSpeed;
 
-            Vector3 totalMove = (horiz + new Vector3(0f, _velocity.y, 0f)) * dt;
-            _cc.Move(totalMove);
+            // Smooth 180-degree pivot deceleration (realistic shinobi plant-step instead of instant slide-snap!)
+            float dot = (_horizVel.sqrMagnitude > 1f && desiredVel.sqrMagnitude > 1f)
+                ? Vector3.Dot(_horizVel.normalized, desiredVel.normalized) : 1f;
+            float accelRate = moveDir.sqrMagnitude > 0.04f
+                ? (mode == NinjaLocomotionMode.Airborne ? airAcceleration : (dot < -0.35f ? deceleration * 1.45f : acceleration))
+                : deceleration;
 
-            if (moveDir.sqrMagnitude > 0.04f)
+            _horizVel = Vector3.MoveTowards(_horizVel, desiredVel, accelRate * dt);
+            if (!isWater) _verticalVel -= gravity * dt;
+
+            _cc.Move((_horizVel + new Vector3(0f, _verticalVel, 0f)) * dt);
+
+            float turnRate = 0f;
+            if (_horizVel.sqrMagnitude > 0.12f)
             {
-                Quaternion targetRot = Quaternion.LookRotation(moveDir.normalized);
-                _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, targetRot, Mathf.Clamp01(dt * 12f));
+                float prevYaw = _activeActor.eulerAngles.y;
+                Quaternion targetRot = Quaternion.LookRotation(_horizVel.normalized);
+                float rotSpeed = dot < -0.35f ? 9.5f : 13.5f;
+                _activeActor.rotation = Quaternion.Slerp(_activeActor.rotation, targetRot, Mathf.Clamp01(dt * rotSpeed));
+                turnRate = Mathf.DeltaAngle(prevYaw, _activeActor.eulerAngles.y) / Mathf.Max(0.0001f, dt);
             }
+
+            float speed = _horizVel.magnitude;
+            _activeRig?.FeedLocomotionTelemetry(speed, _verticalVel, mode != NinjaLocomotionMode.Airborne, turnRate);
 
             if (mode == NinjaLocomotionMode.Airborne)
             {
-                SetAnim(_velocity.y > 0.5f ? "Jump" : "Fall");
+                if (_verticalVel < -2.2f) PlayOneShot("Fall", 0.14f);
             }
-            else if (moveDir.sqrMagnitude > 0.08f)
+            else if (speed > 0.45f)
             {
-                bool running = speed > walkSpeed + 1.0f;
-                SetAnim(running ? "Run" : "Walk");
                 _footstepTimer -= dt;
                 if (_footstepTimer <= 0f)
                 {
-                    _footstepTimer = running ? 0.30f : 0.46f;
+                    bool running = speed > walkSpeed + 1.0f;
+                    _footstepTimer = running ? 0.27f : 0.44f;
                     OnFootstep?.Invoke(CurrentSurfaceTag);
+                    if (running || isWater)
+                        OnFootstepWorld?.Invoke(_activeActor.position, CurrentSurfaceTag);
                 }
-            }
-            else
-            {
-                SetAnim("Idle");
             }
         }
 
         void PerformJump()
         {
-            _velocity.y = _jumpsUsed == 0 ? jumpForce : jumpForce * 0.88f;
+            _verticalVel = _jumpsUsed == 0 ? jumpForce : jumpForce * 0.90f;
             _jumpsUsed++;
             mode = NinjaLocomotionMode.Airborne;
-            SetAnim("Jump");
+            PlayOneShot("Jump", 0.06f);
             OnJumpTriggered?.Invoke();
+            OnFootstepWorld?.Invoke(_activeActor.position, CurrentSurfaceTag);
         }
 
         void ApplyGravityOnly(float dt)
         {
             if (!_cc.isGrounded)
             {
-                _velocity.y -= gravity * dt;
-                _cc.Move(new Vector3(0f, _velocity.y * dt, 0f));
+                _verticalVel -= gravity * dt;
+                _cc.Move(new Vector3(0f, _verticalVel * dt, 0f));
             }
         }
 
@@ -367,18 +425,12 @@ namespace NarutoGame.Player
             else CurrentSurfaceTag = "stone";
         }
 
-        void SetAnim(string anim)
+        void PlayOneShot(string anim, float fade)
         {
-            if (_lastAnim == anim || _activeHero == null) return;
-            // Don't interrupt active combat animation until finished
-            if (_activeHero.currentAction == "Combo1" || _activeHero.currentAction == "Combo2" ||
-                _activeHero.currentAction == "Combo3" || _activeHero.currentAction == "Rasengan" ||
-                _activeHero.currentAction == "ShadowClone" || _activeHero.currentAction == "KunaiThrow")
-            {
-                if (_activeHero.actionElapsed < 0.48f) return;
-            }
-            _lastAnim = anim;
-            _activeHero.PlayAction(anim, 0.09f);
+            if (_activeHero == null) return;
+            if (_lastOneShotAnim == anim && _activeHero.actionElapsed < 0.35f) return;
+            _lastOneShotAnim = anim;
+            _activeHero.PlayAction(anim, fade);
         }
     }
 }

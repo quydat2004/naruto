@@ -1282,6 +1282,7 @@ GameObject:
   - component: {fileID: 965896559470211240}
   - component: {fileID: 2517783716478631544}
   - component: {fileID: 8665026218303426559}
+  - component: {fileID: 5355297464763185194}
   m_Layer: 0
   m_Name: Onoki
   m_TagString: Untagged
@@ -1452,6 +1453,21 @@ LODGroup:
     - renderer: {fileID: 364869639117395497}
     - renderer: {fileID: 5484099325001213903}
   m_Enabled: 1
+--- !u!114 &5355297464763185194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429419050396873877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &1995373036255985064
 GameObject:
   m_ObjectHideFlags: 0

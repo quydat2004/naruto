@@ -2622,6 +2622,7 @@ GameObject:
   - component: {fileID: 9218601639481624565}
   - component: {fileID: 3303631261111675976}
   - component: {fileID: 7813096337576677038}
+  - component: {fileID: 5336283242644666952}
   m_Layer: 0
   m_Name: Gaara
   m_TagString: Untagged
@@ -2783,6 +2784,21 @@ LODGroup:
     - renderer: {fileID: 81655030617300374}
     - renderer: {fileID: 6501594122265844816}
   m_Enabled: 1
+--- !u!114 &5336283242644666952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4937773655334215929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &4994621087596140965
 GameObject:
   m_ObjectHideFlags: 0

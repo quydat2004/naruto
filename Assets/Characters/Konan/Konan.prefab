@@ -4285,6 +4285,7 @@ GameObject:
   - component: {fileID: 5281962927799780594}
   - component: {fileID: 4520911617920506505}
   - component: {fileID: 4941165716671741502}
+  - component: {fileID: 2210694261925235558}
   m_Layer: 0
   m_Name: Konan
   m_TagString: Untagged
@@ -4464,6 +4465,21 @@ LODGroup:
     - renderer: {fileID: 4623736303541792589}
     - renderer: {fileID: 4577695739542608787}
   m_Enabled: 1
+--- !u!114 &2210694261925235558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5921934533082403318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &6058892958614153785
 GameObject:
   m_ObjectHideFlags: 0

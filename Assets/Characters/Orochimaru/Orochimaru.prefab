@@ -2288,6 +2288,7 @@ GameObject:
   - component: {fileID: 5099328958406610668}
   - component: {fileID: 778813219829524380}
   - component: {fileID: 2834279641395924857}
+  - component: {fileID: 3748716550698201280}
   m_Layer: 0
   m_Name: Orochimaru
   m_TagString: Untagged
@@ -2431,6 +2432,21 @@ LODGroup:
     - renderer: {fileID: 7379036036233142367}
     - renderer: {fileID: 2533173965769207563}
   m_Enabled: 1
+--- !u!114 &3748716550698201280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3921927020137995785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &3960864722739889106
 GameObject:
   m_ObjectHideFlags: 0

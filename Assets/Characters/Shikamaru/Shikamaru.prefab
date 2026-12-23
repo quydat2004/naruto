@@ -1553,6 +1553,7 @@ GameObject:
   - component: {fileID: 3488089408173743320}
   - component: {fileID: 5739284130289703883}
   - component: {fileID: 6565085923161702458}
+  - component: {fileID: 5592685942659403566}
   m_Layer: 0
   m_Name: Shikamaru
   m_TagString: Untagged
@@ -1705,6 +1706,21 @@ LODGroup:
     - renderer: {fileID: 6585955520442793665}
     - renderer: {fileID: 5838264361268096462}
   m_Enabled: 1
+--- !u!114 &5592685942659403566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3010231599494968710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &3060245854282999159
 GameObject:
   m_ObjectHideFlags: 0

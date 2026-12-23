@@ -3533,6 +3533,7 @@ GameObject:
   - component: {fileID: 6984696114184358306}
   - component: {fileID: 3923099992308327041}
   - component: {fileID: 5087869790601506934}
+  - component: {fileID: 2169086021958546264}
   m_Layer: 0
   m_Name: Mitsuki
   m_TagString: Untagged
@@ -3676,6 +3677,21 @@ LODGroup:
     - renderer: {fileID: 6204988221543272910}
     - renderer: {fileID: 395144632146513255}
   m_Enabled: 1
+--- !u!114 &2169086021958546264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6817217233107410787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &6831877762804679092
 GameObject:
   m_ObjectHideFlags: 0

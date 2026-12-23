@@ -2474,6 +2474,7 @@ GameObject:
   - component: {fileID: 5481409270680073688}
   - component: {fileID: 1039369518990299083}
   - component: {fileID: 6529788599785571164}
+  - component: {fileID: 5492978823687956230}
   m_Layer: 0
   m_Name: Kushina
   m_TagString: Untagged
@@ -2644,6 +2645,21 @@ LODGroup:
     - renderer: {fileID: 240557083032728181}
     - renderer: {fileID: 9086447774196552023}
   m_Enabled: 1
+--- !u!114 &5492978823687956230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4320041784832007439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &4492948086029323451
 GameObject:
   m_ObjectHideFlags: 0

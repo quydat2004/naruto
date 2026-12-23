@@ -5194,6 +5194,7 @@ GameObject:
   - component: {fileID: 6163785265621383025}
   - component: {fileID: 8130437911130057363}
   - component: {fileID: 943517088457767078}
+  - component: {fileID: 4615645490514261275}
   m_Layer: 0
   m_Name: Mei
   m_TagString: Untagged
@@ -5355,3 +5356,18 @@ LODGroup:
     - renderer: {fileID: 2330273947942775558}
     - renderer: {fileID: 5611095291791878170}
   m_Enabled: 1
+--- !u!114 &4615645490514261275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8886678076727790345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42

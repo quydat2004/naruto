@@ -4731,6 +4731,7 @@ GameObject:
   - component: {fileID: 7227627901991387904}
   - component: {fileID: 4397369536679733608}
   - component: {fileID: 1307535568982877163}
+  - component: {fileID: 6427800596169710687}
   m_Layer: 0
   m_Name: Tobirama
   m_TagString: Untagged
@@ -4937,6 +4938,21 @@ LODGroup:
     - renderer: {fileID: 1697703956169849098}
     - renderer: {fileID: 7642473970667645686}
   m_Enabled: 1
+--- !u!114 &6427800596169710687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5365842793133794098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &5927813072256993698
 GameObject:
   m_ObjectHideFlags: 0

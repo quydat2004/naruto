@@ -4117,6 +4117,7 @@ GameObject:
   - component: {fileID: 7443015887521809897}
   - component: {fileID: 5388026571885205206}
   - component: {fileID: 8166090006014883990}
+  - component: {fileID: 295369515471443556}
   m_Layer: 0
   m_Name: Kurenai
   m_TagString: Untagged
@@ -4269,6 +4270,21 @@ LODGroup:
     - renderer: {fileID: 4601626125333164765}
     - renderer: {fileID: 3303473785258938854}
   m_Enabled: 1
+--- !u!114 &295369515471443556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8470141100288491986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8578512494304170797
 GameObject:
   m_ObjectHideFlags: 0

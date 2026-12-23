@@ -2865,6 +2865,7 @@ GameObject:
   - component: {fileID: 6913674215597348243}
   - component: {fileID: 7765292603472940447}
   - component: {fileID: 5419600115598234863}
+  - component: {fileID: 3925200634830032728}
   m_Layer: 0
   m_Name: Obito
   m_TagString: Untagged
@@ -3036,6 +3037,21 @@ LODGroup:
     - renderer: {fileID: 3433291955455938598}
     - renderer: {fileID: 4851050307750070478}
   m_Enabled: 1
+--- !u!114 &3925200634830032728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3718593571586544069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &3722610891438652319
 GameObject:
   m_ObjectHideFlags: 0

@@ -3763,6 +3763,7 @@ GameObject:
   - component: {fileID: 7618833919994299887}
   - component: {fileID: 3468867557196685915}
   - component: {fileID: 2473376274297033029}
+  - component: {fileID: 5554401987337609572}
   m_Layer: 0
   m_Name: Konohamaru
   m_TagString: Untagged
@@ -3915,6 +3916,21 @@ LODGroup:
     - renderer: {fileID: 6555796378035093909}
     - renderer: {fileID: 7988611230058550039}
   m_Enabled: 1
+--- !u!114 &5554401987337609572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7888842676549733760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8031629556421268370
 GameObject:
   m_ObjectHideFlags: 0

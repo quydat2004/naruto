@@ -4695,6 +4695,7 @@ GameObject:
   - component: {fileID: 35098395353664672}
   - component: {fileID: 7367776927026536888}
   - component: {fileID: 5920910090032304754}
+  - component: {fileID: 1451944416155341615}
   m_Layer: 0
   m_Name: Iruka
   m_TagString: Untagged
@@ -4865,6 +4866,21 @@ LODGroup:
     - renderer: {fileID: 8018070339268613408}
     - renderer: {fileID: 4538504552360143754}
   m_Enabled: 1
+--- !u!114 &1451944416155341615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8025283751615659829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8063983012506942671
 GameObject:
   m_ObjectHideFlags: 0

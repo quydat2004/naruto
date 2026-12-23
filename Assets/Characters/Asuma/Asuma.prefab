@@ -4076,6 +4076,7 @@ GameObject:
   - component: {fileID: 6615300102288236703}
   - component: {fileID: 5840908654601512890}
   - component: {fileID: 4234435721471576325}
+  - component: {fileID: 4349949883858871672}
   m_Layer: 0
   m_Name: Asuma
   m_TagString: Untagged
@@ -4246,6 +4247,21 @@ LODGroup:
     - renderer: {fileID: 1297296364329542590}
     - renderer: {fileID: 5140486527626165646}
   m_Enabled: 1
+--- !u!114 &4349949883858871672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6423907277617793793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &6455340438034955137
 GameObject:
   m_ObjectHideFlags: 0

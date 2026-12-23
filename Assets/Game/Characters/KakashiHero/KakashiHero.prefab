@@ -173,6 +173,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1147228033829468713}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1550994460348640277}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2023891671813277034}
   m_SourcePrefab: {fileID: 100100000, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
 --- !u!137 &1849664394856557707 stripped
 SkinnedMeshRenderer:
@@ -255,5 +261,36 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 69b8a32ddad51dc4a84d4ef2a3f259ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1550994460348640277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7569450841081461599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 2.65
+  runNativeSpeed: 6.4
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.025
+  maxTurnBankDeg: 12.5
+  maxBrakePitchDeg: 7.5
+--- !u!114 &2023891671813277034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7569450841081461599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e332b40530c31814cbf1e17083ee8539, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 

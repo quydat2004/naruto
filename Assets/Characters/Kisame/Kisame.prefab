@@ -3087,6 +3087,7 @@ GameObject:
   - component: {fileID: 795781835060597730}
   - component: {fileID: 7185571795011170962}
   - component: {fileID: 6852030810550006900}
+  - component: {fileID: 1811828144856955729}
   m_Layer: 0
   m_Name: Kisame
   m_TagString: Untagged
@@ -3266,6 +3267,21 @@ LODGroup:
     - renderer: {fileID: 738448755257646442}
     - renderer: {fileID: 1570996284439531832}
   m_Enabled: 1
+--- !u!114 &1811828144856955729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4501216228887709201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &4532255519617829227
 GameObject:
   m_ObjectHideFlags: 0

@@ -4180,6 +4180,7 @@ GameObject:
   - component: {fileID: 171973998718189564}
   - component: {fileID: 8218053313894198383}
   - component: {fileID: 3629453364533210546}
+  - component: {fileID: 4556315858173642282}
   m_Layer: 0
   m_Name: Choji
   m_TagString: Untagged
@@ -4341,6 +4342,21 @@ LODGroup:
     - renderer: {fileID: 7979956631131017099}
     - renderer: {fileID: 7327906366487495099}
   m_Enabled: 1
+--- !u!114 &4556315858173642282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7538219360606563781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &7554228511138600391
 GameObject:
   m_ObjectHideFlags: 0

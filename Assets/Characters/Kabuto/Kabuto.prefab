@@ -469,6 +469,7 @@ GameObject:
   - component: {fileID: 5803159016424201132}
   - component: {fileID: 7795182369437199617}
   - component: {fileID: 7934752828937637244}
+  - component: {fileID: 7491143708920816421}
   m_Layer: 0
   m_Name: Kabuto
   m_TagString: Untagged
@@ -639,6 +640,21 @@ LODGroup:
     - renderer: {fileID: 7327366950430092457}
     - renderer: {fileID: 1069482068310376070}
   m_Enabled: 1
+--- !u!114 &7491143708920816421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450157186045264807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &578873985406446900
 GameObject:
   m_ObjectHideFlags: 0

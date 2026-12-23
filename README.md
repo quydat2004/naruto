@@ -39,7 +39,8 @@ Naruto/
 ├── Assets/
 │   ├── Editor/                         # Bộ công cụ import, build & QA tự động (Gate 0 → Gate 7)
 │   ├── Game/
-│   │   ├── Audio/                      # GameAudioManager.cs (nhạc ngũ cung & SFX tự tổng hợp không bản quyền)
+│   │   ├── Animation/                  # ShinobiAnimationRigController (IK/BlendTree), SecondaryMotion & CastOrganicMotionBridge (49 NV)
+│   │   ├── Audio/                      # GameAudioManager.cs (nhạc ngũ cung crossfade & SFX chiến đấu/jutsu tự tổng hợp)
 │   │   ├── Benchmark/                  # Bộ kiểm chứng & đo hiệu năng tự động Win64 (Gate 0 → Gate 7)
 │   │   ├── Characters/                 # NarutoHero (166), SasukeHero (168), SakuraHero (161), KakashiHero (181)
 │   │   │   ├── <Hero>Hero/Authoring~/  # File gốc Blender .blend của Đội 7
@@ -58,7 +59,8 @@ Naruto/
 │   │   ├── Resources/                  # CharacterRosterDatabase.asset, GraphicsQualityConfig.asset, WorldMap_Base.png, GameIcon
 │   │   ├── Save/                       # GameSaveSystem.cs (3 ô JSON + SHA-256 + .bak + fog_slotN.bin)
 │   │   ├── Scenes/                     # MainMenu.unity (Scene 0) & OpenWorld_Shinobi.unity (Scene 1)
-│   │   ├── UI/                         # MainMenuController.cs & GameHUDAndMenusUI.cs
+│   │   ├── UI/                         # MainMenuController.cs & GameHUDAndMenusUI.cs (HP lag bar, số sát thương nổi 3D)
+│   │   ├── VFX/                        # AnimeVFXLibrary.cs (12 hệ, Object Pool zero-GC) & VFXProceduralTextures.cs
 │   │   └── World/                      # WorldRegionDatabase.cs, WorldChunkLoader.cs, WorldChunkStreamer.cs, WeatherAndDayNightManager.cs
 │   ├── StreamingAssets/
 │   │   ├── WorldChunks/                # 574 gói chunk 250m nén (.nchunk, quản lý qua Git LFS)
@@ -105,7 +107,8 @@ Tất cả các giai đoạn đã được kiểm chứng trên **bản build Wi
 - **Giai đoạn 4 (Bản đồ Fog of War 2048×2048 & Fast Travel):** [Docs/Gate4_FogOfWar_Report.md](Docs/Gate4_FogOfWar_Report.md) — Tối ban đầu, mở mềm không vuông, `46.5 FPS` khi chạy mở Fog, lưu nhị phân `48.9 KB`.
 - **Giai đoạn 5 (Lối chơi 3C, Chiến đấu, Boss, NPC & 7 Chương Cốt Truyện):** [Docs/Gate5_Gameplay_Report.md](Docs/Gate5_Gameplay_Report.md) — Leo tường/đi trên nước/bơi, phản ứng nguyên tố, 7/7 chương chính → Kết thúc & Hậu Game + 5 hoạt động phụ.
 - **Giai đoạn 6 (Menu Chính, 9 Tab UI, Kinh tế, Save `.bak`, Âm thanh gốc):** [Docs/Gate6_FullSystems_Report.md](Docs/Gate6_FullSystems_Report.md) — Kiểm chứng tự khôi phục file save bị hỏng thành công 100%.
-- **Giai đoạn 7 (QA Tổng Thể & Phát Hành Release Win64):** [Docs/Gate7_QA_Release_Report.md](Docs/Gate7_QA_Release_Report.md) — Release `NarutoOpenWorld.exe` đạt `36.6–49.8 FPS` khắp Konoha/Suna/Kumo/Kiri/Rừng Chết/Chiến đấu đông, `0` lỗi đỏ, `0` vật liệu hồng.
+- **Giai đoạn 7 (QA Tổng Thể & Phát Hành Release Win64):** [Docs/Gate7_QA_Release_Report.md](Docs/Gate7_QA_Release_Report.md) — Release `NarutoOpenWorld.exe` đạt `63.2–95.1 FPS` (1080p Intel UHD sau tối ưu mới nhất), `0` lỗi đỏ, `0` vật liệu hồng.
+- **Bản Nâng Cấp Cảm Giác Chuyển Động & VFX Anime (Genshin-Style):** [Docs/AnimVFX_Upgrade_Report.md](Docs/AnimVFX_Upgrade_Report.md) & [Điều Tra Slow-Mo 0.25×](Docs/AnimVFX_Baseline_Audit.md) — Blend Tree + Foot IK + Look-At IK + Secondary Spring Bones, Input Buffer/Hitstop/Parry/Slash Trails, Thư viện VFX 12 hệ có Object Pool & video đối chiếu BEFORE/AFTER ([before_vs_after_side_by_side.mp4](Docs/AnimVFX_Evidence/before_vs_after_side_by_side.mp4)).
 
 ---
 

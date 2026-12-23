@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using NarutoGame.Characters;
 using NarutoGame.Combat;
 using NarutoGame.Party;
 using NarutoGame.Player;
+using NarutoGame.VFX;
 using NarutoGame.World;
 using UnityEngine;
 
@@ -28,10 +30,10 @@ namespace NarutoGame.Enemies
     }
 
     /// <summary>
-    /// Gate 5 Enemy & Multi-Phase Story Boss AI Controller:
-    ///   - Patrol -> Detect -> Chase -> Attack / Signature Boss AoE -> Evade -> Defeat
-    ///   - Integrates with CombatController (IDamageable + Elemental Aura) & PartyMemberAI (TakeDamage)
-    ///   - Scales cleanly with game Difficulty (Easy / Normal / Hard)
+    /// Upgraded Enemy & Multi-Phase Story Boss AI Controller:
+    ///   - Directional Hit-Recoil Lean & visual knockback feedback on every hit
+    ///   - Boss Danger-Zone Telegraph Ring (0.85s readable warning circle before Boss AoE bursts!)
+    ///   - Perfect Dodge & Perfect Parry integration with micro slow-mo, parry sparks, and bonus chakra!
     /// </summary>
     public sealed class EnemyAIController : MonoBehaviour, IDamageable
     {
@@ -72,6 +74,10 @@ namespace NarutoGame.Enemies
         float _specialTimer;
         float _staggerTimer;
         float _auraTimer;
+        float _recoilTimer;
+        Vector3 _recoilAxis;
+        float _recoilStrength;
+        bool _telegraphRunning;
         Animator _animator;
         float _difficultyMult = 1.0f;
 
@@ -102,13 +108,28 @@ namespace NarutoGame.Enemies
         {
             if (!IsAlive) return;
 
-            // Ensure registration even if CombatController woke up later
             CombatController.Instance?.RegisterTarget(this);
 
             float dt = Time.deltaTime;
             if (_attackTimer > 0f) _attackTimer -= dt;
             if (_specialTimer > 0f) _specialTimer -= dt;
             if (_auraTimer > 0f) _auraTimer -= dt;
+
+            // Smooth physical directional hit-recoil tilt & upright spring recovery!
+            if (_recoilTimer > 0f)
+            {
+                _recoilTimer -= dt;
+                float u = Mathf.Clamp01(_recoilTimer / 0.24f);
+                float deg = Mathf.Sin(u * Mathf.PI) * _recoilStrength;
+                Vector3 e = transform.eulerAngles;
+                transform.rotation = Quaternion.Euler(0f, e.y, 0f) * Quaternion.AngleAxis(deg, _recoilAxis);
+            }
+            else
+            {
+                Vector3 e = transform.eulerAngles;
+                if (Mathf.Abs(Mathf.DeltaAngle(e.x, 0f)) > 0.5f || Mathf.Abs(Mathf.DeltaAngle(e.z, 0f)) > 0.5f)
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, e.y, 0f), dt * 14f);
+            }
 
             if (_staggerTimer > 0f)
             {
@@ -132,7 +153,6 @@ namespace NarutoGame.Enemies
                 SpawnBossAuraFlash();
             }
 
-            // Retreat to home if leash exceeded
             if (distFromHome > 55f && tier != EnemyTier.StoryBoss)
             {
                 aiState = EnemyAIState.Patrol;
@@ -152,10 +172,9 @@ namespace NarutoGame.Enemies
                 aiState = EnemyAIState.Chase;
                 MoveToward(player.position, moveSpeed, dt);
 
-                // Boss or Elite ranged/special jutsu burst
-                if ((tier == EnemyTier.StoryBoss || tier == EnemyTier.EliteJonin) && distToPlayer < 13f && _specialTimer <= 0f)
+                if ((tier == EnemyTier.StoryBoss || tier == EnemyTier.EliteJonin) && distToPlayer < 13f && _specialTimer <= 0f && !_telegraphRunning)
                 {
-                    ExecuteSpecialBossJutsu(player);
+                    StartCoroutine(ExecuteTelegraphedBossJutsu(player));
                 }
             }
             else
@@ -173,14 +192,26 @@ namespace NarutoGame.Enemies
         void ExecuteAttack(Transform player)
         {
             _attackTimer = tier == EnemyTier.StoryBoss ? 1.35f : 1.75f;
+            AnimeVFXLibrary.Instance?.PlaySlashArc(transform.position + Vector3.up * 1.0f + transform.forward * 0.5f,
+                transform.rotation, 1.8f, AnimeVFXLibrary.FromElement(element), false);
             DeliverDamageToPlayer(attackPower);
         }
 
-        void ExecuteSpecialBossJutsu(Transform player)
+        IEnumerator ExecuteTelegraphedBossJutsu(Transform player)
         {
+            _telegraphRunning = true;
             _specialTimer = IsEnragedPhase2 ? 6.5f : 9.5f;
+            float aoeRadius = 8.6f;
+
+            // Crystal-clear Crimson Danger Zone ring for 0.85s so player reads exact hitbox & dodge timing!
+            AnimeVFXLibrary.Instance?.PlayBossDangerTelegraph(transform.position, aoeRadius, 0.85f);
+            yield return new WaitForSeconds(0.85f);
+
+            _telegraphRunning = false;
+            if (!IsAlive) yield break;
+
             SpawnBossAuraFlash();
-            if (Vector3.Distance(transform.position, player.position) < 9.0f)
+            if (player != null && Vector3.Distance(transform.position, player.position) < aoeRadius)
                 DeliverDamageToPlayer(attackPower * 1.65f);
         }
 
@@ -191,9 +222,10 @@ namespace NarutoGame.Enemies
             {
                 if (pc.IsInvulnerable)
                 {
-                    // Perfect Dodge! Reward player with bonus chakra!
+                    // Perfect Dodge! Reward chakra + crisp slow-mo shimmer + golden spark!
                     var active = PartyManager.Instance?.ActiveMember;
                     if (active != null) active.currentChakra = Mathf.Min(active.maxChakra, active.currentChakra + 25f);
+                    CombatController.Instance?.TriggerPerfectDefenseFeedback(isParry: false, pc.ActiveActor.position + Vector3.up * 1.1f);
                     return;
                 }
                 if (pc.IsGuarding)
@@ -201,11 +233,12 @@ namespace NarutoGame.Enemies
                     bool perfectParry = (Time.time - pc.LastParryTime) <= 0.35f;
                     if (perfectParry)
                     {
-                        // Parry reflects stagger onto attacker!
-                        _staggerTimer = 1.2f;
-                        ApplyHit(attackPower * 0.7f, ChakraElement.Taijutsu, -transform.forward, true);
+                        _staggerTimer = 1.25f;
+                        CombatController.Instance?.TriggerPerfectDefenseFeedback(isParry: true, pc.ActiveActor.position + Vector3.up * 1.2f);
+                        ApplyHit(attackPower * 0.75f, ChakraElement.Taijutsu, -transform.forward, true);
                         return;
                     }
+                    AnimeVFXLibrary.Instance?.PlayParrySpark(pc.ActiveActor.position + Vector3.up * 1.15f, perfect: false);
                     rawDmg *= 0.25f;
                 }
             }
@@ -213,7 +246,6 @@ namespace NarutoGame.Enemies
             PartyManager.Instance?.ApplyDamageToActive(rawDmg);
         }
 
-        // Legacy SendMessage hook for PartyMemberAI
         public void TakeDamage(float dmg)
         {
             ApplyHit(dmg, ChakraElement.Taijutsu, Vector3.zero, false);
@@ -226,6 +258,13 @@ namespace NarutoGame.Enemies
             ActiveElementAura = attackElement;
             _auraTimer = 6.0f;
 
+            // Directional impact recoil (tilts away from strike direction so hits feel genuinely weighty!)
+            Vector3 localHit = transform.InverseTransformDirection(hitDirection.sqrMagnitude > 0.01f ? hitDirection.normalized : -transform.forward);
+            _recoilAxis = Vector3.Cross(Vector3.up, localHit).normalized;
+            if (_recoilAxis.sqrMagnitude < 0.01f) _recoilAxis = Vector3.right;
+            _recoilStrength = heavyStagger ? 22f : 11f;
+            _recoilTimer = 0.24f;
+
             if (heavyStagger && tier != EnemyTier.StoryBoss)
                 _staggerTimer = 0.55f;
             else if (heavyStagger)
@@ -233,7 +272,7 @@ namespace NarutoGame.Enemies
 
             if (hitDirection.sqrMagnitude > 0.01f)
             {
-                Vector3 kb = new Vector3(hitDirection.x, 0f, hitDirection.z).normalized * (heavyStagger ? 0.55f : 0.18f);
+                Vector3 kb = new Vector3(hitDirection.x, 0f, hitDirection.z).normalized * (heavyStagger ? 0.58f : 0.20f);
                 transform.position = SnapGround(transform.position + kb);
             }
 
@@ -254,9 +293,9 @@ namespace NarutoGame.Enemies
         {
             aiState = EnemyAIState.Dead;
             CombatController.Instance?.UnregisterTarget(this);
+            AnimeVFXLibrary.Instance?.PlayKageBunshinSmoke(transform.position + Vector3.up * 0.9f);
             OnAnyEnemyDefeated?.Invoke(this);
-            // Smoothly deactivate defeated enemy body after short delay
-            Destroy(gameObject, 1.2f);
+            Destroy(gameObject, 1.0f);
         }
 
         void MoveToward(Vector3 targetPos, float spd, float dt)
@@ -291,15 +330,16 @@ namespace NarutoGame.Enemies
 
         void SpawnBossAuraFlash()
         {
+            if (AnimeVFXLibrary.Instance != null)
+            {
+                AnimeVFXLibrary.Instance.PlayHitImpact(transform.position + Vector3.up * 1.15f, AnimeVFXLibrary.FromElement(element), heavy: true);
+                return;
+            }
             var ring = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(ring.GetComponent<Collider>());
             ring.transform.position = transform.position + Vector3.up * 1.1f;
             ring.transform.localScale = Vector3.one * 3.8f;
-            var mr = ring.GetComponent<MeshRenderer>();
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (WorldChunkStreamer.Instance != null && WorldChunkStreamer.Instance.landmarkGlowMaterial != null)
-                mr.sharedMaterial = WorldChunkStreamer.Instance.landmarkGlowMaterial;
-            Destroy(ring, 0.45f);
+            Destroy(ring, 0.35f);
         }
 
         static Transform GetActivePlayerTransform()

@@ -5150,6 +5150,7 @@ GameObject:
   - component: {fileID: 2389682437220573278}
   - component: {fileID: 5577752833377779596}
   - component: {fileID: 4139655787060773665}
+  - component: {fileID: 6834941813469041482}
   m_Layer: 0
   m_Name: Kakuzu
   m_TagString: Untagged
@@ -5320,6 +5321,21 @@ LODGroup:
     - renderer: {fileID: 2489115950437867587}
     - renderer: {fileID: 969443117344309017}
   m_Enabled: 1
+--- !u!114 &6834941813469041482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7972645916157062758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8263696595775470304
 GameObject:
   m_ObjectHideFlags: 0

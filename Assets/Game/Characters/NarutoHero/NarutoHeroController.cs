@@ -1,21 +1,25 @@
 using System;
 using System.Collections.Generic;
+using NarutoGame.Animation;
+using NarutoGame.VFX;
 using UnityEngine;
 
 namespace NarutoGame.Characters
 {
     /// <summary>
-    /// Hero Character Controller for Naruto Shippuden (166cm) & shared base for Gate 2+ anime heroes.
+    /// Hero Character Controller for Naruto Shippuden (166cm) & shared base for Team 7 + anime heroes.
     /// Drives:
     ///   - Genshin-style Face Shadow SDF head forward/right shader properties
-    ///   - 12 Facial Blendshapes with natural blink + expression layering
-    ///   - 18-clip Humanoid Animator state playback + Rasengan / Shadow Clone / Kunai VFX hooks
+    ///   - 12 Facial Blendshapes with natural blink + expression layering (NO subtitles: TODO_SUBTITLE)
+    ///   - Smooth Locomotion BlendTree + 18-clip Humanoid Animator action playback + layered VFX hooks
     /// </summary>
     [RequireComponent(typeof(Animator))]
     public sealed class NarutoHeroController : MonoBehaviour
     {
         static readonly int PropFaceForward = Shader.PropertyToID("_FaceForward");
         static readonly int PropFaceRight   = Shader.PropertyToID("_FaceRight");
+        static readonly int HashLocomotion  = Animator.StringToHash("Base Layer.Locomotion");
+        static readonly int ParamMoveSpeed  = Animator.StringToHash("MoveSpeed");
 
         [Header("Hero Metadata")]
         public string heroId = "naruto_shippuden";
@@ -42,14 +46,18 @@ namespace NarutoGame.Characters
         [NonSerialized] public float actionElapsed;
 
         Animator _animator;
+        ShinobiAnimationRigController _rigController;
         MaterialPropertyBlock _faceMpb;
         readonly Dictionary<string, int>[] _blendMaps = new Dictionary<string, int>[4];
+        bool _hasLocomotionBlendTree;
+        bool _rasenganGroundBurstFired;
 
         public Animator Animator => _animator ? _animator : (_animator = GetComponent<Animator>());
 
         void Awake()
         {
             _animator = GetComponent<Animator>();
+            _rigController = GetComponent<ShinobiAnimationRigController>();
             _faceMpb = new MaterialPropertyBlock();
             if (vfx == null && !isClone)
                 vfx = GetComponent<NarutoHeroVFX>();
@@ -61,6 +69,9 @@ namespace NarutoGame.Characters
         {
             if (headBone == null && Animator != null && Animator.isHuman)
                 headBone = Animator.GetBoneTransform(HumanBodyBones.Head);
+
+            if (Animator != null && Animator.runtimeAnimatorController != null)
+                _hasLocomotionBlendTree = Animator.HasState(0, HashLocomotion);
 
             if (faceRenderers == null || faceRenderers.Length == 0)
             {
@@ -98,11 +109,42 @@ namespace NarutoGame.Characters
 
             currentAction = stateName;
             actionElapsed = 0f;
+            _rasenganGroundBurstFired = false;
 
-            if (fadeSeconds <= 0f)
-                Animator.Play("Base Layer." + stateName, 0, 0f);
+            if (_rigController == null)
+                _rigController = GetComponent<ShinobiAnimationRigController>();
+
+            // Route Idle/Walk/Run cleanly through Locomotion BlendTree when upgraded controller is present!
+            if (_hasLocomotionBlendTree && (stateName == "Idle" || stateName == "Walk" || stateName == "Run"))
+            {
+                float targetBlend = stateName == "Run" ? 1.0f : (stateName == "Walk" ? 0.48f : 0.0f);
+                float hintSpeed   = stateName == "Run" ? 8.2f : (stateName == "Walk" ? 4.0f : 0.0f);
+                Animator.SetFloat(ParamMoveSpeed, targetBlend);
+                _rigController?.SetScriptedLocomotionHint(hintSpeed, stateName == "Idle" ? 0f : 0.65f);
+                if (fadeSeconds <= 0f)
+                    Animator.Play(HashLocomotion, 0, 0f);
+                else
+                    Animator.CrossFadeInFixedTime(HashLocomotion, fadeSeconds, 0);
+            }
             else
-                Animator.CrossFadeInFixedTime("Base Layer." + stateName, fadeSeconds, 0, 0f);
+            {
+                string fullState = "Base Layer." + stateName;
+                if (!Animator.HasState(0, Animator.StringToHash(fullState)) && _hasLocomotionBlendTree)
+                    fullState = "Base Layer.Locomotion";
+
+                if (fadeSeconds <= 0f)
+                    Animator.Play(fullState, 0, 0f);
+                else
+                    Animator.CrossFadeInFixedTime(fullState, fadeSeconds, 0, 0f);
+            }
+
+            // Notify animation rig for facial shout / combat stance timing
+            bool isCombat = stateName.StartsWith("Combo") || stateName == "Rasengan" || stateName == "ShadowClone" || stateName == "KunaiThrow";
+            bool isShout  = stateName == "Rasengan" || stateName == "ShadowClone" || stateName == "Combo3";
+            if (isCombat && _rigController != null)
+                _rigController.NotifyCombatAction(stateName, isShout);
+            else if (stateName == "Hit" && _rigController != null)
+                _rigController.NotifyHitReaction();
 
             if (!isClone && vfx != null)
             {
@@ -119,7 +161,10 @@ namespace NarutoGame.Characters
         {
             if (Animator == null || Animator.runtimeAnimatorController == null) return;
             currentAction = stateName;
-            Animator.Play("Base Layer." + stateName, 0, Mathf.Clamp01(normalizedTime));
+            string fullState = "Base Layer." + stateName;
+            if (!Animator.HasState(0, Animator.StringToHash(fullState)) && _hasLocomotionBlendTree)
+                fullState = "Base Layer.Locomotion";
+            Animator.Play(fullState, 0, Mathf.Clamp01(normalizedTime));
             Animator.Update(0f);
             UpdateFaceSdfVectors();
             UpdateExpressions(0f);
@@ -136,11 +181,12 @@ namespace NarutoGame.Characters
             actionElapsed += Time.deltaTime;
             UpdateFaceSdfVectors();
 
+            // Natural blink rhythm (never erases smile/angry/talk mouth expressions!)
             float blinkWeight = 0f;
             if (autoBlink)
             {
-                float cycle = Mathf.Repeat(Time.time, 3.8f);
-                blinkWeight = Mathf.Clamp01(1f - Mathf.Abs(cycle - 0.12f) * 12f);
+                float cycle = Mathf.Repeat(Time.time + (GetInstanceID() & 7) * 0.37f, 4.1f);
+                blinkWeight = Mathf.Clamp01(1f - Mathf.Abs(cycle - 0.11f) * 14f);
             }
             UpdateExpressions(blinkWeight);
 
@@ -148,10 +194,19 @@ namespace NarutoGame.Characters
             {
                 if (currentAction == "Rasengan")
                 {
-                    float norm = Animator.GetCurrentAnimatorStateInfo(0).IsName("Rasengan")
-                        ? Mathf.Repeat(Animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f)
-                        : Mathf.Clamp01(actionElapsed / 1.2f);
-                    vfx.SetRasenganActive(norm >= 0.12f && norm <= 0.92f, norm);
+                    var st = Animator.GetCurrentAnimatorStateInfo(0);
+                    bool inState = st.IsName("Rasengan");
+                    float norm = inState ? Mathf.Clamp01(st.normalizedTime) : Mathf.Clamp01(actionElapsed / 1.15f);
+                    bool show = norm >= 0.08f && norm <= 0.92f && actionElapsed < 1.35f;
+                    vfx.SetRasenganActive(show, norm);
+
+                    if (!_rasenganGroundBurstFired && norm >= 0.42f)
+                    {
+                        _rasenganGroundBurstFired = true;
+                        AnimeVFXLibrary.Instance?.PlayRasenganGroundBurst(transform.position + transform.forward * 1.15f);
+                    }
+                    if (!show && actionElapsed > 0.95f)
+                        currentAction = "Idle";
                 }
                 else
                 {
@@ -167,7 +222,6 @@ namespace NarutoGame.Characters
             Vector3 fwd = refT.forward;
             Vector3 right = refT.right;
 
-            // Head bone in Unity Humanoid typically aligns forward with character forward
             if (Vector3.Dot(fwd, transform.forward) < 0.25f)
             {
                 fwd = transform.forward;

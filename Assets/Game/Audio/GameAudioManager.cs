@@ -10,10 +10,11 @@ using UnityEngine;
 namespace NarutoGame.Audio
 {
     /// <summary>
-    /// Gate 6 100% Original Procedurally Synthesized Audio System (Zero copyrighted tracks/SFX!):
-    ///   - Dynamic Japanese In-Sen Pentatonic BGM per village (Konoha / Suna / Ame / Combat-Boss)
-    ///   - Surface-aware footsteps (stone / sand / grass / snow / water)
-    ///   - Combat slash, Kunai throw, Rasengan/Chidori/Heal jutsu, Rain/Wind ambience & UI SFX
+    /// Upgraded 100% Original Procedurally Synthesized Anime Audio System (Zero copyrighted tracks/SFX!):
+    ///   - Smooth BGM volume crossfade between Exploration (Konoha/Suna/Ame), Combat, & Boss Battle
+    ///   - Surface-aware footsteps + height-scaled landing thud + miss-swing air whoosh
+    ///   - Punchy combat hit impact, metallic parry clang, crystalline perfect-dodge chime,
+    ///     Chidori/Raikiri electric crackle, Kage Bunshin smoke pop, Sakura earth shatter, Kamui spatial warp!
     ///   - STRICTLY NO voiced dialogue with subtitles (TODO_SUBTITLE respected)
     /// </summary>
     public sealed class GameAudioManager : MonoBehaviour
@@ -32,6 +33,8 @@ namespace NarutoGame.Audio
         readonly Dictionary<string, AudioClip> _sfxClips = new Dictionary<string, AudioClip>();
 
         float _themeCheckTimer;
+        string _pendingTheme;
+        float _musicFadeState = 1f; // 1 = steady, fading out to switch, fading back in
 
         void Awake()
         {
@@ -48,18 +51,11 @@ namespace NarutoGame.Audio
             _sfxSource      = CreateSource("SfxSource", loop: false, vol: sfxVolume);
 
             SynthesizeOriginalAudioBank();
-            PlayTheme("KonohaPeace");
+            PlayTheme("KonohaPeace", immediate: true);
         }
 
-        void OnEnable()
-        {
-            HookGameplayEvents();
-        }
-
-        void Start()
-        {
-            HookGameplayEvents();
-        }
+        void OnEnable() { HookGameplayEvents(); }
+        void Start()    { HookGameplayEvents(); }
 
         void HookGameplayEvents()
         {
@@ -67,6 +63,8 @@ namespace NarutoGame.Audio
             {
                 NinjaPlayerController.Instance.OnFootstep -= PlayFootstep;
                 NinjaPlayerController.Instance.OnFootstep += PlayFootstep;
+                NinjaPlayerController.Instance.OnLandedImpact -= PlayLandImpactSfx;
+                NinjaPlayerController.Instance.OnLandedImpact += PlayLandImpactSfx;
                 NinjaPlayerController.Instance.OnDashTriggered -= PlayDashSfx;
                 NinjaPlayerController.Instance.OnDashTriggered += PlayDashSfx;
                 NinjaPlayerController.Instance.OnJumpTriggered -= PlayJumpSfx;
@@ -76,6 +74,12 @@ namespace NarutoGame.Audio
             {
                 CombatController.Instance.OnSkillUsed -= PlaySkillSfx;
                 CombatController.Instance.OnSkillUsed += PlaySkillSfx;
+                CombatController.Instance.OnHitLanded -= PlayHitLandedSfx;
+                CombatController.Instance.OnHitLanded += PlayHitLandedSfx;
+                CombatController.Instance.OnMissSwing -= PlayMissWhooshSfx;
+                CombatController.Instance.OnMissSwing += PlayMissWhooshSfx;
+                CombatController.Instance.OnPerfectDodgeOrParry -= PlayPerfectDefenseSfx;
+                CombatController.Instance.OnPerfectDodgeOrParry += PlayPerfectDefenseSfx;
             }
             if (DialogueRunner.Instance != null)
             {
@@ -86,11 +90,35 @@ namespace NarutoGame.Audio
 
         void Update()
         {
+            // Smooth non-abrupt BGM crossfade!
+            if (_musicSource != null)
+            {
+                if (!string.IsNullOrEmpty(_pendingTheme))
+                {
+                    _musicFadeState = Mathf.MoveTowards(_musicFadeState, 0f, Time.unscaledDeltaTime * 2.2f);
+                    _musicSource.volume = musicVolume * _musicFadeState;
+                    if (_musicFadeState <= 0.01f)
+                    {
+                        if (_bgmClips.TryGetValue(_pendingTheme, out var clip))
+                        {
+                            ActiveMusicTheme = _pendingTheme;
+                            _musicSource.clip = clip;
+                            _musicSource.Play();
+                        }
+                        _pendingTheme = null;
+                    }
+                }
+                else if (_musicFadeState < 1f)
+                {
+                    _musicFadeState = Mathf.MoveTowards(_musicFadeState, 1f, Time.unscaledDeltaTime * 1.8f);
+                    _musicSource.volume = musicVolume * _musicFadeState;
+                }
+            }
+
             _themeCheckTimer -= Time.unscaledDeltaTime;
             if (_themeCheckTimer > 0f) return;
-            _themeCheckTimer = 1.5f;
+            _themeCheckTimer = 1.4f;
 
-            // Check if fighting an active Boss or hostile combat
             bool bossNear = false;
             var enemies = FindObjectsOfType<EnemyAIController>();
             for (int i = 0; i < enemies.Length; i++)
@@ -110,7 +138,6 @@ namespace NarutoGame.Audio
                 else if (w == RegionWeatherType.Rain || w == RegionWeatherType.DenseFog) PlayTheme("AmeRain");
                 else PlayTheme("KonohaPeace");
 
-                // Weather ambience
                 if (w == RegionWeatherType.Rain && _ambienceSource.clip != _sfxClips["amb_rain"])
                 {
                     _ambienceSource.clip = _sfxClips["amb_rain"];
@@ -128,20 +155,28 @@ namespace NarutoGame.Audio
         {
             musicVolume = Mathf.Clamp01(music);
             sfxVolume = Mathf.Clamp01(sfx);
-            if (_musicSource != null) _musicSource.volume = musicVolume;
+            if (_musicSource != null) _musicSource.volume = musicVolume * _musicFadeState;
             if (_ambienceSource != null) _ambienceSource.volume = sfxVolume * 0.30f;
             if (_sfxSource != null) _sfxSource.volume = sfxVolume;
         }
 
-        public void PlayTheme(string themeName)
+        public void PlayTheme(string themeName, bool immediate = false)
         {
-            if (ActiveMusicTheme == themeName && _musicSource.isPlaying) return;
-            if (_bgmClips.TryGetValue(themeName, out var clip))
+            if (ActiveMusicTheme == themeName && string.IsNullOrEmpty(_pendingTheme) && _musicSource.isPlaying) return;
+            if (!_bgmClips.ContainsKey(themeName)) return;
+
+            if (immediate || !_musicSource.isPlaying)
             {
                 ActiveMusicTheme = themeName;
-                _musicSource.clip = clip;
+                _pendingTheme = null;
+                _musicFadeState = 1f;
+                _musicSource.clip = _bgmClips[themeName];
                 _musicSource.volume = musicVolume;
                 _musicSource.Play();
+            }
+            else
+            {
+                _pendingTheme = themeName;
             }
         }
 
@@ -158,14 +193,32 @@ namespace NarutoGame.Audio
             PlaySfx(key, 0.14f);
         }
 
+        void PlayLandImpactSfx(Vector3 pos, float downSpeed)
+        {
+            PlaySfx("land_thud", 0.10f);
+        }
+
         void PlayDashSfx() => PlaySfx("whoosh", 0.10f);
         void PlayJumpSfx() => PlaySfx("whoosh", 0.14f);
+        void PlayMissWhooshSfx() => PlaySfx("miss_whoosh", 0.14f);
+
+        void PlayHitLandedSfx(string reactLabel, Vector3 pos, float dmg, bool isCrit)
+        {
+            PlaySfx(isCrit || !string.IsNullOrEmpty(reactLabel) ? "heavy_impact" : "hit_slash", 0.10f);
+        }
+
+        void PlayPerfectDefenseSfx(bool isParry, Vector3 pos)
+        {
+            PlaySfx(isParry ? "parry_clang" : "perfect_dodge_chime", 0.04f);
+        }
 
         void PlaySkillSfx(string skillId)
         {
-            if (skillId.Contains("Skill") || skillId.Contains("Ultimate")) PlaySfx("jutsu_burst", 0.06f);
-            else if (skillId.Contains("Kunai")) PlaySfx("kunai", 0.12f);
-            else PlaySfx("hit_slash", 0.12f);
+            if (skillId.Contains("Kunai")) PlaySfx("kunai", 0.12f);
+            else if (skillId.Contains("Skill_Naruto")) PlaySfx("jutsu_burst", 0.06f);
+            else if (skillId.Contains("Ultimate_Naruto")) PlaySfx("smoke_pop", 0.06f);
+            else if (skillId.Contains("Skill") || skillId.Contains("Ultimate")) PlaySfx("jutsu_burst", 0.06f);
+            else PlaySfx("miss_whoosh", 0.12f);
         }
 
         void HandleDialogueCue(DialogueLineData line)
@@ -191,24 +244,153 @@ namespace NarutoGame.Audio
 
         void SynthesizeOriginalAudioBank()
         {
-            // Original Japanese Pentatonic (D4, Eb4, G4, A4, C5, D5) procedural music loops
             _bgmClips["KonohaPeace"] = BuildPentatonicLoop("BGM_Konoha", new[] { 293.66f, 329.63f, 392.00f, 440.00f, 523.25f, 587.33f }, tempo: 0.42f, taiko: false, duration: 8.0f);
             _bgmClips["SunaDesert"]  = BuildPentatonicLoop("BGM_Suna",   new[] { 220.00f, 233.08f, 293.66f, 329.63f, 392.00f, 440.00f }, tempo: 0.50f, taiko: true,  duration: 8.0f);
             _bgmClips["AmeRain"]     = BuildPentatonicLoop("BGM_Ame",    new[] { 196.00f, 207.65f, 261.63f, 293.66f, 349.23f, 392.00f }, tempo: 0.65f, taiko: false, duration: 8.0f);
             _bgmClips["BossBattle"]  = BuildPentatonicLoop("BGM_Boss",   new[] { 293.66f, 311.13f, 392.00f, 440.00f, 466.16f, 587.33f }, tempo: 0.22f, taiko: true,  duration: 6.0f);
 
-            // Original procedural SFX clips
-            _sfxClips["step_stone"]  = BuildNoiseBurst("SFX_StepStone", 0.08f, 280f, 0.35f);
+            // Core movement & combat SFX
+            _sfxClips["step_stone"]  = BuildNoiseBurst("SFX_StepStone", 0.08f, 280f, 0.34f);
             _sfxClips["step_soft"]   = BuildNoiseBurst("SFX_StepSoft",  0.10f, 160f, 0.25f);
             _sfxClips["step_water"]  = BuildNoiseBurst("SFX_StepWater", 0.14f, 520f, 0.38f);
-            _sfxClips["whoosh"]      = BuildSweep("SFX_Whoosh", 0.18f, 480f, 160f, noiseMix: 0.55f);
-            _sfxClips["hit_slash"]   = BuildSweep("SFX_Hit",    0.14f, 340f, 85f,  noiseMix: 0.45f);
-            _sfxClips["kunai"]       = BuildSweep("SFX_Kunai",  0.15f, 1600f, 700f, noiseMix: 0.35f);
-            _sfxClips["jutsu_burst"] = BuildSweep("SFX_Jutsu",  0.55f, 180f, 680f, noiseMix: 0.50f);
+            _sfxClips["land_thud"]   = BuildNoiseBurst("SFX_LandThud",  0.14f, 95f,  0.48f);
+            _sfxClips["whoosh"]      = BuildSweep("SFX_Whoosh",         0.18f, 480f, 160f, noiseMix: 0.55f);
+            _sfxClips["miss_whoosh"] = BuildSweep("SFX_MissWhoosh",     0.15f, 720f, 240f, noiseMix: 0.68f);
+            _sfxClips["hit_slash"]   = BuildSweep("SFX_Hit",            0.14f, 340f, 85f,  noiseMix: 0.45f);
+            _sfxClips["heavy_impact"]= BuildHeavyImpact("SFX_HeavyImpact");
+            _sfxClips["parry_clang"] = BuildMetallicClang("SFX_ParryClang");
+            _sfxClips["perfect_dodge_chime"] = BuildCrystallineChime("SFX_DodgeChime");
+            _sfxClips["kunai"]       = BuildSweep("SFX_Kunai",          0.15f, 1600f, 700f, noiseMix: 0.35f);
+            _sfxClips["jutsu_burst"] = BuildSweep("SFX_Jutsu",          0.55f, 180f, 680f, noiseMix: 0.50f);
+            _sfxClips["electric_chidori"] = BuildElectricChirp("SFX_Chidori");
+            _sfxClips["smoke_pop"]   = BuildSmokePop("SFX_SmokePop");
+            _sfxClips["earth_shatter"]= BuildEarthShatter("SFX_EarthShatter");
+            _sfxClips["kamui_warp"]  = BuildKamuiWarp("SFX_KamuiWarp");
             _sfxClips["ui_click"]    = BuildTone("SFX_UiClick", 0.09f, 780f);
             _sfxClips["fanfare"]     = BuildFanfare("SFX_Fanfare");
             _sfxClips["amb_rain"]    = BuildAmbientLoop("AMB_Rain", 3.5f, brightRain: true);
             _sfxClips["amb_wind"]    = BuildAmbientLoop("AMB_Wind", 4.0f, brightRain: false);
+        }
+
+        static AudioClip BuildHeavyImpact(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.22f);
+            float[] buf = new float[n];
+            var rng = new System.Random(101);
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float t = i / (float)sr;
+                float sub = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(145f, 42f, u) * t) * Mathf.Exp(-u * 6.5f);
+                float crack = (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-u * 14f);
+                buf[i] = Mathf.Clamp((sub * 0.72f + crack * 0.45f), -0.95f, 0.95f);
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildMetallicClang(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.36f);
+            float[] buf = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float t = i / (float)sr;
+                float ring = Mathf.Sin(2f * Mathf.PI * 1480f * t) * 0.45f
+                           + Mathf.Sin(2f * Mathf.PI * 2310f * t) * 0.32f
+                           + Mathf.Sin(2f * Mathf.PI * 3690f * t) * 0.20f;
+                buf[i] = ring * Mathf.Exp(-u * 5.2f) * 0.65f;
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildCrystallineChime(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.32f);
+            float[] buf = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float t = i / (float)sr;
+                float shimmer = Mathf.Sin(2f * Mathf.PI * 1174.66f * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * 1760f * t) * 0.35f;
+                buf[i] = shimmer * Mathf.Sin(u * Mathf.PI) * Mathf.Exp(-u * 3.5f) * 0.55f;
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildElectricChirp(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.62f);
+            float[] buf = new float[n];
+            var rng = new System.Random(707);
+            float phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float chirpHz = 1200f + 950f * Mathf.Sin(u * 68f) + 600f * Mathf.Sin(u * 145f);
+                phase += 2f * Mathf.PI * chirpHz / sr;
+                float crackle = (float)(rng.NextDouble() * 2.0 - 1.0) * (0.4f + 0.6f * Mathf.Abs(Mathf.Sin(u * 52f)));
+                float env = Mathf.Sin(Mathf.Clamp01(u * 5f) * Mathf.PI * 0.5f) * Mathf.Exp(-u * 2.4f);
+                buf[i] = (Mathf.Sin(phase) * 0.42f + crackle * 0.45f) * env * 0.58f;
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildSmokePop(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.24f);
+            float[] buf = new float[n];
+            var rng = new System.Random(303);
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float t = i / (float)sr;
+                float pop = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(320f, 110f, u) * t) * Mathf.Exp(-u * 11f);
+                float puff = (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-u * 7f) * 0.42f;
+                buf[i] = (pop * 0.75f + puff) * 0.65f;
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildEarthShatter(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.52f);
+            float[] buf = new float[n];
+            var rng = new System.Random(404);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float t = i / (float)sr;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += 0.14f * (raw - lp);
+                float boom = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(110f, 32f, u) * t) * Mathf.Exp(-u * 4.5f);
+                buf[i] = Mathf.Clamp((boom * 0.68f + lp * 0.72f * Mathf.Exp(-u * 3.0f)), -0.95f, 0.95f);
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
+        }
+
+        static AudioClip BuildKamuiWarp(string name)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(sr * 0.65f);
+            float[] buf = new float[n];
+            float phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                float hz = Mathf.Lerp(95f, 340f, u * u) + 32f * Mathf.Sin(u * 42f);
+                phase += 2f * Mathf.PI * hz / sr;
+                float env = Mathf.Sin(u * Mathf.PI);
+                buf[i] = (Mathf.Sin(phase) * 0.55f + Mathf.Sin(phase * 1.5f) * 0.25f) * env * 0.55f;
+            }
+            var c = AudioClip.Create(name, n, 1, sr, false); c.SetData(buf, 0); return c;
         }
 
         static AudioClip BuildPentatonicLoop(string name, float[] scale, float tempo, bool taiko, float duration)
@@ -226,12 +408,9 @@ namespace NarutoGame.Audio
                 float localT = (i % stepSamples) / (float)stepSamples;
                 float freq = scale[pattern[step] % scale.Length];
 
-                // Plucked koto + soft flute overtone
                 float env = Mathf.Exp(-localT * 3.8f) * Mathf.Clamp01(localT * 28f);
                 float melody = (Mathf.Sin(2f * Mathf.PI * freq * t) * 0.55f + Mathf.Sin(4f * Mathf.PI * freq * t) * 0.18f) * env;
-                // Warm drone root
                 float drone = Mathf.Sin(2f * Mathf.PI * (scale[0] * 0.5f) * t) * 0.14f;
-                // Optional Taiko drum beat
                 float drum = 0f;
                 if (taiko && (step % 2 == 0))
                 {

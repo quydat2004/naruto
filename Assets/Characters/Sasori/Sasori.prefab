@@ -5032,6 +5032,7 @@ GameObject:
   - component: {fileID: 1141106750844472995}
   - component: {fileID: 4752549932638120780}
   - component: {fileID: 8029370163233751367}
+  - component: {fileID: 2702234033175568500}
   m_Layer: 0
   m_Name: Sasori
   m_TagString: Untagged
@@ -5193,6 +5194,21 @@ LODGroup:
     - renderer: {fileID: 1741004147607954756}
     - renderer: {fileID: 2605273144658994136}
   m_Enabled: 1
+--- !u!114 &2702234033175568500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8113019588148249638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &8260324708973174434
 GameObject:
   m_ObjectHideFlags: 0

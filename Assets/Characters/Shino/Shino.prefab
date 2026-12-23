@@ -2859,6 +2859,7 @@ GameObject:
   - component: {fileID: 2396313458432254637}
   - component: {fileID: 687538908676359878}
   - component: {fileID: 1031969132591039448}
+  - component: {fileID: 3403068480910700395}
   m_Layer: 0
   m_Name: Shino
   m_TagString: Untagged
@@ -3020,6 +3021,21 @@ LODGroup:
     - renderer: {fileID: 1828183076970387946}
     - renderer: {fileID: 1622348467370581075}
   m_Enabled: 1
+--- !u!114 &3403068480910700395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4015252909211039590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6874314e38272141a50aee252000731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingAmp: 1.6
+  glanceRange: 7.5
+  cullDistance: 42
 --- !u!1 &4055485373171967997
 GameObject:
   m_ObjectHideFlags: 0
