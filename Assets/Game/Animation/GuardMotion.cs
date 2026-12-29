@@ -11,6 +11,7 @@ namespace NarutoGame.Animation
         float _stepAge, _stepDuration, _lastPose, _impactAt = -10f;
         bool _planted, _leftMoves, _swinging, _perfect;
         float _readyUntil = -10f;
+        float _returnToGuard;
         public int GuardSteps { get; private set; }
 
         public void Brace(bool perfect)
@@ -25,6 +26,7 @@ namespace NarutoGame.Animation
             _swinging = _planted = false;
             _velocity = Vector3.zero;
             _impactAt = _readyUntil = -10f;
+            _returnToGuard = 0;
             GuardSteps = 0;
         }
 
@@ -113,7 +115,8 @@ namespace NarutoGame.Animation
             float push = _perfect ? Pulse(t,.047f,.122f,.155f,.30f) : 0;
             float ready = Smooth((_readyUntil-Time.time)/.31f);
             if (!_rig.isGrounded || (id!=Guard && _rig.isInActionState && !guarding)) ready=0;
-            float strength = Max(_shield,ready*.87f);
+            _returnToGuard = MoveTowards(_returnToGuard,ready,Time.deltaTime*9f);
+            float strength = Max(_shield,_returnToGuard*.87f);
             if (strength <= .001f || id==Hit || id==Dash || id==Dodge || !_rig.isGrounded) return;
             if (id!=Guard && _rig.isInActionState && !guarding) return;
             float breath=Sin(Time.time*4.3f)*.012f;

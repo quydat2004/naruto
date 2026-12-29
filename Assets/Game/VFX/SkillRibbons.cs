@@ -139,6 +139,28 @@ namespace NarutoGame.VFX
             Pair(to, Vector3.zero, color, white, true);
         }
 
+        // UV.y in [0,1] describes brush strokes. Disjoint two-unit bands
+        // let these quads share the same buffers, blend mode and draw call.
+        void Stamp(Vector3 p, Vector3 x, Vector3 y, float band, Color color)
+        {
+            if (color.a < .005f) return;
+            Pair(p-y, x, color, band-1, false);
+            Pair(p+y, x, color, band+1, true);
+        }
+
+        public void Glow(Vector3 p, float radius, Color color) =>
+            Stamp(p, _right*radius, _up*radius, 4, color);
+
+        public void Smoke(Vector3 p, float radius, float tilt, Color color)
+        {
+            Vector3 x = _right*Mathf.Cos(tilt) + _up*Mathf.Sin(tilt);
+            Vector3 y = _up*Mathf.Cos(tilt) - _right*Mathf.Sin(tilt);
+            Stamp(p, x*radius, y*(radius*.89f), 8, color);
+        }
+
+        public void Sigil(Vector3 p, Vector3 x, Vector3 z, float radius, Color color) =>
+            Stamp(p, x*radius, z*radius, 12, color);
+
         public void Glint(Vector3 p, float size, Color color)
         {
             if (size < 0.002f) return;

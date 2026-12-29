@@ -377,6 +377,7 @@ namespace NarutoGame.EditorTools
             matCloth.SetFloat("_RimThreshold", 0.60f);
             matCloth.SetFloat("_RimIntensity", 0.44f); // Luminous anime golden sun rim along Shippuden shoulders & sleeves!
             matCloth.SetFloat("_Cull", 0f);
+            matCloth.SetFloat("_ZipperBias", 4f);
             matCloth.SetFloat("_ShadowCull", 2f);
             EditorUtility.SetDirty(matCloth);
 
@@ -746,6 +747,7 @@ namespace NarutoGame.EditorTools
                 // Triplanar Anime Cel Material for EVERY architectural, road, cliff, wood, stone, roof & lantern mesh!
                 var tMat = CreateOrUpdateMat(matPath, "Naruto/VerticalSlice/TriplanarAnimeCel");
                 tMat.enableInstancing = true;
+                tMat.SetFloat("_Paving", mName.Equals("Mat_Ame_Steel_Mid", StringComparison.OrdinalIgnoreCase) ? 1f : 0f);
 
                 Texture2D albedo = texPlasterBase;
                 Texture2D normal = texPlasterNorm;
@@ -764,7 +766,9 @@ namespace NarutoGame.EditorTools
                 {
                     case "road":
                         albedo = texRoadBase; normal = texRoadNorm;
-                        tileScale = 0.30f; bumpScale = 1.25f; aoScale = 1.05f; specInt = 0.16f; specPow = 24f;
+                        tileScale = 0.30f; bumpScale = .76f; aoScale = .61f; specInt = .052f; specPow = 24f;
+                        tMat.SetFloat("_Paving", 1f);
+                        tMat.SetFloat("_RimIntensity", .045f);
                         break;
                     case "roof":
                         albedo = texHeroRoof; normal = texHeroRoofNrm;
@@ -942,7 +946,7 @@ namespace NarutoGame.EditorTools
         static Color ResolveAuthenticKonohaColor(string mName, MatManifestEntry info)
         {
             string l = mName.ToLowerInvariant();
-            if (l == "mat_road_stone")      return new Color(0.96f, 0.94f, 0.89f, 1f); // Crisp sunlit VS_Cobblestone_Albedo!
+            if (l == "mat_road_stone")      return new Color(.86f, .92f, .98f, 1f);
             if (l == "mat_ground_grass")    return new Color(0.68f, 0.82f, 0.62f, 1f); // Rich natural Ghibli sage-emerald meadow (no neon flat green!)
             if (l == "mat_ground_earth")    return new Color(0.84f, 0.74f, 0.60f, 1f);
             if (l == "mat_hokage_red")      return new Color(0.86f, 0.22f, 0.17f, 1f); // Iconic crimson Hokage Tower on clean stucco!
@@ -1086,21 +1090,21 @@ namespace NarutoGame.EditorTools
             AssetDatabase.AddObjectToAsset(tonemap, profile);
 
             var colorAdj = profile.Add<ColorAdjustments>(true);
-            colorAdj.postExposure.Override(0.04f);
+            colorAdj.postExposure.Override(0.06f);
             colorAdj.contrast.Override(6.5f);
-            colorAdj.saturation.Override(5.5f);
-            colorAdj.colorFilter.Override(new Color(1.0f, 0.99f, 0.97f, 1f));
+            colorAdj.saturation.Override(9.5f);
+            colorAdj.colorFilter.Override(new Color(1.0f, 1f, 1f, 1f));
             AssetDatabase.AddObjectToAsset(colorAdj, profile);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(1.25f); // Keeps Konoha plaster walls razor-crisp; ONLY HDR Rasengan, sparks & lanterns bloom!
-            bloom.intensity.Override(0.20f);
-            bloom.scatter.Override(0.40f);
+            bloom.threshold.Override(1.06f);
+            bloom.intensity.Override(.30f);
+            bloom.scatter.Override(.60f);
             AssetDatabase.AddObjectToAsset(bloom, profile);
 
             var vig = profile.Add<Vignette>(true);
-            vig.intensity.Override(0.14f);
-            vig.smoothness.Override(0.45f);
+            vig.intensity.Override(0.11f);
+            vig.smoothness.Override(0.48f);
             AssetDatabase.AddObjectToAsset(vig, profile);
 
             EditorUtility.SetDirty(profile);

@@ -64,9 +64,20 @@ namespace NarutoGame.Animation
         Transform _spineBone;
         Transform _chestBone;
         Transform _headBone;
+        Transform _upperL, _upperR, _foreL, _foreR;
+        float _flight, _fall, _shoutPeak;
 
         float _smoothedSpeed;
         float _stopLoad, _brakeHold;
+        float _weightShift, _strideTwist, _headBalance, _impactLoad;
+        struct FootPlant
+        {
+            public bool planted;
+            public Vector3 anchor, correction;
+        }
+        FootPlant _leftPlant, _rightPlant;
+        internal float SupportShift => _weightShift;
+        internal float FootCorrection => Mathf.Max(_leftPlant.correction.magnitude, _rightPlant.correction.magnitude);
         float _prevPlanarSpeed;
         float _smoothedBankDeg;
         float _smoothedPitchDeg;
@@ -103,6 +114,7 @@ namespace NarutoGame.Animation
         float _cachedMeasuredTurn;
         float _actionSuppressWeight;
         VillageNPCController[] _cachedNpcs;
+        VillageWalker[] _walkers;
         float _npcCacheTimer;
         readonly RaycastHit[] _ikRayHits = new RaycastHit[16];
 
@@ -124,6 +136,10 @@ namespace NarutoGame.Animation
                 _spineBone = _animator.GetBoneTransform(HumanBodyBones.Spine);
                 _chestBone = _animator.GetBoneTransform(HumanBodyBones.Chest);
                 _headBone  = _animator.GetBoneTransform(HumanBodyBones.Head);
+                _upperL = _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                _upperR = _animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                _foreL = _animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                _foreR = _animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
             }
             _hasBlendParams = false;
             _hasGuardingParam = false;
@@ -157,13 +173,15 @@ namespace NarutoGame.Animation
         {
             _combatRecentTimer = 5.5f;
             _idleElapsed = 0f;
-            if (isShoutSkill) _shoutExpressionTimer = 0.72f;
+            _shoutPeak = actionName == "Rasengan" ? .48f : .24f;
+            _shoutExpressionTimer = isShoutSkill ? .72f : 0;
         }
 
         public void NotifyHitReaction()
         {
             _combatRecentTimer = 6.0f;
             _painExpressionTimer = 0.55f;
+            _shoutExpressionTimer = 0;
         }
 
         /// <summary>
@@ -186,6 +204,9 @@ namespace NarutoGame.Animation
             _cachedMeasuredPlanar = 0f;
             _cachedMeasuredTurn = 0f;
             _stopLoad = _brakeHold = 0f;
+            _weightShift = _strideTwist = _headBalance = _impactLoad = 0f;
+            _flight = _fall = 0;
+            _leftPlant = _rightPlant = default;
             _smoothedPitchDeg = 0f;
             _smoothedBankDeg = 0f;
         }
@@ -300,6 +321,10 @@ namespace NarutoGame.Animation
                 nextLoco = nextInfo.IsName("Locomotion") || nextInfo.IsName("Idle") || nextInfo.IsName("Walk") || nextInfo.IsName("Jog") || nextInfo.IsName("Run");
             }
             isInActionState = !(curLoco && nextLoco) || _isGuarding;
+            var target = _animator.IsInTransition(0) ? _animator.GetNextAnimatorStateInfo(0) : stInfo;
+            bool jumping = !isGrounded && (target.IsName("Jump") || target.IsName("Fall"));
+            _flight = Mathf.Lerp(_flight, jumping ? 1 : 0, 1 - Mathf.Exp(-18*dt));
+            _fall = Mathf.Lerp(_fall, Mathf.InverseLerp(3, -4, currentVerticalVel), 1 - Mathf.Exp(-13*dt));
             _actionSuppressWeight = Mathf.Lerp(_actionSuppressWeight, isInActionState ? 0f : 1f, 1f - Mathf.Exp(-14f * dt));
 
             // SINGLE clean critically-damped speed progression (NO double-damping fight between _smoothedSpeed and Animator!)
@@ -328,6 +353,12 @@ namespace NarutoGame.Animation
 
             if (_combatRecentTimer > 0f) _combatRecentTimer -= dt;
             if (_landingSquashTimer > 0f) _landingSquashTimer -= dt;
+            // Quick absorption and a longer recovery. The stationary Land clip
+            // already contains its own compression.
+            float impactTime = .24f - _landingSquashTimer;
+            _impactLoad = _landingSquashTimer > 0f && isGrounded
+                ? Mathf.SmoothStep(0f, 1f, impactTime / .06f) *
+                  Mathf.SmoothStep(0f, 1f, _landingSquashTimer / .18f) * _landingSquashStrength : 0f;
             if (_doubleJumpFlipTimer > 0f) _doubleJumpFlipTimer = Mathf.Max(0f, _doubleJumpFlipTimer - dt);
             if (_shoutExpressionTimer > 0f) _shoutExpressionTimer -= dt;
             if (_painExpressionTimer > 0f) _painExpressionTimer -= dt;
@@ -402,10 +433,13 @@ namespace NarutoGame.Animation
                 // Layer facial expressions naturally without wiping out natural eye blink!
                 if (_shoutExpressionTimer > 0f)
                 {
-                    float w = Mathf.Sin(Mathf.Clamp01(_shoutExpressionTimer / 0.72f) * Mathf.PI);
-                    _hero.talk = Mathf.Max(_hero.talk, w * 0.85f);
-                    _hero.angry = Mathf.Max(_hero.angry, 0.78f);
-                    _hero.serious = 0.65f;
+                    float age = .72f - _shoutExpressionTimer;
+                    float open = Mathf.SmoothStep(0, 1, (age-_shoutPeak+.13f)/.13f)
+                               * Mathf.SmoothStep(1, 0, (age-_shoutPeak)/.22f);
+                    _hero.talk = .92f * open;
+                    _hero.angry = .53f + .35f*open;
+                    _hero.serious = .62f - .33f*open;
+                    _hero.smile = Mathf.MoveTowards(_hero.smile, 0, dt*5);
                 }
                 else if (_painExpressionTimer > 0f)
                 {
@@ -430,7 +464,8 @@ namespace NarutoGame.Animation
                 }
                 else
                 {
-                    _hero.gazeX = Mathf.Lerp(_hero.gazeX, 0f, dt * 6f);
+                    float lead = isInActionState ? 0 : Mathf.Clamp(-currentTurnRateDeg/560f, -.44f, .44f);
+                    _hero.gazeX = Mathf.Lerp(_hero.gazeX, lead, 1f - Mathf.Exp(-13f*dt));
                     _hero.gazeY = Mathf.Lerp(_hero.gazeY, 0f, dt * 6f);
                 }
             }
@@ -452,8 +487,21 @@ namespace NarutoGame.Animation
                 _leftFootIkWeight  = Mathf.Lerp(_leftFootIkWeight,  baseIk, blend);
                 _rightFootIkWeight = Mathf.Lerp(_rightFootIkWeight, baseIk, blend);
 
-                bool hitL = SolveFootIK(AvatarIKGoal.LeftFoot,  _leftFootIkWeight,  out float offsetL, out float stanceL);
-                bool hitR = SolveFootIK(AvatarIKGoal.RightFoot, _rightFootIkWeight, out float offsetR, out float stanceR);
+                // Use the actual ankle separation after retargeting rather than a
+                // separate timer, so shoulders and pelvis stay in phase with the feet.
+                Vector3 stride = _animator.GetIKPosition(AvatarIKGoal.RightFoot) - _animator.GetIKPosition(AvatarIKGoal.LeftFoot);
+                float walking = Mathf.SmoothStep(0f, 1f, _smoothedSpeed / walkNativeSpeed);
+                float running = Mathf.InverseLerp(walkNativeSpeed, runNativeSpeed, _smoothedSpeed);
+                float support = Mathf.Clamp(-stride.y / .085f, -1f, 1f);
+                float shift = support * Mathf.Lerp(.032f, .012f, running) * walking;
+                if (!_isGuarding)
+                    shift += (1-walking)*(.013f*Mathf.Sin(Time.time*1.07f) + .006f*Mathf.Sin(Time.time*.49f));
+                float twist = Mathf.Clamp(Vector3.Dot(stride, transform.forward) * 6f, -4.5f, 4.5f) * walking;
+                float follow = 1f - Mathf.Exp(-19f * Time.deltaTime);
+                _weightShift = Mathf.Lerp(_weightShift, shift, follow);
+                _strideTwist = Mathf.Lerp(_strideTwist, twist, follow);
+                bool hitL = SolveFootIK(AvatarIKGoal.LeftFoot, ref _leftPlant, _leftFootIkWeight, out float offsetL, out float stanceL);
+                bool hitR = SolveFootIK(AvatarIKGoal.RightFoot, ref _rightPlant, _rightFootIkWeight, out float offsetR, out float stanceR);
 
                 float desiredPelvis = 0f;
                 if (hitL && stanceL > 0.35f && hitR && stanceR > 0.35f) desiredPelvis = Mathf.Min(offsetL, offsetR);
@@ -461,22 +509,20 @@ namespace NarutoGame.Animation
                 else if (hitR && stanceR > 0.35f) desiredPelvis = offsetR;
                 desiredPelvis = Mathf.Clamp(desiredPelvis - _stopLoad*.046f, -0.20f, 0.03f);
 
-                // Add smooth landing knee-compression squash dip!
-                if (_landingSquashTimer > 0f && isGrounded)
-                {
-                    float u = 1f - (_landingSquashTimer / 0.24f);
-                    float moving = Mathf.Clamp01(_smoothedSpeed / runNativeSpeed);
-                    desiredPelvis -= Mathf.Sin(u * Mathf.PI) * Mathf.Lerp(.13f,.036f,moving) * _landingSquashStrength;
-                }
+                desiredPelvis -= Mathf.Lerp(.095f,.032f,running) * _impactLoad;
 
                 _pelvisIkOffset = Mathf.Lerp(_pelvisIkOffset, desiredPelvis, 1f - Mathf.Exp(-18f * Time.deltaTime));
                 Vector3 bodyPos = _animator.bodyPosition;
+                bodyPos += transform.right * _weightShift;
                 bodyPos.y += _pelvisIkOffset;
                 _animator.bodyPosition = bodyPos;
             }
             else
             {
                 float release = Mathf.Exp(-22f * Time.deltaTime);
+                _leftPlant = _rightPlant = default;
+                _strideTwist *= release;
+                _weightShift *= release;
                 _leftFootIkWeight *= release;
                 _rightFootIkWeight *= release;
                 _pelvisIkOffset *= release;
@@ -503,12 +549,13 @@ namespace NarutoGame.Animation
             }
         }
 
-        bool SolveFootIK(AvatarIKGoal goal, float weight, out float heightOffset, out float stanceFactor)
+        bool SolveFootIK(AvatarIKGoal goal, ref FootPlant plant, float weight, out float heightOffset, out float stanceFactor)
         {
             heightOffset = 0f;
             stanceFactor = 0f;
             if (weight < 0.02f)
             {
+                plant = default;
                 _animator.SetIKPositionWeight(goal, 0f);
                 _animator.SetIKRotationWeight(goal, 0f);
                 return false;
@@ -541,6 +588,7 @@ namespace NarutoGame.Animation
 
             if (effectiveWeight < 0.02f)
             {
+                plant = default;
                 _animator.SetIKPositionWeight(goal, 0f);
                 _animator.SetIKRotationWeight(goal, 0f);
                 return false;
@@ -550,6 +598,22 @@ namespace NarutoGame.Animation
             {
                 float preservedLift = Mathf.Max(0f, soleLift - 0.025f);
                 Vector3 targetPos = new Vector3(footPos.x, bestHit.point.y + footBottomH + footSoleOffset + preservedLift, footPos.z);
+                // Keep the loaded sole still during weight transfer. Let it roll
+                // forward on toe-off and release before the next stride or pivot.
+                if (soleLift > .056f || Mathf.Abs(currentTurnRateDeg) > 240f || _smoothedSpeed < .08f)
+                    plant.planted = false;
+                else if (!plant.planted && soleLift < .024f && _smoothedSpeed > .12f)
+                {
+                    plant.anchor = footPos;
+                    plant.planted = true;
+                }
+                Vector3 correction = plant.anchor - footPos;
+                correction.y = 0f;
+                if (correction.sqrMagnitude > .14f * .14f) plant.planted = false;
+                float response = 1f - Mathf.Exp(-(plant.planted ? 46f : 25f) * Time.deltaTime);
+                plant.correction = Vector3.Lerp(plant.correction,
+                    plant.planted ? Vector3.ClampMagnitude(correction, .065f) : Vector3.zero, response);
+                targetPos += plant.correction * rawStance;
                 heightOffset = (bestHit.point.y + footSoleOffset) - transform.position.y;
 
                 Quaternion slopeAlign = Quaternion.FromToRotation(Vector3.up, bestHit.normal);
@@ -561,6 +625,7 @@ namespace NarutoGame.Animation
                 _animator.SetIKRotation(goal, targetRot);
                 return true;
             }
+            plant = default;
             _animator.SetIKPositionWeight(goal, 0f);
             _animator.SetIKRotationWeight(goal, 0f);
             return false;
@@ -580,7 +645,7 @@ namespace NarutoGame.Animation
                 if (h.collider == null) continue;
                 if (h.transform == transform || h.transform.IsChildOf(transform)) continue;
                 if (h.normal.y < 0.60f) continue; // Ignore curbs, rails, walls!
-                if (h.transform.GetComponentInParent<NarutoHeroController>() != null) continue;
+                if (NinjaPlayerController.IsCharacterCollider(h.transform, transform)) continue;
                 float dy = h.point.y - transform.position.y;
                 if (dy < -0.28f || dy > 0.16f) continue; // Reject side curbs, planter boxes, shelves, and deep holes!
                 float absDy = Mathf.Abs(dy);
@@ -618,7 +683,30 @@ namespace NarutoGame.Animation
             if (_cachedNpcs == null || _npcCacheTimer <= 0f)
             {
                 _cachedNpcs = FindObjectsOfType<VillageNPCController>();
+                if (_hero && _walkers == null) _walkers = FindObjectsOfType<VillageWalker>();
                 _npcCacheTimer = 5.0f;
+            }
+            // Return a passing greeting with a brief glance. Keep looking down
+            // the road when sprinting, airborne or turning away from a passerby.
+            if (_walkers != null && _smoothedSpeed < 2.5f && isGrounded &&
+                CombatController.Instance?.IsInCombat != true)
+            {
+                float nearest = 18f;
+                Vector3 focus = eyePos;
+                foreach (var walker in _walkers)
+                {
+                    if (!walker || !walker.Greeting) continue;
+                    Vector3 direction = walker.Eyes - eyePos;
+                    if (direction.sqrMagnitude >= nearest || direction.sqrMagnitude < .81f ||
+                        Vector3.Dot(direction.normalized,transform.forward) < .32f) continue;
+                    nearest = direction.sqrMagnitude;
+                    focus = walker.Eyes;
+                }
+                if (nearest < 18f)
+                {
+                    weight = .62f;
+                    return focus;
+                }
             }
             for (int i = 0; i < _cachedNpcs.Length; i++)
             {
@@ -687,23 +775,56 @@ namespace NarutoGame.Animation
                 return;
             }
 
-            // World-axis-safe additive upper-body dynamics (suppressed smoothly during combat/jump/climb/swim!)
+            // Open the arms for balance on descent. Never layer onto attacks or hand seals.
+            if (_flight > .01f && _hero && (_hero.currentAction == "Jump" || _hero.currentAction == "Fall" || !isInActionState))
+            {
+                float spread = _flight * (5 + 18*_fall);
+                RotateArm(_upperL, _foreL, -spread, -12*_flight*(1-_fall), 5*_flight);
+                RotateArm(_upperR, _foreR, spread, 15*_flight*(1-_fall), -9*_flight);
+            }
             if (_actionSuppressWeight < 0.02f) return;
             float w = _actionSuppressWeight;
+            float run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(jogNativeSpeed, runNativeSpeed, _smoothedSpeed));
+            float lean = run*7f - _stopLoad*4f;
+            if (!isInActionState)
+            {
+                float stride = _strideTwist*(1.6f-run);
+                float settle = 1 - Mathf.Clamp01(_smoothedSpeed / walkNativeSpeed);
+                float swing = Mathf.Sin(Time.time*2.15f-.68f)*settle;
+                float bank = _smoothedBankDeg*.55f;
+                float sweep = run*9 + _stopLoad*10;
+                RotateArm(_upperL, _foreL, (-run*4+bank-swing)*w, (sweep+stride+2*swing)*w, (-run*5-3*settle)*w);
+                RotateArm(_upperR, _foreR, (run*4+bank+swing)*w, (sweep-stride-2*swing)*w, (-run*5-4*settle)*w);
+            }
             Quaternion worldDelta =
                 Quaternion.AngleAxis((_smoothedBankDeg + moodSway) * w, transform.forward) *
                 Quaternion.AngleAxis((_smoothedChestTwistDeg * 0.45f) * w, transform.up) *
-                Quaternion.AngleAxis((_smoothedPitchDeg + moodPitch) * w, transform.right);
+                Quaternion.AngleAxis((_smoothedPitchDeg + lean + moodPitch + _impactLoad * 5f) * w, transform.right);
             _spineBone.rotation = worldDelta * _spineBone.rotation;
 
             if (_chestBone != null)
             {
                 Quaternion chestWorldDelta =
                     Quaternion.AngleAxis((_smoothedBankDeg * 0.28f) * w, transform.forward) *
-                    Quaternion.AngleAxis((_smoothedChestTwistDeg * 0.35f) * w, transform.up) *
+                    Quaternion.AngleAxis((_smoothedChestTwistDeg * 0.35f + _strideTwist) * w, transform.up) *
                     Quaternion.AngleAxis((breath * 1.0f) * w, transform.right);
                 _chestBone.rotation = chestWorldDelta * _chestBone.rotation;
             }
+            if (_headBone)
+            {
+                _headBalance = Mathf.Lerp(_headBalance, -.62f * _smoothedBankDeg, 1f - Mathf.Exp(-15f * Time.deltaTime));
+                _headBone.rotation = Quaternion.AngleAxis(_headBalance * w, transform.forward)
+                    * Quaternion.AngleAxis(-.8f * lean * w, transform.right)
+                    * Quaternion.AngleAxis(-.56f * _strideTwist * w, transform.up) * _headBone.rotation;
+            }
+        }
+
+        void RotateArm(Transform upper, Transform forearm, float roll, float sweep, float flex)
+        {
+            if (!upper || !forearm) return;
+            upper.rotation = Quaternion.AngleAxis(roll, transform.forward)
+                           * Quaternion.AngleAxis(sweep, transform.right) * upper.rotation;
+            forearm.rotation = Quaternion.AngleAxis(flex, transform.right) * forearm.rotation;
         }
     }
 }

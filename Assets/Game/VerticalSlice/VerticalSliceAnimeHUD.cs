@@ -6,6 +6,7 @@ using NarutoGame.Core;
 using NarutoGame.Enemies;
 using NarutoGame.NPC;
 using NarutoGame.Progression;
+using NarutoGame.Save;
 using NarutoGame.Party;
 using NarutoGame.Player;
 using UnityEngine;
@@ -54,6 +55,41 @@ namespace NarutoGame.VerticalSlice
         Vector2? _waypoint;
         InteractiveDoor _pinnedDoor;
         internal Vector2? Waypoint => _waypoint;
+        internal string PinnedDoorId => _pinnedDoor ? _pinnedDoor.record?.id : "";
+        JourneySave _checkpoint;
+        string _journeyFile, _saveNotice;
+        bool _playing, _recovered;
+        internal int Stamps { get; set; }
+        // Save identifiers remain stable even if the map order changes.
+        static int StampBit(string village) => village switch
+        {
+            "Konoha"=>1, "Suna"=>2, "Kiri"=>4, "Kumo"=>8, "Iwa"=>16, "Ame"=>32, _=>0
+        };
+        int StampCount
+        {
+            get
+            {
+                int count=0;
+                for(int i=Stamps;i>0;i&=i-1)count++;
+                return count;
+            }
+        }
+
+        internal bool VisitLandmark(InteractiveDoor door)
+        {
+            if (!_playing || !door) return false;
+            var village = ShinobiWorldRegionManager.Instance?.ActiveVillage;
+            if (village == null || door.record.id != village.kageDoorId) return false;
+            int bit = StampBit(village.id);
+            var wallet = PlayerProgressionAndEconomy.Instance;
+            if (!wallet || bit == 0 || (Stamps & bit) != 0) return false;
+            Stamps |= bit;
+            int reward = Stamps == 63 ? 500 : 100;
+            wallet.ryo += reward;
+            Notice(Stamps == 63 ? "Đủ sáu ấn làng • +500 Ryo" : $"Ấn {village.nameVi.Split('•')[0].Trim()} • {StampCount}/6 • +100 Ryo");
+            return true;
+        }
+        float _nextSave, _noticeUntil;
         static readonly Dictionary<string, string[]> Landmarks = new Dictionary<string, string[]>
         {
             ["Konoha"] = new[] { "Hokage_Building_Main", "House_Hero_Ichiraku", "Konoha_Ninja_Academy", "Konoha_Training_Dojo", "Narutos_Apartment", "Konoha_Weapon_Shop" },
@@ -196,10 +232,76 @@ namespace NarutoGame.VerticalSlice
             RestoreAudioAndCameraPrefs();
 
             bool automatedCli = HasAutomatedCliFlag();
+            if (!automatedCli && !Application.isBatchMode && !Application.isEditor)
+                SelectJourney(System.IO.Path.Combine(Application.persistentDataPath, "Saves"));
             if (!automatedCli)
                 OpenMainMenu();
             else
                 CloseAllMenus();
+        }
+
+        internal void SelectJourney(string directory)
+        {
+            _playing = false;
+            Stamps = 0;
+            _journeyFile = System.IO.Path.Combine(directory, JourneySave.FileName);
+            _checkpoint = JourneySave.Read(_journeyFile, out _recovered);
+        }
+
+        internal bool BeginJourney()
+        {
+            if (!_playing && _checkpoint != null)
+            {
+                if (!_checkpoint.Restore(this)) return false;
+                Notice(_recovered ? "Đã khôi phục bản lưu dự phòng" :
+                    _checkpoint.atGate ? "Đã trở về cổng làng an toàn" : "Đã tiếp tục hành trình");
+            }
+            _playing = true;
+            _nextSave = Time.time + 60f;
+            CloseAllMenus();
+            return true;
+        }
+
+        void Notice(string text)
+        {
+            _saveNotice = text;
+            _noticeUntil = Time.unscaledTime + 3f;
+        }
+
+        internal bool SaveJourney(bool manual = false)
+        {
+            if (!_playing || _journeyFile == null) return false;
+            _nextSave = Time.time + 60f;
+            var snapshot = JourneySave.Capture(this);
+            if (snapshot == null) return false;
+            try
+            {
+                snapshot.Write(_journeyFile);
+                _checkpoint = snapshot;
+                _recovered = false;
+                if (manual) Notice(snapshot.atGate ? "Đã lưu • Tiếp tục ở cổng làng" : "Đã lưu hành trình");
+                return true;
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+            {
+                Notice("Không thể lưu • Kiểm tra ổ đĩa");
+                Debug.LogWarning("Journey save failed: " + ex.Message);
+                return false;
+            }
+        }
+
+        void OnApplicationQuit()
+        {
+            if (_activeMenu != MenuPanel.MainMenu) SaveJourney();
+        }
+
+        internal void RestoreWaypoint(Vector2? point, string id)
+        {
+            ClearWaypoint();
+            if (!point.HasValue) return;
+            var door = string.IsNullOrEmpty(id) ? null : KonohaDoorManager.Instance?.FindDoorById(id);
+            if (door) PinDoor(door);
+            else _waypoint = point;
         }
 
         void OnDestroy()
@@ -238,6 +340,7 @@ namespace NarutoGame.VerticalSlice
                     string.Equals(a, "-skillqa", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsstills", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsarchitecture", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a, "-vsatmosphere", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsloco", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsmovetest", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vscollisiontest", StringComparison.OrdinalIgnoreCase) ||
@@ -255,7 +358,7 @@ namespace NarutoGame.VerticalSlice
             _activeMenu = MenuPanel.MainMenu;
             _returnMenu = MenuPanel.MainMenu;
             _activeSliderId = -1;
-            Time.timeScale = 1f;
+            Time.timeScale = _playing ? 0f : 1f;
             if (NinjaPlayerController.Instance != null) NinjaPlayerController.Instance.inputLocked = true;
             if (NinjaThirdPersonCamera.Instance != null)
             {
@@ -404,6 +507,15 @@ namespace NarutoGame.VerticalSlice
             }
 
             var actor = party?.ActiveMember?.actorObject;
+            if (_playing && (_activeMenu == MenuPanel.None || _activeMenu == MenuPanel.PauseMenu))
+            {
+                if (_activeMenu == MenuPanel.None && VisitLandmark(KonohaDoorManager.Instance?.NearestInteractableDoor))
+                    SaveJourney();
+                if (Input.GetKeyDown(KeyCode.F5)) SaveJourney(true);
+                else if (_activeMenu == MenuPanel.None && Time.time >= _nextSave &&
+                    NinjaPlayerController.Instance?.mode == NinjaLocomotionMode.Grounded &&
+                    CombatController.Instance?.IsInCombat != true) SaveJourney();
+            }
             if (_activeMenu == MenuPanel.None && !hideHudForPortraitShot && NinjaPlayerController.Instance && !NinjaPlayerController.Instance.inputLocked)
             {
                 if (Input.GetKeyDown(KeyCode.G)) HandleRamen(true);
@@ -547,6 +659,15 @@ namespace NarutoGame.VerticalSlice
             float s = Mathf.Clamp(Screen.height / 1080f, 0.55f, 1.35f);
             float w = Screen.width;
             float h = Screen.height;
+            if (Time.unscaledTime < _noticeUntil && _activeMenu == MenuPanel.None)
+            {
+                var banner = new Rect(w*.5f - 185f*s, h*.84f, 370f*s, 42f*s);
+                DrawRoundedCard(banner, ColObsidianDeep, ColGoldSoft, .6f, s);
+                _titleStyle.fontSize = Mathf.RoundToInt(16f*s);
+                _titleStyle.alignment = TextAnchor.MiddleCenter;
+                _titleStyle.normal.textColor = ColGold;
+                GUI.Label(banner, _saveNotice, _titleStyle);
+            }
 
             if (_activeMenu == MenuPanel.Defeat)
             {
@@ -650,17 +771,19 @@ namespace NarutoGame.VerticalSlice
             _bodyStyle.fontSize = Mathf.RoundToInt(16 * s);
             _bodyStyle.alignment = TextAnchor.MiddleLeft;
             _bodyStyle.normal.textColor = new Color(0.84f, 0.88f, 0.94f, 0.88f);
-            GUI.Label(new Rect(px, py + 138f * s, pw + 120f * s, 28f * s), "Hành trình lục đại nhẫn thôn", _bodyStyle);
+            string subtitle = _checkpoint == null ? "Hành trình lục đại nhẫn thôn" :
+                $"{ShinobiWorldRegionManager.FindVillage(_checkpoint.village).nameVi}   •   {_checkpoint.savedAt}";
+            GUI.Label(new Rect(px, py + 138f * s, pw + 120f * s, 28f * s), subtitle, _bodyStyle);
 
             // Sleek Vertical Action Menu (3 Clean Buttons)
             float by = py + 210f * s;
             float bh = 54f * s;
             float gap = 14f * s;
 
-            if (DrawAnimeButton(new Rect(px, by, pw, bh), "BẮT ĐẦU", primary: true, s))
+            if (DrawAnimeButton(new Rect(px, by, pw, bh), _playing || _checkpoint != null ? "TIẾP TỤC" : "BẮT ĐẦU", primary: true, s))
             {
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
-                CloseAllMenus();
+                BeginJourney();
             }
             if (DrawAnimeButton(new Rect(px, by + (bh + gap), pw, bh), "CÀI ĐẶT", primary: false, s))
             {
@@ -686,7 +809,7 @@ namespace NarutoGame.VerticalSlice
             DrawSolid(new Rect(0f, 0f, w, h), new Color(0.025f, 0.040f, 0.075f, 0.68f));
 
             float pw = 420f * s;
-            float ph = 466f * s;
+            float ph = 618f * s;
             float px = (w - pw) * 0.5f;
             float py = (h - ph) * 0.5f;
             Rect card = new Rect(px, py, pw, ph);
@@ -730,14 +853,34 @@ namespace NarutoGame.VerticalSlice
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 OpenSettings(0, MenuPanel.PauseMenu);
             }
-            if (DrawAnimeButton(new Rect(bx, by + 3f * (bh + gap), bw, bh), "MÀN HÌNH CHÍNH", primary: false, s))
+            if (DrawAnimeButton(new Rect(bx, by + 3f * (bh + gap), bw, bh), "LƯU HÀNH TRÌNH   [F5]", primary: false, s))
+                SaveJourney(true);
+            if (DrawAnimeButton(new Rect(bx, by + 4f * (bh + gap), bw, bh), "VỀ CỔNG LÀNG", primary: false, s))
+            {
+                var world = ShinobiWorldRegionManager.Instance;
+                if (world) world.FastTravelToVillage(world.ActiveVillageId);
+                CloseAllMenus();
+                SaveJourney();
+            }
+            if (DrawAnimeButton(new Rect(bx, by + 5f * (bh + gap), bw, bh), "MÀN HÌNH CHÍNH", primary: false, s))
             {
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
+                SaveJourney();
                 OpenMainMenu();
             }
-            if (DrawAnimeButton(new Rect(bx, by + 4f * (bh + gap), bw, bh), "THOÁT GAME", primary: false, s))
+            if (DrawAnimeButton(new Rect(bx, by + 6f * (bh + gap), bw, bh), "THOÁT GAME", primary: false, s))
             {
                 Application.Quit();
+            }
+            var wallet = PlayerProgressionAndEconomy.Instance;
+            if (wallet)
+            {
+                string line = Time.unscaledTime < _noticeUntil ? _saveNotice :
+                    $"{wallet.ryo} Ryo    •    {wallet.FindItem("ichiraku_ramen")?.count ?? 0} phần mì    •    [H] Ăn mì";
+                _bodyStyle.fontSize = Mathf.RoundToInt(15f*s);
+                _bodyStyle.normal.textColor = ColGold;
+                _bodyStyle.alignment = TextAnchor.MiddleCenter;
+                GUI.Label(new Rect(px, py + ph - 57f*s, pw, 34f*s), line, _bodyStyle);
             }
         }
 
@@ -1194,6 +1337,7 @@ namespace NarutoGame.VerticalSlice
             {
                 ShinobiWorldRegionManager.Instance?.FastTravelToVillage(selectedDef.id, triggerBanner: true);
                 CloseAllMenus();
+                SaveJourney();
                 return;
             }
 
@@ -1205,7 +1349,7 @@ namespace NarutoGame.VerticalSlice
 
             _menuSubStyle.fontSize = Mathf.RoundToInt(12 * s);
             _menuSubStyle.normal.textColor = ColMuted;
-            GUI.Label(new Rect(ix, iy, iw, 20f * s), "LỤC ĐẠI NHẪN THÔN", _menuSubStyle);
+            GUI.Label(new Rect(ix, iy, iw, 20f * s), $"HÀNH TRÌNH SÁU LÀNG    {StampCount}/6", _menuSubStyle);
             iy += 26f * s;
 
             float listAvail = Mathf.Max(180f * s, infoBox.yMax - iy - 18f * s);
@@ -1233,7 +1377,10 @@ namespace NarutoGame.VerticalSlice
             if (dm == null || area.height < 116 * s || !Landmarks.TryGetValue(village.id, out var ids)) return;
             _menuSubStyle.alignment = TextAnchor.MiddleLeft;
             _menuSubStyle.normal.textColor = WaypointColor;
-            GUI.Label(new Rect(area.x, area.y, area.width, 22 * s), "GHIM LỐI VÀO", _menuSubStyle);
+            bool claimed = (Stamps & StampBit(village.id)) != 0;
+            string title = claimed ? "ĐÃ NHẬN ẤN   •   GHIM LỐI VÀO" :
+                $"GHIM VÀ ĐẾN Ô VÀNG   •   +{(StampCount==5?500:100)} RYO";
+            GUI.Label(new Rect(area.x, area.y, area.width, 22 * s), title, _menuSubStyle);
             float gap = 8 * s;
             float width = (area.width - gap) * 0.5f;
             float height = Mathf.Min(42 * s, (area.height - 30 * s - 2 * gap) / 3);
@@ -1243,9 +1390,11 @@ namespace NarutoGame.VerticalSlice
                 if (door == null) continue;
                 var r = new Rect(area.x + i % 2 * (width + gap), area.y + 30 * s + i / 2 * (height + gap), width, height);
                 bool pinned = _pinnedDoor == door;
+                bool target = !claimed && ids[i] == village.kageDoorId;
                 Color border = pinned ? WaypointColor : r.Contains(Event.current.mousePosition) ? ColGold : ColGoldHairline;
+                if (target) border = ColGold;
                 DrawRoundedCard(r, pinned ? new Color(0.055f, 0.25f, 0.28f) : ColObsidianDeep, border, 0f, s);
-                _keyStyle.normal.textColor = pinned ? WaypointColor : ColIvory;
+                _keyStyle.normal.textColor = target ? ColGold : pinned ? WaypointColor : ColIvory;
                 _keyStyle.fontSize = Mathf.RoundToInt(13 * s);
                 if (GUI.Button(r, door.ShortName, _keyStyle))
                 {
@@ -1285,7 +1434,9 @@ namespace NarutoGame.VerticalSlice
             _titleStyle.fontSize = Mathf.RoundToInt(14 * s);
             _titleStyle.alignment = TextAnchor.MiddleLeft;
             _titleStyle.normal.textColor = selected ? ColIvory : new Color(0.86f, 0.89f, 0.95f, 0.92f);
-            GUI.Label(new Rect(r.x + 16f * s, r.y, r.width - 108f * s, r.height), v.nameVi.Split('•')[0].Trim(), _titleStyle);
+            string label = v.nameVi.Split('•')[0].Trim();
+            if ((Stamps & StampBit(v.id)) != 0) label += "  •  Đã nhận";
+            GUI.Label(new Rect(r.x + 16f * s, r.y, r.width - 108f * s, r.height), label, _titleStyle);
 
             _bodyStyle.fontSize = Mathf.RoundToInt(12 * s);
             _bodyStyle.alignment = TextAnchor.MiddleRight;

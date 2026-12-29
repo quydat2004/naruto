@@ -16,7 +16,7 @@ MonoBehaviour:
   presets:
   - tier: 0
     displayNameVi: "Th\u1EA5p"
-    descriptionVi: "M\u01B0\u1EE3t 50-58 FPS Intel UHD: Render Scale 75%, b\xF3ng 42m (1024px)."
+    descriptionVi: "Render Scale 75%, bóng 42 m (1024 px)."
     pipelineAsset: {fileID: 11400000, guid: a1b5ff67cd12ada4c8e20fe138cb7284, type: 2}
     defaultRenderScale: 0.75
     msaaSamples: 1
@@ -26,27 +26,27 @@ MonoBehaviour:
     softShadows: 0
     enableCharacterOutline: 1
     defaultVSync: 0
-    lodBias: 1.0
+    lodBias: 0.8
   - tier: 1
     displayNameVi: "Trung b\xECnh"
-    descriptionVi: "S\u1EAFc n\xE9t HD 86% + SMAA + B\xF3ng m\u1EC1m 2048px 2 cascade (40-45 FPS Intel UHD)."
+    descriptionVi: "Render Scale 86%, SMAA và bóng mềm 52 m (2048 px)."
     pipelineAsset: {fileID: 11400000, guid: 8eb620dc9aa2f72458e21c8ab4a884e2, type: 2}
     defaultRenderScale: 0.86
     msaaSamples: 1
-    shadowDistance: 64
+    shadowDistance: 52
     shadowCascades: 2
     shadowMapResolution: 2048
     softShadows: 1
     enableCharacterOutline: 1
     defaultVSync: 0
-    lodBias: 1.25
+    lodBias: 1
   - tier: 2
     displayNameVi: Cao
-    descriptionVi: "\u0110\u1ED3 h\u1ECDa Si\xEAu S\u1EAFc N\xE9t: MSAA 4x + SMAA High, 100% Native, b\xF3ng 120m (4 cascade, 4096px)."
+    descriptionVi: "MSAA 4x, SMAA High, 100%, bóng 130 m (4096 px) và bọt nước ven bờ."
     pipelineAsset: {fileID: 11400000, guid: c24ac679148d94f4abaa02ec793d0aab, type: 2}
     defaultRenderScale: 1
     msaaSamples: 4
-    shadowDistance: 120
+    shadowDistance: 130
     shadowCascades: 4
     shadowMapResolution: 4096
     softShadows: 1

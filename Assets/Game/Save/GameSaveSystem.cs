@@ -397,7 +397,7 @@ namespace NarutoGame.Save
             }
         }
 
-        static string ComputeSha256(string text)
+        internal static string ComputeSha256(string text)
         {
             using var sha = SHA256.Create();
             byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(text ?? ""));

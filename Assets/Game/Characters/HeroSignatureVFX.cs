@@ -134,9 +134,12 @@ namespace NarutoGame.Characters
                 }
                 else
                 {
-                    // Hold the crossed fingers until the clones materialize.
-                    left += new Vector3(-0.32f, -0.16f, 0.12f) * open;
-                    right += new Vector3(0.32f, -0.16f, 0.12f) * open;
+                    float brace = w * (1f-open);
+                    _animator.bodyPosition -= Vector3.up * (.061f*brace);
+                    _animator.bodyRotation = Quaternion.AngleAxis(6*brace, transform.right)*_animator.bodyRotation;
+                    float arc = Mathf.Sin(open*Mathf.PI);
+                    left += new Vector3(-.48f, -.26f, -.16f)*open + new Vector3(-.06f,.09f,.13f)*arc;
+                    right += new Vector3(.48f, -.26f, -.16f)*open + new Vector3(.06f,.09f,.13f)*arc;
                 }
             }
             else if (Sakura)
@@ -159,6 +162,16 @@ namespace NarutoGame.Characters
                 {
                     left = Vector3.Lerp(new Vector3(-0.44f, 0.76f, 0.23f), new Vector3(-0.12f, 1.07f, 0.88f), drive);
                     right = Vector3.Lerp(new Vector3(-0.1f, 0.96f, 0.37f), new Vector3(0.52f, 1.17f, -0.34f), drive);
+                }
+                else if (!Kakashi)
+                {
+                    float load = Ease(t/.32f)*(1-drive);
+                    float push = drive*(1-recoil);
+                    right += new Vector3(.058f,-.084f,-.18f)*load + Vector3.up*(.085f*Mathf.Sin(drive*Mathf.PI));
+                    left += new Vector3(-.27f,.04f,.09f)*load;
+                    _animator.bodyPosition += transform.rotation * new Vector3(.035f*load,-.05f*load-.03f*push,.052f*push) * w;
+                    _animator.bodyRotation = Quaternion.AngleAxis((12*load-10*push)*w,transform.up)
+                                           * Quaternion.AngleAxis(6*push*w,transform.right)*_animator.bodyRotation;
                 }
             }
             SetWrist(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, left, w, -1);
@@ -214,7 +227,7 @@ namespace NarutoGame.Characters
             _lastPosition = transform.position;
             SupportStance(age);
             float seal = Interrupted || _seals == null ? 0f : _seals.Apply(_ultimate, age);
-            if (seal > 0f && !_ultimate && _hero && _hero.vfx) _hero.vfx.FollowRasenganHand();
+            if (!_ultimate && _hero && _hero.vfx) _hero.vfx.FollowRasenganHand();
             if (!_released)
             {
                 _origin = transform.position;
@@ -235,7 +248,8 @@ namespace NarutoGame.Characters
             Vector3 palm = handSocket != null ? handSocket.position : transform.position + Vector3.up;
             if (_ultimate && _left != null && _right != null)
                 palm = Kakashi && _head != null ? _head.position : (_left.position + _right.position) * 0.5f;
-            _art.Draw(cam.transform, _origin, _rotation, palm, age, _strike, IsPlayer, seal);
+            var points = _ultimate && _hero && _hero.vfx ? _hero.vfx.SummonPoints : null;
+            _art.Draw(cam.transform, _origin, _rotation, palm, age, _strike, IsPlayer, seal, points);
         }
 
         void Release()

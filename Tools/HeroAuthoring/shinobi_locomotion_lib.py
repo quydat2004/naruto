@@ -281,20 +281,22 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
         clips[name] = end_f
         return act
 
-    def apply_relaxed_stance(P, s, breath=0.0, sway=0.0, head_yaw=0.0):
-        # Natural Contrapposto Shinobi Idle: relaxed shoulders, slightly curved elbows, soft unlocked knees!
-        P["hips"](up=(-0.016 + 0.006 * breath) * s, right=(0.016 + 0.014 * sway) * s,
-                  pitch_fwd=2.4, yaw_left_fwd=-8.5 + 2.8 * sway, roll_left_down=2.4 + 1.4 * sway)
-        P["spine"](pitch_s=1.8 - 1.5 * breath, pitch_c=2.0 - 2.2 * breath, pitch_u=0.8 - 1.2 * breath,
-                   pitch_n=-1.5 + 1.0 * breath, pitch_h=-2.2 + 1.2 * breath,
-                   yaw_left_fwd=7.8 - 2.2 * sway, roll_left_down=-2.0 - 1.0 * sway,
-                   head_yaw_left_fwd=head_yaw, head_roll_left_down=1.4 * sway)
-        P["arm"]("L", drop=79.5 - 1.8 * breath, swing_fwd=1.5 + 1.8 * sway, elbow_bend=16.5 + 2.2 * breath,
-                 shrug_up=-2.2 + 1.6 * breath, shoulder_fwd=2.0, arm_twist=-12.0, wrist_flex=2.0, hand_curl=17.0)
-        P["arm"]("R", drop=79.5 - 1.8 * breath, swing_fwd=-1.5 - 1.8 * sway, elbow_bend=18.5 + 2.2 * breath,
-                 shrug_up=-2.2 + 1.6 * breath, shoulder_fwd=1.5, arm_twist=-12.0, wrist_flex=2.0, hand_curl=18.0)
-        P["leg"]("L", hip_fwd= 9.0, knee_bend=15.0 + 1.5 * breath, foot_dorsi=6.0, toe_up=0.0, hip_out=4.2, hip_yaw_out=7.5)
-        P["leg"]("R", hip_fwd=-4.0, knee_bend=10.0 + 1.0 * breath, foot_dorsi=4.5, toe_up=0.0, hip_out=4.0, hip_yaw_out=6.5)
+    def apply_relaxed_stance(P, s, breath=0.0, sway=0.0, head_yaw=0.0, head_pitch=0.0):
+        # Expressive Living Contrapposto Shinobi Idle:
+        #   - Weight naturally rested slightly on right hip, left knee softly bent forward
+        #   - Noticeable chest/ribcage & clavicle breathing with relaxed curved elbows (24-28 deg — ZERO stiff robot arms!)
+        P["hips"](up=(-0.022 + 0.0075 * breath) * s, right=(0.020 + 0.017 * sway) * s,
+                  pitch_fwd=3.2 + 0.6 * breath, yaw_left_fwd=-10.5 + 3.4 * sway, roll_left_down=3.0 + 1.8 * sway)
+        P["spine"](pitch_s=2.2 - 1.9 * breath, pitch_c=2.4 - 2.8 * breath, pitch_u=1.0 - 1.5 * breath,
+                   pitch_n=-1.8 + 1.3 * breath, pitch_h=-2.4 + 1.5 * breath + head_pitch,
+                   yaw_left_fwd=9.4 - 2.8 * sway, roll_left_down=-2.4 - 1.3 * sway,
+                   head_yaw_left_fwd=head_yaw, head_roll_left_down=1.8 * sway)
+        P["arm"]("L", drop=74.5 - 2.4 * breath, swing_fwd=5.5 + 2.4 * sway, elbow_bend=25.0 + 3.4 * breath,
+                 shrug_up=-2.6 + 2.2 * breath, shoulder_fwd=3.2, arm_twist=-14.0, wrist_flex=3.5 + 1.8 * breath, hand_curl=24.0 + 3.0 * breath)
+        P["arm"]("R", drop=75.0 - 2.4 * breath, swing_fwd=-3.0 - 2.2 * sway, elbow_bend=27.5 + 3.2 * breath,
+                 shrug_up=-2.6 + 2.2 * breath, shoulder_fwd=2.4, arm_twist=-14.0, wrist_flex=3.0 - 1.6 * breath, hand_curl=26.0 + 3.0 * breath)
+        P["leg"]("L", hip_fwd= 12.0 + 1.2 * sway, knee_bend=18.5 + 2.2 * breath, foot_dorsi=7.5, toe_up=0.0, hip_out=5.2, hip_yaw_out=9.5)
+        P["leg"]("R", hip_fwd= -5.5 - 1.0 * sway, knee_bend=12.0 + 1.4 * breath, foot_dorsi=5.0, toe_up=0.0, hip_out=4.6, hip_yaw_out=7.5)
 
     # -------------------------------------------------------------------------
     # 1. LIVING BREATHING IDLE (180 frames @ 60fps = 3.00s)
@@ -302,9 +304,10 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
     def clip_idle(P, t, s):
         breath = math.sin(t * TAU * 1.0)
         sway   = math.sin(t * TAU * 1.0 - 0.65)
-        hyaw   = 7.0 * math.sin(t * TAU * 1.0 - 1.15)
-        apply_relaxed_stance(P, s, breath=breath, sway=sway, head_yaw=hyaw)
-        P["secondary"](t, speed01=0.05, bounce=0.002 * breath, yaw_sway=sway * 2.5)
+        hyaw   = 11.0 * math.sin(t * TAU * 1.0 - 1.15) + 3.5 * math.sin(t * TAU * 2.0)
+        hpitch = 2.6 * math.sin(t * TAU * 1.0 + 0.45)
+        apply_relaxed_stance(P, s, breath=breath, sway=sway, head_yaw=hyaw, head_pitch=hpitch)
+        P["secondary"](t, speed01=0.08, bounce=0.003 * breath, yaw_sway=sway * 3.8)
     build_dense_clip("Idle", 90, clip_idle, cyclic=True)
 
     # -------------------------------------------------------------------------
@@ -438,9 +441,9 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
     R_LKNEE  = [ 24.0,   46.0,   14.0,   46.0,   70.0,   82.0,   70.0,   32.0 ]
     R_LFOOT  = [  6.0,   12.0,  -26.0,  -20.0,  -12.0,   -4.0,    2.0,    8.0 ]
     R_LTOE   = [  0.0,    0.0,   28.0,   14.0,    4.0,    0.0,    0.0,    0.0 ]
-    R_LARM   = [-48.0,  -54.0,  -46.0,  -38.0,  -36.0,  -40.0,  -46.0,  -48.0 ]
-    R_LELB   = [ 30.0,   26.0,   32.0,   38.0,   40.0,   36.0,   32.0,   28.0 ]
-    R_LSHF   = [ -7.5,   -8.5,   -6.0,   -4.5,   -4.0,   -5.5,   -7.0,   -7.5 ]
+    R_LARM   = [-48.0,  -58.0,  -48.0,  -36.0,  -32.0,  -38.0,  -46.0,  -52.0 ]
+    R_LELB   = [ 34.0,   26.0,   34.0,   44.0,   46.0,   38.0,   32.0,   28.0 ]
+    R_LSHF   = [ -8.5,   -9.5,   -6.5,   -3.5,   -3.0,   -5.5,   -7.5,   -8.5 ]
 
     def clip_run(P, t, s):
         tR = (t + 0.5) % 1.0
@@ -472,11 +475,11 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
         P["arm"]("L", drop=60.0, swing_fwd=catmull_rom_periodic(R_LARM, t),
                  elbow_bend=catmull_rom_periodic(R_LELB, t),
                  shrug_up=-1.0, shoulder_fwd=catmull_rom_periodic(R_LSHF, t), arm_twist=6.0,
-                 wrist_flex=-2.0, hand_curl=44.0)
+                 wrist_flex=4.0, hand_curl=52.0)
         P["arm"]("R", drop=60.0, swing_fwd=catmull_rom_periodic(R_LARM, tR),
                  elbow_bend=catmull_rom_periodic(R_LELB, tR),
                  shrug_up=-1.0, shoulder_fwd=catmull_rom_periodic(R_LSHF, tR), arm_twist=6.0,
-                 wrist_flex=-2.0, hand_curl=44.0)
+                 wrist_flex=4.0, hand_curl=52.0)
         P["secondary"](t, speed01=1.00, bounce=up, yaw_sway=cyaw)
     build_dense_clip("Run", 18, clip_run, cyclic=True)
 
@@ -675,20 +678,20 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
         P["spine"](pitch_s=6.0 * chg + 9.0 * thr, pitch_c=4.0 * chg + 7.0 * thr, pitch_n=-6.0 * act,
                    pitch_h=-12.0 * chg - 18.0 * thr, yaw_left_fwd=18.0 * chg - 20.0 * thr,
                    head_yaw_left_fwd=-28.0 * chg + 38.0 * thr)
-        # Right hand: cupped palm forming Rasengan during charge -> STRAIGHT HORIZONTAL thrust (`lift_up` compensates torso lean!)
-        r_drop = lerp(78.0, 44.0, chg) * (1.0 - thr) + 12.0 * thr
+        # Right hand: cupped palm forming Rasengan during charge -> muscular forward thrust (strong 28-deg elbow power!)
+        r_drop = lerp(75.0, 44.0, chg) * (1.0 - thr) + 22.0 * thr
         P["arm"]("R", drop=r_drop,
-                 swing_fwd=44.0 * chg + 84.0 * thr,
-                 elbow_bend=20.0 + 52.0 * chg - 6.0 * thr,
-                 shoulder_fwd=8.0 * chg + 14.0 * thr,
-                 hand_curl=18.0, lift_up=18.0 * chg + torso_p * thr)
-        # Left hand: cradles Rasengan side during charge -> pulls back cleanly in martial-arts counter-balance during thrust!
-        l_drop = lerp(78.0, 42.0, chg) * (1.0 - thr) + 64.0 * thr
+                 swing_fwd=44.0 * chg + 74.0 * thr,
+                 elbow_bend=26.0 + 48.0 * chg + 4.0 * thr,
+                 shoulder_fwd=10.0 * chg + 16.0 * thr,
+                 wrist_flex=-8.0 * thr, hand_curl=26.0, lift_up=18.0 * chg + torso_p * 0.90 * thr)
+        # Left hand: cradles Rasengan side during charge -> dynamic martial-arts counter-balance during thrust!
+        l_drop = lerp(78.0, 42.0, chg) * (1.0 - thr) + 56.0 * thr
         P["arm"]("L", drop=l_drop,
-                 swing_fwd=54.0 * chg - 32.0 * thr,
-                 elbow_bend=18.0 + 66.0 * chg + 38.0 * thr,
-                 shoulder_fwd=10.0 * chg - 6.0 * thr,
-                 hand_curl=26.0 + 42.0 * thr, lift_up=18.0 * chg)
+                 swing_fwd=54.0 * chg - 42.0 * thr,
+                 elbow_bend=18.0 + 66.0 * chg + 42.0 * thr,
+                 shoulder_fwd=10.0 * chg - 8.0 * thr,
+                 hand_curl=26.0 + 48.0 * thr, lift_up=18.0 * chg)
         P["leg"]("L", hip_fwd=9.0 + 38.0 * act, knee_bend=15.0 + 48.0 * act, foot_dorsi=10.0 * act, hip_out=6.0)
         P["leg"]("R", hip_fwd=-4.0 - 20.0 * chg - 32.0 * thr, knee_bend=10.0 + 26.0 * chg + 22.0 * thr,
                  foot_dorsi=-16.0 * act, toe_up=20.0 * act, hip_out=6.0)
@@ -696,19 +699,19 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
     build_dense_clip("Rasengan", 34, clip_rasengan, cyclic=False)
 
     # -------------------------------------------------------------------------
-    # 15. SHADOW CLONE / KAGE BUNSHIN (Authentic Cross-Finger Hand Seal! 26 frames)
+    # 15. SHADOW CLONE / KAGE BUNSHIN (Authentic Naruto Cross-Finger Hand Seal at Chest! 26 frames)
     # -------------------------------------------------------------------------
     def clip_shadow_clone(P, t, s):
-        seal = eval_key_track([(0.0, 0.0), (0.24, 1.0), (0.74, 1.0), (1.0, 0.0)], t)
-        P["hips"](up=(-0.016 - 0.07 * seal) * s, pitch_fwd=2.4 + 7.0 * seal)
-        P["spine"](pitch_s=1.8 + 4.5 * seal, pitch_c=1.8 + 3.5 * seal, pitch_h=-2.0 - 5.0 * seal)
-        P["arm"]("L", drop=lerp(78.0, 42.0, seal), swing_fwd=2.0 + 50.0 * seal, elbow_bend=18.0 + 78.0 * seal,
-                 shoulder_fwd=10.0 * seal, hand_curl=26.0 + 58.0 * seal, seal_extend=seal, lift_up=16.0 * seal)
-        P["arm"]("R", drop=lerp(78.0, 42.0, seal), swing_fwd=-1.0 + 50.0 * seal, elbow_bend=20.0 + 76.0 * seal,
-                 shoulder_fwd=10.0 * seal, hand_curl=28.0 + 58.0 * seal, seal_extend=seal, lift_up=16.0 * seal)
-        P["leg"]("L", hip_fwd=9.0 + 18.0 * seal, knee_bend=15.0 + 26.0 * seal, foot_dorsi=6.0, hip_out=4.2 + 4.5 * seal)
-        P["leg"]("R", hip_fwd=-4.0 + 18.0 * seal, knee_bend=10.0 + 26.0 * seal, foot_dorsi=6.0, hip_out=4.0 + 4.5 * seal)
-        P["secondary"](t, speed01=0.25 * seal)
+        seal = eval_key_track([(0.0, 0.0), (0.22, 1.0), (0.76, 1.0), (1.0, 0.0)], t)
+        P["hips"](up=(-0.018 - 0.08 * seal) * s, pitch_fwd=2.4 + 8.0 * seal)
+        P["spine"](pitch_s=1.8 + 5.0 * seal, pitch_c=1.8 + 4.0 * seal, pitch_h=-2.0 - 6.0 * seal)
+        P["arm"]("L", drop=lerp(76.0, 48.0, seal), swing_fwd=4.0 + 62.0 * seal, elbow_bend=22.0 + 88.0 * seal,
+                 shoulder_fwd=14.0 * seal, arm_twist=22.0 * seal, hand_curl=26.0 + 64.0 * seal, seal_extend=seal, lift_up=14.0 * seal)
+        P["arm"]("R", drop=lerp(76.0, 44.0, seal), swing_fwd=-2.0 + 64.0 * seal, elbow_bend=24.0 + 86.0 * seal,
+                 shoulder_fwd=14.0 * seal, arm_twist=-18.0 * seal, hand_curl=28.0 + 64.0 * seal, seal_extend=seal, lift_up=16.0 * seal)
+        P["leg"]("L", hip_fwd=9.0 + 22.0 * seal, knee_bend=15.0 + 30.0 * seal, foot_dorsi=7.0, hip_out=4.5 + 5.0 * seal)
+        P["leg"]("R", hip_fwd=-4.0 + 20.0 * seal, knee_bend=10.0 + 28.0 * seal, foot_dorsi=7.0, hip_out=4.5 + 5.0 * seal)
+        P["secondary"](t, speed01=0.30 * seal)
     build_dense_clip("ShadowClone", 26, clip_shadow_clone, cyclic=False)
 
     # -------------------------------------------------------------------------
@@ -778,5 +781,45 @@ def author_complete_shinobi_animations(arm_obj, scale_factor=1.0):
         P["leg"]("R", hip_fwd=-14.0, knee_bend=20.0 + 1.2 * b, foot_dorsi=14.0, hip_out=6.0, hip_yaw_out=12.0)
         P["secondary"](t, speed01=0.14, bounce=0.003 * b)
     build_dense_clip("Guard", 36, clip_guard, cyclic=True)
+
+    # -------------------------------------------------------------------------
+    # 20. FRIENDLY KONOHA WAVE / EXPLORATION GREETING (32 frames @ 30fps = 1.07s)
+    # -------------------------------------------------------------------------
+    def clip_wave(P, t, s):
+        lift = eval_key_track([(0.0, 0.0), (0.20, 1.0), (0.78, 1.0), (1.0, 0.0)], t)
+        wag  = math.sin(t * TAU * 3.0) * lift
+        P["hips"](up=(-0.020 + 0.005 * lift) * s, right=0.018 * s, pitch_fwd=2.5, yaw_left_fwd=-8.0 + 4.0 * lift, roll_left_down=2.4)
+        P["spine"](pitch_s=1.8, pitch_c=1.5 - 2.0 * lift, pitch_n=-1.5, pitch_h=-2.5 + 3.0 * math.sin(t * PI),
+                   yaw_left_fwd=7.0 - 3.0 * lift, head_yaw_left_fwd=-4.0 * lift, head_roll_left_down=5.5 * lift)
+        # Right arm raises warmly to wave at Teuchi & Konoha villagers!
+        P["arm"]("R", drop=lerp(75.0, -18.0, lift), swing_fwd=lerp(-3.0, 26.0, lift) + 10.0 * wag,
+                 elbow_bend=lerp(27.0, 82.0, lift) - 18.0 * wag, shrug_up=8.0 * lift,
+                 arm_twist=-10.0 + 18.0 * wag, wrist_flex=16.0 * wag, hand_curl=lerp(26.0, 8.0, lift), lift_up=16.0 * lift)
+        # Left hand rests naturally on hip/waist while greeting
+        P["arm"]("L", drop=74.0 - 10.0 * lift, swing_fwd=6.0 + 8.0 * lift, elbow_bend=25.0 + 28.0 * lift,
+                 shrug_up=-2.0, arm_twist=-14.0, hand_curl=28.0)
+        P["leg"]("L", hip_fwd=12.0, knee_bend=18.0, foot_dorsi=7.0, hip_out=5.0, hip_yaw_out=9.0)
+        P["leg"]("R", hip_fwd=-5.0, knee_bend=12.0, foot_dorsi=5.0, hip_out=4.5, hip_yaw_out=7.5)
+        P["secondary"](t, speed01=0.16 * lift, bounce=0.003 * lift, yaw_sway=4.0 * wag)
+    build_dense_clip("Wave", 32, clip_wave, cyclic=False)
+
+    # -------------------------------------------------------------------------
+    # 21. DATTEBAYO RAMEN / DISCOVERY VICTORY FIST-PUMP (34 frames @ 30fps = 1.13s)
+    # -------------------------------------------------------------------------
+    def clip_cheer(P, t, s):
+        pump = eval_key_track([(0.0, 0.0), (0.22, 1.0), (0.48, 0.85), (0.68, 1.0), (1.0, 0.0)], t)
+        hop  = math.sin(clamp((t - 0.14) / 0.42, 0.0, 1.0) * PI)
+        P["hips"](up=(-0.022 + 0.038 * hop - 0.015 * pump) * s, right=0.016 * s,
+                  pitch_fwd=2.0 - 4.0 * pump, yaw_left_fwd=-10.0 - 6.0 * pump, roll_left_down=2.5)
+        P["spine"](pitch_s=1.5 - 3.5 * pump, pitch_c=1.0 - 4.0 * pump, pitch_n=-1.5, pitch_h=-3.5 * pump,
+                   yaw_left_fwd=8.0 + 5.0 * pump, head_yaw_left_fwd=-4.0 * pump, head_roll_left_down=-5.0 * pump)
+        P["arm"]("R", drop=lerp(75.0, -24.0, pump), swing_fwd=lerp(-3.0, 34.0, pump),
+                 elbow_bend=lerp(27.0, 62.0, pump), shrug_up=10.0 * pump, hand_curl=lerp(26.0, 86.0, pump), lift_up=20.0 * pump)
+        P["arm"]("L", drop=74.0 - 14.0 * pump, swing_fwd=6.0 - 16.0 * pump, elbow_bend=25.0 + 38.0 * pump,
+                 hand_curl=lerp(24.0, 78.0, pump))
+        P["leg"]("L", hip_fwd=12.0 + 8.0 * hop, knee_bend=18.0 + 18.0 * hop, foot_dorsi=7.0, hip_out=5.0)
+        P["leg"]("R", hip_fwd=-5.0 + 6.0 * hop, knee_bend=12.0 + 14.0 * hop, foot_dorsi=5.0, hip_out=4.5)
+        P["secondary"](t, speed01=0.35 * pump, bounce=0.02 * hop)
+    build_dense_clip("Cheer", 34, clip_cheer, cyclic=False)
 
     return clips

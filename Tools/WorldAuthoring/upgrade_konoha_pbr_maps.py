@@ -161,6 +161,32 @@ def process_one(prefix, strength, detail_boost, sharpen_pct, band, ao_strength):
     im = im.filter(ImageFilter.UnsharpMask(radius=1.15, percent=sharpen_pct, threshold=2))
     rgb = np.asarray(im, dtype=np.float32) / 255.0
 
+    # Natural realistic-anime color grading pass per surface (tames harsh neon grass & deepens stone warmth!)
+    if prefix == "VS_MeadowGrass":
+        # Shift harsh neon turf green toward rich sunlit Ghibli/Konoha warm olive-emerald meadow grass!
+        lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+        # Reduce hyper-saturation smoothly (26%) & warm highlights slightly with golden sunlight
+        rgb = rgb * 0.74 + lum[..., None] * 0.26
+        rgb[..., 0] = np.clip(rgb[..., 0] * 1.12 + 0.025, 0.0, 1.0)
+        rgb[..., 1] = np.clip(rgb[..., 1] * 0.90 + 0.015, 0.0, 1.0)
+        rgb[..., 2] = np.clip(rgb[..., 2] * 0.78, 0.0, 1.0)
+        # Subtle organic macro meadow dappling (sunlit patches + cool shaded clover variation)
+        h_px, w_px = rgb.shape[:2]
+        yy, xx = np.mgrid[0:h_px, 0:w_px].astype(np.float32)
+        dapple = 0.94 + 0.08 * np.sin(xx / w_px * np.pi * 4.0) * np.cos(yy / h_px * np.pi * 4.0) \
+                      + 0.04 * np.cos((xx + yy) / w_px * np.pi * 6.0)
+        rgb = np.clip(rgb * dapple[..., None], 0.0, 1.0)
+    elif prefix == "VS_Cobblestone":
+        # Deepen stone mortar contrast slightly & warm sandstone tones for lifelike afternoon glow
+        rgb[..., 0] = np.clip(rgb[..., 0] * 1.03, 0.0, 1.0)
+        rgb[..., 1] = np.clip(rgb[..., 1] * 1.00, 0.0, 1.0)
+        rgb[..., 2] = np.clip(rgb[..., 2] * 0.95, 0.0, 1.0)
+    elif prefix == "VS_HokageSandstone":
+        # Warm golden carved sandstone so the 7 Hokage faces read with crisp sculptural relief!
+        rgb[..., 0] = np.clip(rgb[..., 0] * 1.06 + 0.015, 0.0, 1.0)
+        rgb[..., 1] = np.clip(rgb[..., 1] * 1.02 + 0.010, 0.0, 1.0)
+        rgb[..., 2] = np.clip(rgb[..., 2] * 0.94, 0.0, 1.0)
+
     # Ensure 100% seamless borders
     rgb = make_seamless_border(rgb, band=band)
 

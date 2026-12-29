@@ -36,6 +36,12 @@ namespace NarutoGame.Player
     {
         public static NinjaPlayerController Instance { get; private set; }
         static readonly int PropPlayerWorldPos = Shader.PropertyToID("_PlayerWorldPos");
+        static readonly int PropLeftFoot = Shader.PropertyToID("_ShinobiLeftFoot");
+        static readonly int PropRightFoot = Shader.PropertyToID("_ShinobiRightFoot");
+        static readonly int PropRippleA = Shader.PropertyToID("_ShinobiRippleA");
+        static readonly int PropRippleB = Shader.PropertyToID("_ShinobiRippleB");
+        Transform _leftFoot, _rightFoot;
+        Vector4 _recentRipple;
 
         [Header("Movement Tuning (Inertial & Realistic Walk / Jog / Sprint)")]
         public float walkSpeed = 1.95f;        // Scenic Konoha Walk (Left Alt hold or CapsLock toggle)
@@ -107,6 +113,8 @@ namespace NarutoGame.Player
         // Combat Action Lock (prevents 7.8 m/s ice-skating & wall-clipping during hand-seals & melee swings!)
         float _actionLockTimer;
         bool _wasActionLocked;
+        Animator _drivenAnimator;
+        AnimatorCullingMode _previousCulling;
         float _actionMoveScale;
         Vector3 _actionLungeDir;
         float _actionLungeSpeed;
@@ -147,6 +155,7 @@ namespace NarutoGame.Player
 
         void OnDestroy()
         {
+            if (_drivenAnimator) _drivenAnimator.cullingMode = _previousCulling;
             if (_party != null)
                 _party.OnActiveMemberChanged -= HandleActiveMemberChanged;
         }
@@ -169,6 +178,21 @@ namespace NarutoGame.Player
             _activeActor = member.actorObject.transform;
             _yawVelocity = 0f;
             _activeHero = member.heroController ?? _activeActor.GetComponent<NarutoHeroController>();
+            var animator = _activeActor.GetComponent<Animator>();
+            // The active hero drives wrist sockets, foot contacts and melee
+            // traces even between camera renders. Let party members cull again.
+            if (_drivenAnimator != animator)
+            {
+                if (_drivenAnimator) _drivenAnimator.cullingMode = _previousCulling;
+                _drivenAnimator = animator;
+                if (animator)
+                {
+                    _previousCulling = animator.cullingMode;
+                    animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                }
+            }
+            _leftFoot = animator && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.LeftFoot) : null;
+            _rightFoot = animator && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightFoot) : null;
             _activeRig = _activeActor.GetComponent<ShinobiAnimationRigController>() ?? _activeActor.gameObject.AddComponent<ShinobiAnimationRigController>();
             if (_activeActor.GetComponent<ShinobiSecondaryMotion>() == null)
                 _activeActor.gameObject.AddComponent<ShinobiSecondaryMotion>();
@@ -333,11 +357,26 @@ namespace NarutoGame.Player
             iz = active ? gz : 0f;
         }
 
+        void LateUpdate()
+        {
+            if (!_activeActor) return;
+            var p = _activeActor.position;
+            Shader.SetGlobalVector(PropPlayerWorldPos, new Vector4(p.x, p.y, p.z, _horizVel.magnitude));
+            Shader.SetGlobalVector(PropLeftFoot, Sole(_leftFoot));
+            Shader.SetGlobalVector(PropRightFoot, Sole(_rightFoot));
+        }
+
+        static Vector4 Sole(Transform foot)
+        {
+            if (!foot) return Vector4.zero;
+            var p = foot.position;
+            return new Vector4(p.x, p.y - .088f, p.z, 1f);
+        }
+
         void Update()
         {
             if (_activeActor == null || _cc == null || !_cc.enabled) return;
 
-            Shader.SetGlobalVector(PropPlayerWorldPos, new Vector4(_activeActor.position.x, _activeActor.position.y, _activeActor.position.z, _horizVel.magnitude));
 
             if (Time.timeScale <= 0f) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
@@ -471,7 +510,12 @@ namespace NarutoGame.Player
                     if (_waterRippleTimer <= 0f)
                     {
                         _waterRippleTimer = _horizVel.magnitude > 2f ? 0.16f : 0.45f;
-                        OnFootstepWorld?.Invoke(new Vector3(_activeActor.position.x, waterSurfaceY + 0.04f, _activeActor.position.z), "water");
+                        var foot = _activeRig ? _activeRig.FootContact() : _activeActor.position;
+                        foot.y = waterSurfaceY + .04f;
+                        OnFootstepWorld?.Invoke(foot, "water");
+                        Shader.SetGlobalVector(PropRippleB, _recentRipple);
+                        _recentRipple = new Vector4(foot.x, foot.z, Time.time, Mathf.Clamp(_horizVel.magnitude * .24f, .15f, 1f));
+                        Shader.SetGlobalVector(PropRippleA, _recentRipple);
                     }
                     if (_jumpBuffer > 0f) PerformJump(extraBoost: 1.14f);
                     return;

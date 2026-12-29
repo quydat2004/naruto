@@ -10,6 +10,7 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
         _BumpScale("Normal Strength", Range(0, 2.5)) = 1.05
         _BlendSharpness("Triplanar Blend Sharpness", Range(1, 16)) = 7.5
         _AOScale("Crevice AO Strength", Range(0, 1.5)) = 0.90
+        _Paving("Stone paving", Range(0,1)) = 0
         _VertexColorStrength("Vertex Color Sculpt Detail Blend", Range(0, 1)) = 0.0
         [Toggle(_USE_UV_ALBEDO)] _UseUV("Use Mesh UV Instead of Triplanar", Float) = 0
 
@@ -55,9 +56,19 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../Rendering/Shaders/VillageAtmosphere.hlsl"
 
             // Global character world position (xyz = pos, w = speed) for grounded contact shadow!
             float4 _PlayerWorldPos;
+            float4 _ShinobiLeftFoot, _ShinobiRightFoot;
+
+            half SoleShadow(float3 pos, float4 foot)
+            {
+                float3 v = pos - foot.xyz;
+                float lift = saturate((v.y + .09) * 4.0);
+                float footprint = 1.0 - smoothstep(.003, .043 + lift * .06, dot(v.xz,v.xz));
+                return foot.w * footprint * (1.0 - smoothstep(.025, .26, abs(v.y)));
+            }
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
@@ -70,6 +81,7 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 half _BumpScale;
                 half _BlendSharpness;
                 half _AOScale;
+                half _Paving;
                 half _VertexColorStrength;
                 half4 _ShadowColor;
                 half4 _DeepShadowColor;
@@ -103,6 +115,7 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 float2 uv         : TEXCOORD2;
                 half4  color      : COLOR;
                 half   fogFactor  : TEXCOORD3;
+                half3  ambient    : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -117,6 +130,7 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 OUT.uv         = TRANSFORM_TEX(IN.uv, _BaseMap);
                 OUT.color      = IN.color;
                 OUT.fogFactor  = ComputeFogFactor(OUT.positionCS.z);
+                OUT.ambient = SampleSH(OUT.normalWS);
                 return OUT;
             }
 
@@ -193,6 +207,17 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 half3 sharpenedTex = max(texData.rgb * 0.86h, saturate((texData.rgb - 0.18h) * 1.04h + 0.18h));
                 sharpenedTex = lerp(sharpenedTex, _AlbedoFill.rgb, _AlbedoFill.a);
                 half3 albedo = sharpenedTex * _BaseColor.rgb * vcol * (0.975h + 0.045h * (half)macroNoise);
+                half pool = 0;
+                UNITY_BRANCH if (_Paving > .5h)
+                {
+                    half wash = SAMPLE_TEXTURE2D(_VillageNoise,sampler_VillageNoise,IN.positionWS.xz * .074).r;
+                    half worn = smoothstep(.29h,.75h,wash);
+                    // Worn limestone edges are cooler than the sand in the joints.
+                    albedo *= lerp(half3(.61h,.74h,.92h),half3(1.01h,1.02h,1.04h),worn);
+                    pool = smoothstep(.5h,.64h,wash + .18h*(1-creviceAO)) * _VillageWeather.y * saturate(geomN.y);
+                    albedo *= 1 - .32h * _VillageWeather.y - .17h * pool;
+                    N = normalize(lerp(N,geomN,.78h*pool));
+                }
 
                 // Top-ledge moss on cliff/rock shelves
                 if (_TopMossAmount > 0.01h)
@@ -202,9 +227,9 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 }
 
                 half3 V = normalize(GetWorldSpaceViewDir(IN.positionWS));
-                float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
-                Light mainLight = GetMainLight(shadowCoord);
-                half3 L = normalize(mainLight.direction);
+                Light mainLight = GetMainLight(TransformWorldToShadowCoord(IN.positionWS));
+                mainLight.shadowAttenuation = lerp(mainLight.shadowAttenuation,1.0h,GetMainLightShadowFade(IN.positionWS));
+                half3 L = mainLight.direction;
 
                 half ndl = dot(N, L);
                 half geomNdl = dot(geomN, L);
@@ -216,15 +241,18 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 half deepStep = smoothstep(_CelThreshold - 0.34h, _CelThreshold - 0.10h, hybridNdl);
 
                 // Crisp unmistakable sun vs cool violet-blue anime shadow contrast + warm Ghibli sun-terminator ramp!
-                half cel = litStep * lerp(0.24h, 1.0h, shadowAtten);
+                half cel = litStep * shadowAtten;
                 half3 shadowBand = lerp(_DeepShadowColor.rgb, _ShadowColor.rgb, deepStep);
                 half3 sunBand = lerp(shadowBand, half3(1.08h, 1.03h, 0.94h), cel);
                 half termBand = litStep * (1.0h - litStep) * 4.0h * shadowAtten;
                 sunBand += half3(0.16h, 0.08h, 0.02h) * termBand;
 
                 // Balanced ambient sky bounce (keeps shadows luminous Genshin-style WITHOUT washing them out!)
-                half3 skyBounce = SampleSH(N) * (0.30h * creviceAO);
+                half3 skyBounce = IN.ambient * (0.33h * creviceAO);
+                half cover = VillageCloud(IN.positionWS,L);
+                sunBand *= VillageSun(cover*cel);
                 half3 litCol = albedo * creviceAO * (mainLight.color * sunBand + skyBounce);
+                litCol *= lerp(half3(.59h,.76h,1.03h),half3(1,1,1),shadowAtten);
                 litCol += (1.0h - cel) * creviceAO * half3(0.019h, 0.021h, 0.030h);
 
                 // Crisp stylized specular glint (sunlit roof tile crests, cobblestone bevels, metal trim)
@@ -233,7 +261,13 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                     half3 H = SafeNormalize(L + V);
                     half spec = pow(saturate(dot(N, H)), _SpecPower);
                     half crispSpec = smoothstep(0.28h, 0.62h, spec) * _SpecIntensity * cel * creviceAO;
-                    litCol += mainLight.color * crispSpec;
+                    litCol += mainLight.color * crispSpec * (1.0h-cover);
+                }
+
+                if (pool > .001h)
+                {
+                    half grazing = 1.0h - saturate(dot(N,V));
+                    litCol += unity_FogColor.rgb * pool * (.18h + .83h * grazing * grazing) * shadowAtten;
                 }
 
                 // Grounded soft contact shadow right under Naruto's feet on streets/bridges/stairs!
@@ -241,11 +275,12 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 {
                     float3 dP = IN.positionWS - _PlayerWorldPos.xyz;
                     float hDist = length(dP.xz);
-                    if (hDist < 0.72 && dP.y < 0.25 && dP.y > -1.85)
+                    if (hDist < 1.35 && dP.y < 0.25 && dP.y > -1.85)
                     {
-                        float radial = 1.0 - smoothstep(0.18, 0.72, hDist);
+                        float radial = 1.0 - smoothstep(0.12, 0.83, hDist);
                         float heightFade = 1.0 - smoothstep(0.05, 1.75, max(0.0, -dP.y));
-                        litCol *= (1.0h - (half)(radial * heightFade * 0.38));
+                        half contact = max(SoleShadow(IN.positionWS, _ShinobiLeftFoot), SoleShadow(IN.positionWS, _ShinobiRightFoot));
+                        litCol *= 1.0h - saturate(radial * heightFade * .28h + contact * .42h) * half3(1,.93h,.78h);
                     }
                 }
 
@@ -261,13 +296,31 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 #endif
 
                 // Crisp sunlit golden rim along roof ridges & sculpted Hokage brows
-                half rim = pow(1.0h - saturate(dot(geomN, V)), 3.6h) * _RimIntensity * saturate(geomNdl + 0.35h) * shadowAtten;
+                half edge = 1.0h - saturate(dot(geomN,V));
+                half rim = edge*edge*edge*edge * _RimIntensity * saturate(geomNdl + 0.35h) * shadowAtten;
                 litCol += _RimColor.rgb * rim;
 
-                // Emissive warm paper lanterns & glowing shoji windows (triggers real HDR Bloom!)
-                litCol += _EmissionColor.rgb * _EmissionStrength;
+                // Emissive warm paper lanterns, windows & cozy grounded Japanese interior GI bounce!
+                // Differentiates architectural interior walls/tatami/woodfloors (0.14..0.32) from bright lanterns (>0.45):
+                // adds subtle floor-base/ceiling corner AO + warm lantern variation so interiors never look like flat yellow boxes!
+                if (_EmissionStrength > 0.005h)
+                {
+                    half3 emAdd = _EmissionColor.rgb * _EmissionStrength;
+                    if (_EmissionStrength > 0.12h && _EmissionStrength < 0.36h)
+                    {
+                        // Soft procedural room height gradient (warmer ceiling bounce, shaded floor-wall skirting corner!)
+                        float localH = frac(max(0.0, IN.positionWS.y - 0.15) * 0.28);
+                        half skirtAO = smoothstep(0.0, 0.14, localH) * (1.0h - 0.20h * smoothstep(0.84, 1.0, localH));
+                        half wallDepth = lerp(0.74h, 1.06h, skirtAO) * (0.88h + 0.14h * creviceAO);
+                        litCol *= lerp(0.82h, 1.04h, wallDepth);
+                        // Soft warm Japanese paper-lantern indoor bounce modulated by normal & wood/tatami grain
+                        half warmPool = (0.72h + 0.28h * saturate(geomN.y * 0.5h + 0.5h)) * wallDepth;
+                        emAdd *= half3(1.04h, 0.92h, 0.78h) * warmPool * 0.72h;
+                    }
+                    litCol += emAdd;
+                }
 
-                litCol = MixFog(litCol, IN.fogFactor);
+                litCol = VillageAir(litCol, IN.positionWS, IN.fogFactor);
                 return half4(litCol, 1.0h);
             }
             ENDHLSL

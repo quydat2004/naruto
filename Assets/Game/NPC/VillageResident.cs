@@ -133,17 +133,18 @@ namespace NarutoGame.NPC
             }
             else if (_role=="Chef")
             {
+                // Keep Chef Teuchi's ladle and right forearm cleanly to his RIGHT side (never crossing his nose/eyes!)
                 float pour = Pulse(f,.48f,.66f,.76f,.94f);
                 float raise = Pulse(f,.40f,.53f,.91f,1);
                 float angle = Min(f/.45f,1)*4*PI;
-                Vector3 pot = _slice ? new Vector3(.54f,_top+.415f,.47f) : new Vector3(.42f,_top+.27f,.56f);
-                pot += new Vector3(.082f*Cos(angle),0,.08f*Sin(angle));
-                Vector3 tip = Vector3.Lerp(pot,new Vector3(_slice ? .04f : -.185f,_top+.155f,.49f),pour);
-                tip.y += .122f*raise;
-                var axis = new Vector3(-.42f+.92f*pour,.68f,-.69f).normalized;
+                Vector3 pot = _slice ? new Vector3(.42f,_top+.26f,.46f) : new Vector3(.38f,_top+.24f,.50f);
+                pot += new Vector3(.065f*Cos(angle),0,.065f*Sin(angle));
+                Vector3 tip = Vector3.Lerp(pot,new Vector3(_slice ? .06f : -.12f,_top+.16f,.48f),pour);
+                tip.y += .068f*raise;
+                var axis = new Vector3(.52f-.18f*pour,.58f,-.60f).normalized;
                 _tool.localPosition = tip;
                 float tilt = Pulse(f,.66f,.70f,.75f,.80f);
-                _tool.localRotation = Quaternion.FromToRotation(Vector3.up,axis)*Quaternion.Euler(0,0,39*tilt);
+                _tool.localRotation = Quaternion.FromToRotation(Vector3.up,axis)*Quaternion.Euler(0,0,34*tilt);
                 if (_broth.gameObject.activeSelf!=(tilt>.08f)) _broth.gameObject.SetActive(tilt>.08f);
                 if (_broth.gameObject.activeSelf)
                 {
@@ -151,8 +152,8 @@ namespace NarutoGame.NPC
                     Link(_broth,spout,new Vector3(spout.x,_top+.109f,spout.z),1);
                     _broth.localScale = new Vector3(tilt,_broth.localScale.y,tilt);
                 }
-                right = tip+_tool.localRotation*Vector3.up*.29f;
-                left = new Vector3(_slice ? -.11f : -.31f,_top+.098f,.42f);
+                right = tip+_tool.localRotation*Vector3.up*.24f;
+                left = new Vector3(_slice ? -.14f : -.26f,_top+.105f,.42f);
             }
             else if (_role=="Tea")
             {
@@ -176,7 +177,7 @@ namespace NarutoGame.NPC
             Reach(1,At(.165f,.378f,0),right);
         }
 
-        static void Link(Transform part,Vector3 from,Vector3 to,float length)
+        internal static void Link(Transform part,Vector3 from,Vector3 to,float length)
         {
             var d = to-from;
             part.localPosition=from;

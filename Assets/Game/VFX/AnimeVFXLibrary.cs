@@ -308,14 +308,14 @@ namespace NarutoGame.VFX
         // =========================================================================
         // 5. KAGE BUNSHIN ANIME SMOKE + KONOHA LEAVES + POP FLASH (Lush White Clouds, ZERO Grey Dots!)
         // =========================================================================
-        public void PlayKageBunshinSmoke(Vector3 pos)
+        public void PlayKageBunshinSmoke(Vector3 pos, bool includePuffs = true)
         {
             if (!IsVisibleToCamera(pos)) return;
             // Layer 1: Crisp dark-edged expanding wind pop ring + soft warm chakra pop flash (lets billowing clouds shine cleanly!)
             StartCoroutine(AnimateBillboardPulse(pos, GetAlphaMat("RingAlpha", VFXProceduralTextures.WindRing), new Color(0.24f, 0.38f, 0.54f, 0.72f), 0.40f, 2.55f, 0.26f, -150f));
             StartCoroutine(AnimateBillboardPulse(pos, GetAdditiveMat("Glow", VFXProceduralTextures.SoftGlow, 1.15f), new Color(0.92f, 0.98f, 1.0f, 0.58f), 0.35f, 1.85f, 0.16f, 0f));
             // Layer 2: Storm-4 manga-outlined billowing anime cloud puffs (varied sizes & upward curling drift!)
-            SpawnParticleBurst(pos, VFXProceduralTextures.CloudPuff, new Color(1.00f, 1.00f, 1.00f, 0.96f), false,
+            if (includePuffs) SpawnParticleBurst(pos, VFXProceduralTextures.CloudPuff, new Color(1.00f, 1.00f, 1.00f, 0.96f), false,
                 Mathf.RoundToInt(10 * GetQualityParticleMultiplier()), 0.95f, 2.7f, 0.48f, 1.04f, 0.53f, -0.26f);
             // Layer 3: Crisp vibrant Konoha green leaves fluttering outward!
             SpawnParticleBurst(pos, VFXProceduralTextures.KonohaLeaf, new Color(0.42f, 0.88f, 0.34f, 0.98f), false,

@@ -11,6 +11,7 @@ Shader "Naruto/AnimeCel"
         [Toggle(_NORMALMAP_ON)] _UseNormalMap("Enable Detail Normal Map", Float) = 0
         [Normal] _BumpMap("Detail Normal Map", 2D) = "bump" {}
         _BumpScale("Normal Strength", Range(0, 2)) = 0.80
+        _ZipperBias("V2 zipper depth bias (mm)", Range(0, 6)) = 0
 
         [Header(Cel Shading)]
         _ShadowColor("Shadow Tint", Color) = (0.74, 0.65, 0.78, 1)
@@ -59,6 +60,7 @@ Shader "Naruto/AnimeCel"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "VillageAtmosphere.hlsl"
 
         TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
         TEXTURE2D(_ILMMap);     SAMPLER(sampler_ILMMap);
@@ -73,6 +75,7 @@ Shader "Naruto/AnimeCel"
             half4 _ShadowColor;
             half4 _DeepShadowColor;
             half _ShadowThreshold;
+            half _ZipperBias;
             half _ShadowSmooth;
             half _ShadowStrength;
             half _IsFace;
@@ -101,6 +104,7 @@ Shader "Naruto/AnimeCel"
             float3 normalOS   : NORMAL;
             float4 tangentOS  : TANGENT;
             float2 uv         : TEXCOORD0;
+            float2 tailoring  : TEXCOORD1;
             half4  color      : COLOR;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
@@ -114,6 +118,7 @@ Shader "Naruto/AnimeCel"
             half4  color       : COLOR;
             half   fogFactor   : TEXCOORD3;
             half4  tangentWS   : TEXCOORD4;
+            float2 tailoring   : TEXCOORD5;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -123,11 +128,16 @@ Shader "Naruto/AnimeCel"
             Varyings output;
             UNITY_TRANSFER_INSTANCE_ID(input, output);
             output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+            // Only V2 clothing reserves this atlas island for the metal zipper.
+            // Keep it above the skinned cloth in both colour and depth passes.
+            if (_ZipperBias > 0 && all(input.uv > float2(.83,.13)) && all(input.uv < float2(.99,.23)))
+                output.positionWS += GetWorldSpaceNormalizeViewDir(output.positionWS) * (_ZipperBias*.001);
             output.positionCS = TransformWorldToHClip(output.positionWS);
             output.normalWS = TransformObjectToWorldNormal(input.normalOS);
             half3 tWS = TransformObjectToWorldDir(input.tangentOS.xyz);
             output.tangentWS = half4(tWS, input.tangentOS.w * GetOddNegativeScale());
             output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+            output.tailoring = input.tailoring;
             output.color = input.color;
             output.fogFactor = ComputeFogFactor(output.positionCS.z);
             return output;
@@ -155,6 +165,7 @@ Shader "Naruto/AnimeCel"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
+                output.tailoring = 0;
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 output.tangentWS = half4(1, 0, 0, 1);
 
@@ -246,6 +257,55 @@ Shader "Naruto/AnimeCel"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
 
+            // Distances in the rest pose, filtered by the projected pixel size.
+            float Thread(float d, float radius, float px)
+            {
+                return saturate((radius - abs(d)) / px + .5) * saturate(2*radius/px);
+            }
+
+            half3 Tailor(half3 dye, float2 pattern, float px)
+            {
+                float h = pattern.y;
+                float x = abs(pattern.x - (pattern.x < 3 ? 2 : 4));
+                half3 twill = half3(.041,.069,.127);
+                half3 ink = half3(.006,.011,.024);
+                half3 piping = half3(.88,.26,.049);
+                if (pattern.x > 5)
+                {
+                    float outer = pattern.x - 6.145;
+                    float crease = h - .46 + .032*sin(42*outer);
+                    dye *= 1 - .29*Thread(crease,.012,px) - .20*Thread(crease+.033,.006,px);
+                    dye *= 1 + .17*Thread(crease-.015,.006,px);
+                    dye = lerp(dye, ink, .74*smoothstep(-.009,.014,outer));
+                    return lerp(dye, piping, Thread(outer+.011,.002,px));
+                }
+                if (x > .184)
+                {
+                    // Chevron seams at the bicep and compression folds by the elbow.
+                    float s = x + abs(h-1.32)*.47;
+                    dye *= 1 - .30*Thread(s-.445,.010,px) + .16*Thread(s-.462,.006,px);
+                    dye = lerp(dye, twill, .72*Thread(s-.355,.023,px));
+                    return lerp(dye, piping, .76*Thread(s-.335,.003,px));
+                }
+                float yoke = h - 1.236 - max(0,x-.047)*.46;
+                float seam = x - .107 + .023*sin((h-.94)*12);
+                float placket = pattern.x < 3 ? 1 : 0;
+                float fold = h - .944 + x*.45;
+                dye *= 1 - .28*Thread(fold,.010,px) + .16*Thread(fold-.015,.006,px)
+                         - .22*Thread(h-.959-x*.34,.006,px)*smoothstep(.04,.12,x);
+                dye = lerp(dye, twill, .83*smoothstep(-px,px,yoke)*(1-smoothstep(.138,.182,x)));
+                dye = lerp(dye, ink, .7*Thread(yoke,.005,px));
+                dye = lerp(dye, half3(.23,.32,.46), Thread(yoke-.007,.0016,px));
+                float side = smoothstep(-.006,.006,seam) * (1-smoothstep(1.16,1.227,h));
+                dye = lerp(dye, twill, side*.95);
+                dye = lerp(dye, ink, Thread(seam,.003,px) * (1-smoothstep(1.19,1.26,h)));
+                dye = lerp(dye, ink, Thread(h-1.169,.009,px));
+                dye = lerp(dye, piping, Thread(h-1.18,.0024,px));
+                dye = lerp(dye, ink, placket*Thread(x,.011,px));
+                float stitch = Thread(frac(h*110)-.5,.26,px*110);
+                return lerp(dye, half3(.53,.40,.26), placket*stitch*Thread(x-.009,.00135,px));
+            }
+
             half4 CelFrag(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 half3 geomN = normalize(input.normalWS) * IS_FRONT_VFACE(facing, 1.0h, -1.0h);
@@ -261,6 +321,11 @@ Shader "Naruto/AnimeCel"
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
                 half4 ilm = SAMPLE_TEXTURE2D(_ILMMap, sampler_ILMMap, input.uv);
+                #if defined(_NORMALMAP_ON) && !defined(_HAIR_SHEEN_ON) && !defined(_FACE_SDF_ON)
+                    float px = clamp(length(fwidth(input.tailoring)), .0007, .042);
+                    if (_ZipperBias > 0 && input.tailoring.x > 1)
+                        albedo = Tailor(albedo, input.tailoring, px);
+                #endif
 
                 half metalMask = ilm.r;
                 half aoMask = ilm.g;
@@ -268,7 +333,7 @@ Shader "Naruto/AnimeCel"
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lightDir = normalize(mainLight.direction);
-                half shadowAtten = lerp(1.0h, mainLight.shadowAttenuation, _ShadowStrength);
+                half shadowAtten = lerp(1.0h, mainLight.shadowAttenuation, _ShadowStrength * (1.0h - GetMainLightShadowFade(input.positionWS)));
 
                 half litFactor = 1.0h;
                 half deepFactor = 1.0h;
@@ -309,16 +374,22 @@ Shader "Naruto/AnimeCel"
                 #endif
 
                 half3 shadowTint = lerp(_DeepShadowColor.rgb, _ShadowColor.rgb, deepFactor);
+                #if !defined(_FACE_SDF_ON)
+                    // Separate dyed surfaces from black ink in open shade.
+                    half bounce = saturate(.49h + .29h*geomN.y + .22h*dot(geomN,lightDir));
+                    shadowTint = lerp(shadowTint,half3(.69h,.73h,.92h),.22h+.28h*bounce);
+                #endif
                 half3 lightTint = lerp(shadowTint, half3(1.05h, 1.02h, 0.97h), litFactor);
                 // AAA Genshin/Storm-4 Warm Subsurface Terminator Band along cel shadow boundary (alive glowing skin & vivid cloth!)
                 half sssBand = litFactor * (1.0h - litFactor) * 4.0h;
                 #if defined(_FACE_SDF_ON)
-                    lightTint += half3(0.24h, 0.07h, 0.04h) * sssBand * 0.58h;
+                    lightTint += half3(0.28h, 0.08h, 0.045h) * sssBand * 0.64h;
                 #else
-                    lightTint += half3(0.14h, 0.06h, 0.02h) * sssBand * 0.34h;
+                    lightTint += half3(0.16h, 0.07h, 0.025h) * sssBand * 0.40h;
                 #endif
                 half3 envSun = lerp(half3(1.0h, 1.0h, 1.0h), clamp(mainLight.color, 0.35h, 1.28h), 0.50h);
                 half3 rgb = albedo * lightTint * envSun;
+                rgb *= VillageSun(VillageCloud(input.positionWS,lightDir) * litFactor * .55h);
 
                 // Balanced sky/warm ambient fill for luminous shadow readability
                 rgb += albedo * SampleSH(n) * (0.16h * aoMask);
@@ -344,11 +415,16 @@ Shader "Naruto/AnimeCel"
                     rgb += metalMask * lerp(half3(0.10h, 0.12h, 0.16h), half3(0.32h, 0.38h, 0.46h), skyRefl) * aoMask * 0.42h;
                 }
 
-                // Crisp Genshin / Storm Connections Hair Angel-Ring Halo
+                // Crisp Genshin / Storm Connections Hair Angel-Ring Halo (dual luminous sunlit crown bands!)
                 #if defined(_HAIR_SHEEN_ON)
                     half viewLift = saturate(1.0h - abs(dot(n, viewDir) - 0.54h) * 2.4h);
-                    half sheenBand = specMask * smoothstep(0.42h, 0.72h, ndoth) * viewLift;
-                    rgb += sheenBand * _SpecColor.rgb * _HairSheenIntensity * lerp(0.35h, 1.0h, litFactor);
+                    half sheenBand = specMask * smoothstep(0.40h, 0.70h, ndoth) * viewLift;
+                    rgb += sheenBand * _SpecColor.rgb * _HairSheenIntensity * 1.15h * lerp(0.35h, 1.0h, litFactor);
+                    half skyArc = smoothstep(.34h,.56h,n.y)*(1-smoothstep(.57h,.74h,n.y));
+                    rgb += half3(.28h,.21h,.082h)*skyArc*aoMask*litFactor*_HairSheenIntensity;
+                    half band = dot(geomN, normalize(half3(-viewDir.x*.32h,1,-viewDir.z*.32h)));
+                    half glint = (1-smoothstep(.032h,.116h,abs(band-.20h))) * saturate(ndoth+.26h);
+                    rgb += half3(.56h,.38h,.115h) * glint * aoMask * _HairSheenIntensity;
                 #endif
 
                 // Additional warm point lights (Ichiraku lanterns & Konoha street glow!)
@@ -369,6 +445,17 @@ Shader "Naruto/AnimeCel"
                     rim *= 0.32h;
                 #endif
                 rgb += rim * _RimColor.rgb * _RimIntensity;
+                // Cool skylight picks out the silhouette in shade. Warm ground
+                // bounce lifts the underside of the jacket and hands.
+                half skyEdge = fresnel*fresnel*saturate(geomN.y*.67h+.53h);
+                // Grazing diffuse reflection stays visible on dark fabric even in shade.
+                #if !defined(_FACE_SDF_ON) && !defined(_HAIR_SHEEN_ON)
+                    half velvet = (1.0h - smoothstep(.02h,.21h,max(albedo.r,max(albedo.g,albedo.b)))) * (1.0h-metalMask);
+                    half wrap = saturate(.47h + .37h * n.y + .29h * dot(n,lightDir));
+                    rgb += half3(.054h,.083h,.14h) * velvet * aoMask * (.44h * wrap + .82h * skyEdge);
+                #endif
+                rgb += aoMask * (half3(.058h,.081h,.124h) * skyEdge * (1.0h-.69h*litFactor)
+                    + albedo * half3(.127h,.072h,.039h) * saturate(-n.y));
 
                 // Dynamic Fresnel Chakra Aura Glow (sleek silhouette rim without washing out character face/outfit!)
                 if (_GlowIntensity > 0.005h)
@@ -377,7 +464,7 @@ Shader "Naruto/AnimeCel"
                     rgb += _GlowColor.rgb * (_GlowIntensity * auraEdge);
                 }
 
-                return half4(MixFog(rgb, input.fogFactor), 1.0h);
+                return half4(VillageAir(rgb, input.positionWS, input.fogFactor), 1.0h);
             }
             ENDHLSL
         }

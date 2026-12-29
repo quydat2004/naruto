@@ -22,6 +22,7 @@ namespace NarutoGame.VerticalSlice
         ParticleSystemRenderer _ambientRend;
         Material _leafMat;
         Material _cloudMat;
+        Material _steamMat;
         string _activeRegionId = "";
 
         void Start()
@@ -36,7 +37,7 @@ namespace NarutoGame.VerticalSlice
         {
             float gy = VerticalSliceSpawnAligner.SampleKonohaFloorY(10.85f, -33.84f, 0.5f);
             Vector3 steamPos = new Vector3(10.85f, gy + 1.48f, -33.84f);
-            _cloudMat = CreateBrothSteam(transform,steamPos);
+            _steamMat = CreateBrothSteam(transform,steamPos);
         }
 
         public static Material CreateBrothSteam(Transform parent, Vector3 steamPos)
@@ -100,6 +101,13 @@ namespace NarutoGame.VerticalSlice
             return null;
         }
 
+        void OnDestroy()
+        {
+            if (_steamMat) Destroy(_steamMat);
+            if (_cloudMat) Destroy(_cloudMat);
+            if (_leafMat) Destroy(_leafMat);
+        }
+
         void BuildRegionalAmbientEmitter()
         {
             var go = new GameObject("VFX_ShinobiRegionalWeather");
@@ -109,7 +117,7 @@ namespace NarutoGame.VerticalSlice
             _ambientPs = go.AddComponent<ParticleSystem>();
             var main = _ambientPs.main;
             main.loop = true;
-            main.maxParticles = 140;
+            main.maxParticles = 430;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             var shape = _ambientPs.shape;
@@ -134,12 +142,9 @@ namespace NarutoGame.VerticalSlice
                 _leafMat = new Material(sh);
                 _leafMat.SetTexture("_BaseMap", VFXProceduralTextures.KonohaLeaf);
                 _leafMat.SetColor("_Color", Color.white);
-                if (_cloudMat == null)
-                {
-                    _cloudMat = new Material(sh);
-                    _cloudMat.SetTexture("_BaseMap", VFXProceduralTextures.CloudPuff);
-                    _cloudMat.SetColor("_Color", Color.white);
-                }
+                _cloudMat = new Material(sh);
+                _cloudMat.SetTexture("_BaseMap", VFXProceduralTextures.CloudPuff);
+                _cloudMat.SetColor("_Color", Color.white);
             }
         }
 
@@ -154,24 +159,26 @@ namespace NarutoGame.VerticalSlice
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.World;
 
+            var shape = _ambientPs.shape;
+            shape.scale = regionId == "Ame" ? new Vector3(17,3,17) : new Vector3(28,10,28);
             if (regionId == "Ame")
             {
                 // Pouring Amegakure Rain Streaks!
                 main.startLifetime = new ParticleSystem.MinMaxCurve(0.85f, 1.25f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.2f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.11f);
+                main.startSize = new ParticleSystem.MinMaxCurve(.018f, .039f);
                 main.gravityModifier = 0.0f;
                 main.startColor = new ParticleSystem.MinMaxGradient(
-                    new Color(0.66f, 0.82f, 0.96f, 0.72f),
-                    new Color(0.82f, 0.92f, 1.00f, 0.58f));
-                em.rateOverTime = 85f;
+                    new Color(0.66f, 0.82f, 0.96f, .46f),
+                    new Color(0.82f, 0.92f, 1.00f, .32f));
+                em.rateOverTime = 365f;
                 vel.x = new ParticleSystem.MinMaxCurve(-1.2f, -0.6f);
                 vel.y = new ParticleSystem.MinMaxCurve(-14.0f, -10.5f);
                 vel.z = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
                 if (_ambientRend != null)
                 {
                     _ambientRend.renderMode = ParticleSystemRenderMode.Stretch;
-                    _ambientRend.lengthScale = 6.5f;
+                    _ambientRend.lengthScale = 12f;
                     _ambientRend.sharedMaterial = _cloudMat;
                 }
             }
@@ -281,16 +288,23 @@ namespace NarutoGame.VerticalSlice
 
         void LateUpdate()
         {
-            if (ShinobiWorldRegionManager.Instance != null)
-                ApplyRegionPreset(ShinobiWorldRegionManager.Instance.ActiveVillageId);
-
             if (_emitterTf == null) return;
+            string region = ShinobiWorldRegionManager.Instance != null
+                ? ShinobiWorldRegionManager.Instance.ActiveVillageId : "Konoha";
             var cam = Camera.main;
             Transform anchor = (NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.ActiveActor != null)
                 ? NinjaPlayerController.Instance.ActiveActor
                 : (cam != null ? cam.transform : null);
             if (anchor != null)
-                _emitterTf.position = anchor.position + new Vector3(-2f, _activeRegionId == "Ame" ? 11.5f : 6.2f, 2f);
+                _emitterTf.position = anchor.position + new Vector3(-2f, region == "Ame" ? 11.5f : 6.2f, 2f);
+            if (region != _activeRegionId)
+            {
+                ApplyRegionPreset(region);
+                // Fill the new volume at the destination instead of dropping the
+                // first raindrops over the previous village on a fast travel.
+                _ambientPs.Simulate(1f,false,true,false);
+                _ambientPs.Play();
+            }
         }
     }
 }

@@ -2,6 +2,8 @@
 
 > **[Chơi Naruto Open World trên Windows](Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe)**. Giữ nguyên thư mục `NarutoOpenWorld_Data` bên cạnh tệp chạy. [Khám phá Làng Lá và quán mì](Docs/VillageLife/README.md).
 
+**[So sánh đồ họa trước và sau, xem cả sáu làng](Docs/AtmosphereQA/index.html)** · [Kết quả đo trên Intel UHD và cách kiểm thử](Docs/AtmosphereQA/README.md)
+
 <details>
 <summary>Tài liệu phát triển bản sáu làng trong Unity</summary>
 
@@ -14,9 +16,11 @@ Cảnh `Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity` chứa menu và c�
 ---
 
 ## 1. Cách Mở & Chơi Ngay Bản Build Windows64 Độc Lập
-1. Chạy trực tiếp tệp: **`Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe`** *(hoặc mở project bằng Unity `2022.3.62f3`, chạy menu `Tools → Naruto → Gate 7 - Run Full QA Audit & Build Final Windows64 Release` để tự build lại)*.
-2. Kiểm tra dòng **SÁU LÀNG** ở góc dưới menu **LÀNG LÁ KONOHA** rồi chọn **BẮT ĐẦU**. Naruto xuất phát một mình ở cổng nam.
+1. Mở **`Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe`**.
+2. Kiểm tra dòng **SÁU LÀNG** ở góc dưới menu **LÀNG LÁ KONOHA**. Chọn **BẮT ĐẦU** để xuất phát một mình ở cổng nam. Nếu đã có bản lưu, chọn **TIẾP TỤC**.
 3. Trong **Cài đặt**, bạn có thể thay đổi độ nhạy camera, giảm rung, chỉnh âm lượng và chất lượng hiển thị.
+
+Sau khi chỉnh sửa game, chạy `.\Tools\BuildAndTest.ps1` trong PowerShell tại thư mục dự án. Lệnh này dùng Unity 2022.3.62f3 để cập nhật cùng một bản Windows, kiểm tra giao diện, lưu game, di chuyển, va chạm, cửa, sáu làng và kỹ năng, rồi chụp 14 ảnh đối chiếu đồ họa. Báo cáo nằm trong `Logs/Release_*`. Nếu Unity được cài ở nơi khác, truyền đường dẫn tới Unity.exe qua tham số `-Unity`.
 
 ## 2. Điều khiển
 
@@ -28,6 +32,8 @@ Cảnh `Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity` chứa menu và c�
 | Shift trái | Chạy nhanh, giữ hướng vào tường để leo |
 | Space, C | Nhảy hoặc nhảy kép, lướt né |
 | F, M, Esc | Mở cửa khi có lời nhắc, bản đồ, tạm dừng |
+| F5 | Lưu nhanh hành trình |
+| Esc → Về cổng làng | Trở lại điểm dịch chuyển của làng hiện tại nếu bị kẹt |
 | G tại quầy Ichiraku, H | Mua mì với giá 120 Ryo, ăn một phần để hồi tối đa 450 HP |
 | Chuột trái hoặc J, K, R | Đánh thường, đánh nặng, ném kunai |
 | T hoặc Ctrl trái | Đỡ và phản đòn |
@@ -63,7 +69,7 @@ Naruto/
 │   │   ├── Rendering/                  # Presets URP (Low/Med/High) & Shaders (AnimeCel, WorldCel, Water, FogMapUI, ChakraVFX)
 │   │   ├── Resources/                  # CharacterRosterDatabase.asset, GraphicsQualityConfig.asset, WorldMap_Base.png, GameIcon
 │   │   ├── Save/                       # GameSaveSystem.cs (3 ô JSON + SHA-256 + .bak + fog_slotN.bin)
-│   │   ├── Scenes/                     # MainMenu.unity (Scene 0) & OpenWorld_Shinobi.unity (Scene 1)
+│   │   ├── Scenes/                     # VerticalSlice_KonohaNaruto.unity chứa menu và sáu làng
 │   │   ├── UI/                         # MainMenuController.cs & GameHUDAndMenusUI.cs (HP lag bar, số sát thương nổi 3D)
 │   │   ├── VFX/                        # AnimeVFXLibrary.cs (12 hệ, Object Pool zero-GC) & VFXProceduralTextures.cs
 │   │   └── World/                      # WorldRegionDatabase.cs, WorldChunkLoader.cs, WorldChunkStreamer.cs, WeatherAndDayNightManager.cs
@@ -80,9 +86,17 @@ Naruto/
 
 ---
 
-## 4. Dữ liệu chiến dịch cũ
+## 4. Lưu hành trình trong bản Windows
 
-Các tệp dưới đây thuộc cảnh OpenWorld_Shinobi. Bản sáu làng dùng bản đồ và menu riêng, chưa tải được các ô lưu của chiến dịch cũ. Tiền và vật phẩm trong bản sáu làng chỉ có hiệu lực trong phiên chơi.
+Nhấn **F5** hoặc chọn **Esc → Lưu hành trình**. Game tự lưu sau mỗi 60 giây khi Naruto ở trên mặt đất và ngoài giao tranh, sau khi dịch chuyển bằng bản đồ, khi về menu chính và khi thoát bình thường. Game giữ một hành trình và một bản dự phòng. Khi mở lại, menu hiển thị làng và thời điểm lưu.
+
+Game lưu vị trí, hướng nhìn của Naruto, HP, chakra, thể lực, thời gian hồi chiêu, Ryo, số phần mì và mốc bản đồ. Nếu đang ở trong nhà, trên không, dưới nước, trong giao tranh hoặc chỗ đứng bị chắn, game đưa Naruto về cổng làng khi tải lại. Cửa và đối thủ được khởi tạo lại khi mở game.
+
+Tệp `six_villages.json` và bản dự phòng `six_villages.json.bak` nằm trong `%USERPROFILE%\AppData\LocalLow\ShinobiFanDev\Naruto Open World\Saves`.
+
+### Dữ liệu chiến dịch cũ
+
+Các tệp dưới đây thuộc cảnh OpenWorld_Shinobi. Bản sáu làng dùng bản đồ và menu riêng, chưa tải được các ô lưu của chiến dịch cũ.
 
 - **Đường dẫn lưu trên Windows:**
   `%USERPROFILE%\AppData\LocalLow\ShinobiFanDev\Naruto Open World\Saves\`

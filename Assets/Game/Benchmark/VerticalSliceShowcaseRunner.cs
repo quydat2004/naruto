@@ -10,6 +10,7 @@ using NarutoGame.Core;
 using NarutoGame.Enemies;
 using NarutoGame.NPC;
 using NarutoGame.Progression;
+using NarutoGame.Save;
 using NarutoGame.Party;
 using NarutoGame.Player;
 using NarutoGame.VerticalSlice;
@@ -43,6 +44,7 @@ namespace NarutoGame.Benchmark
         bool _runUiTest;
         bool _runBench;
         bool _architecture;
+        bool _atmosphere;
         bool _auditFailed;
         string _outDir;
 
@@ -70,7 +72,8 @@ namespace NarutoGame.Benchmark
                 else if (string.Equals(args[i], "-vsout", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) outDir = args[i + 1];
             }
             bool architecture = args.Contains("-vsarchitecture", StringComparer.OrdinalIgnoreCase);
-            if (!showcase && !bench && !locoVerify && !moveTest && !doorTest && !worldTest && !colTest && !uiTest && !architecture) return;
+            bool atmosphere = args.Contains("-vsatmosphere", StringComparer.OrdinalIgnoreCase);
+            if (!showcase && !bench && !locoVerify && !moveTest && !doorTest && !worldTest && !colTest && !uiTest && !architecture && !atmosphere) return;
             _bootstrapped = true;
 
             var go = new GameObject("VerticalSliceShowcaseRunner");
@@ -86,6 +89,7 @@ namespace NarutoGame.Benchmark
             r._runUiTest = uiTest;
             r._runBench = bench;
             r._architecture = architecture;
+            r._atmosphere = atmosphere;
             r._outDir = outDir;
         }
 
@@ -120,6 +124,9 @@ namespace NarutoGame.Benchmark
 
             if (_architecture)
                 yield return CaptureArchitecture();
+
+            if (_atmosphere)
+                yield return CaptureAtmosphere();
 
             yield return WaitFrames(4);
             Application.Quit(_auditFailed ? 1 : 0);
@@ -1356,9 +1363,13 @@ namespace NarutoGame.Benchmark
                 float startPhase = anim.GetCurrentAnimatorStateInfo(0).normalizedTime;
                 float leftLift = 0f, rightLift = 0f;
                 float leftLow = float.PositiveInfinity, rightLow = float.PositiveInfinity;
+                float minShift = 0, maxShift = 0, maxPlant = 0;
                 for (int f = 0; f < 60; f++)
                 {
                     yield return null;
+                    minShift = Mathf.Min(minShift, rig.SupportShift);
+                    maxShift = Mathf.Max(maxShift, rig.SupportShift);
+                    maxPlant = Mathf.Max(maxPlant, rig.FootCorrection);
                     float sole = naruto.transform.position.y + rig.minAnkleSoleHeight;
                     if (lfBone == null || rfBone == null) continue;
                     leftLift = Mathf.Max(leftLift, lfBone.position.y - sole);
@@ -1369,6 +1380,9 @@ namespace NarutoGame.Benchmark
                 player.OnFootstep -= CountStep;
                 var gaitState = anim.GetCurrentAnimatorStateInfo(0);
                 float contacts = (gaitState.normalizedTime - startPhase) * 2f;
+                Record("T30_SUPPORT_" + gait, minShift < -.001f && maxShift > .001f &&
+                    maxPlant <= .0651f && (gait != "Walk" || maxPlant > .001f),
+                    $"shift=[{minShift:F4},{maxShift:F4}]m, peak foot adjustment={maxPlant:F4}m");
                 Record("T25_STRIDE_" + gait, gaitState.IsName("Locomotion") && steps >= 3 &&
                     Mathf.Abs(steps - contacts) <= 1.1f && Mathf.Min(leftLift - leftLow, rightLift - rightLow) > 0.035f &&
                     Mathf.Max(Mathf.Abs(leftLow), Mathf.Abs(rightLow)) < 0.08f,
@@ -2131,6 +2145,53 @@ namespace NarutoGame.Benchmark
             Destroy(frame);
         }
 
+        IEnumerator CaptureAtmosphere()
+        {
+            var camera = Camera.main;
+            var world = ShinobiWorldRegionManager.Instance;
+            NinjaThirdPersonCamera.Instance.cutsceneOverride = true;
+            var frame = new Texture2D(1600,900,TextureFormat.RGB24,false);
+            var target = RenderTexture.GetTemporary(frame.width,frame.height,24,RenderTextureFormat.ARGB32);
+            var previous = camera.targetTexture;
+            camera.targetTexture = target;
+            void Capture(string id)
+            {
+                camera.Render();
+                var active = RenderTexture.active;
+                RenderTexture.active = target;
+                frame.ReadPixels(new Rect(0,0,frame.width,frame.height),0,0,false);
+                RenderTexture.active = active;
+                File.WriteAllBytes(Path.Combine(_outDir,id+".png"),frame.EncodeToPNG());
+                Debug.Log($"[Atmosphere] {id} {camera.transform.position} weather={Shader.GetGlobalVector("_VillageWeather")}");
+            }
+            foreach (var tier in new[] { GraphicsQualityTier.Medium, GraphicsQualityTier.High, GraphicsQualityTier.Low })
+            {
+                GraphicsQualityManager.Instance.ApplyTier(tier);
+                foreach (var v in ShinobiWorldRegionManager.Villages)
+                {
+                    if (tier != GraphicsQualityTier.Medium && v.id != "Konoha") continue;
+                    world.FastTravelToVillage(v.id,false);
+                    var hero = PartyManager.Instance.ActiveMember.actorObject;
+                    if (v.id == "Konoha") PlaceActor(hero, GroundedPos(0,-81), 0);
+                    var p = hero.transform.position;
+                    var orientation = Quaternion.Euler(0,v.fastTravelYaw,0);
+                    SetCam(camera,p+orientation*new Vector3(.8f,2.26f,-5.5f),p+orientation*new Vector3(0,1.7f,5));
+                    yield return WaitFrames(8);
+                    Capture(tier+"_"+v.id);
+                    if (v.id != "Konoha") continue;
+                    SetCam(camera,new Vector3(14,1,-50),new Vector3(4,-1.3f,-46));
+                    yield return WaitFrames(6);
+                    Capture(tier+"_River");
+                    SetCam(camera,p+new Vector3(.37f,1.53f,1.03f),p+Vector3.up*1.4f);
+                    yield return WaitFrames(6);
+                    Capture(tier+"_Portrait");
+                }
+            }
+            camera.targetTexture = previous;
+            RenderTexture.ReleaseTemporary(target);
+            Destroy(frame);
+        }
+
         IEnumerator RunLowAndMediumBenchmarks()
         {
             Time.captureFramerate = 0;
@@ -2421,6 +2482,94 @@ namespace NarutoGame.Benchmark
                 Vector3.Distance(wm.ActiveVillage.fastTravelPos, naruto.transform.position) < 0.5f,
                 $"defeated={defeated}, hp={party.ActiveMember.currentHp}, pos={naruto.transform.position}");
 
+            // Use a fresh, isolated directory. The test never touches campaign or player saves.
+            string testFolder = Path.Combine(_outDir, "Journey-" + Guid.NewGuid().ToString("N"));
+            string testFile = Path.Combine(testFolder, JourneySave.FileName);
+            hud.SelectJourney(testFolder);
+            hud.BeginJourney();
+            wm.FastTravelToVillage("Konoha", false);
+            player.TeleportTo(new Vector3(0, 2, -116));
+            yield return WaitFrames(12);
+            var wallet = PlayerProgressionAndEconomy.Instance;
+            var ramen = wallet.FindItem("ichiraku_ramen");
+            var hero = party.ActiveMember;
+            wallet.ryo = 430;
+            ramen.count = 7;
+            hero.currentHp = 739;
+            hero.currentChakra = 101;
+            hero.currentStamina = 46;
+            if (acadDoor) hud.PinDoor(acadDoor);
+            var savedPoint = hud.Waypoint;
+            var expectedPos = player.ActiveActor.position;
+            hud.OpenPauseMenu();
+            bool saved = hud.SaveJourney(true);
+            Record("U13_SAVE", saved && File.Exists(testFile), $"saved={saved}");
+            yield return SnapPng("ui_14_save.png");
+            wm.FastTravelToVillage("Suna", false);
+            wallet.ryo = ramen.count = 0;
+            hero.currentHp = 111;
+            hud.RestoreWaypoint(null, null);
+            hud.SelectJourney(testFolder);
+            hud.OpenMainMenu();
+            yield return SnapPng("ui_15_continue.png");
+            bool resumed = hud.BeginJourney();
+            Record("U14_CONTINUE", resumed && Vector3.Distance(expectedPos,player.ActiveActor.position) < .15f &&
+                wm.ActiveVillageId == "Konoha" && hero.currentHp == 739 && hero.currentChakra == 101 &&
+                hero.currentStamina == 46 && wallet.ryo == 430 && ramen.count == 7 &&
+                savedPoint.HasValue && hud.Waypoint == savedPoint && hud.PinnedDoorId == acadDoor.record.id,
+                $"pos={player.ActiveActor.position}, hp={hero.currentHp}, balance={wallet.ryo}, pin={hud.PinnedDoorId}");
+            wm.FastTravelToVillage("Iwa", false);
+            yield return WaitFrames(8);
+            wallet.ryo = 310;
+            var unsafePoint = JourneySave.Capture(hud);
+            unsafePoint.position += Vector3.up * 45;
+            unsafePoint.Write(testFile);
+            wm.FastTravelToVillage("Konoha", false);
+            hud.SelectJourney(testFolder);
+            bool returned = hud.BeginJourney();
+            Record("U15_GATE_FALLBACK", returned && wm.ActiveVillageId == "Iwa" &&
+                Vector3.Distance(player.ActiveActor.position, wm.ActiveVillage.fastTravelPos) < .4f,
+                $"village={wm.ActiveVillageId}, pos={player.ActiveActor.position}");
+            File.WriteAllText(testFile, "{");
+            hud.SelectJourney(testFolder);
+            bool recovered = hud.BeginJourney();
+            Record("U16_BACKUP", recovered && wallet.ryo == 430 && wm.ActiveVillageId == "Konoha" &&
+                hud.SaveJourney() && JourneySave.Read(testFile, out bool backup) != null && !backup,
+                $"village={wm.ActiveVillageId}, balance={wallet.ryo}");
+            var gardens = FindObjectOfType<VillageGardens>();
+            var walkers = FindObjectsOfType<VillageWalker>();
+            var paintedParts = Resources.Load<GameObject>("VillageLife").GetComponentsInChildren<MeshFilter>(true);
+            int unpainted = paintedParts.Count(part => !part.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color));
+            Record("U21_RESIDENT_COLORS",paintedParts.Length>10 && unpainted==0,
+                $"painted={paintedParts.Length-unpainted}/{paintedParts.Length}");
+            Record("U17_STREETS", gardens && gardens.Trees >= 120 && gardens.Meadows > 100 &&
+                walkers.Length == 16 && walkers.All(w=>w.Walked > 0),
+                $"trees={gardens?.Trees}, flowers={gardens?.Meadows}, pedestrians={walkers.Length}");
+            var legacy = JourneySave.Capture(hud);
+            legacy.version = 1;
+            legacy.checksum = "";
+            var payload = JsonUtility.ToJson(legacy).Replace(",\"stamps\":0}", "}");
+            var hash = GameSaveSystem.ComputeSha256(payload);
+            string legacyPath = Path.Combine(testFolder, "legacy.json");
+            File.WriteAllText(legacyPath,payload.Replace("\"checksum\":\"\"", "\"checksum\":\"" + hash + "\""));
+            var oldSave = JourneySave.Read(legacyPath,out _);
+            Record("U18_LEGACY",oldSave != null && oldSave.stamps == 0 && oldSave.ryo == 430,
+                $"version={oldSave?.version}, balance={oldSave?.ryo}");
+            int initialRyo = wallet.ryo;
+            bool oneEach = !hud.VisitLandmark(acadDoor);
+            foreach (var region in ShinobiWorldRegionManager.Villages)
+            {
+                wm.FastTravelToVillage(region.id,false);
+                var office = dm.FindDoorById(region.kageDoorId);
+                oneEach &= hud.VisitLandmark(office) && !hud.VisitLandmark(office);
+            }
+            Record("U19_SIX_STAMPS",oneEach && hud.Stamps == 63 && wallet.ryo == initialRyo+1000,
+                $"stamps={hud.Stamps}, balance={wallet.ryo}");
+            hud.SaveJourney();
+            hud.SelectJourney(testFolder);
+            Record("U20_STAMPS_RELOAD",hud.BeginJourney() && hud.Stamps == 63 &&
+                !hud.VisitLandmark(dm.FindDoorById(wm.ActiveVillage.kageDoorId)) && wallet.ryo == initialRyo+1000,
+                $"stamps={hud.Stamps}, balance={wallet.ryo}");
             lines.Add($"=== UI QA SUMMARY: {lines.Count - failures}/{lines.Count} PASSED, {failures} FAILED ===");
             File.WriteAllLines(Path.Combine(_outDir, "ui_qa_report.txt"), lines);
             Debug.Log($"[UITEST] Completed: {lines.Count - 1 - failures}/{lines.Count - 1} PASSED, {failures} FAILED");

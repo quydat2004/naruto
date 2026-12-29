@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sáu làng · Ánh sáng và không khí</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1540px;padding:clamp(12px,3vw,40px);background:#101c24;color:#f6f2e8;font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h1{font-size:clamp(20px,2.2vw,34px);margin:0 auto 0 0;font-weight:650}
+button,select{background:#193241;border:1px solid #507285;color:inherit;font:inherit;padding:.46em .8em;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#ffda91;color:#172532;border-color:#ffda91}
+button:hover,select:hover{border-color:#ffda91}
+#modes{display:flex;gap:6px}
+#modes:empty{display:none}
+nav{margin:1.2em 0}
+img{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:8px}
+footer{justify-content:space-between;margin-top:1em;color:#bccfda}
+a{color:#ffda91}
+small{color:#92c9c1;font-size:13px;letter-spacing:.12em}
+</style>
+<header>
+  <h1><small>NHẪN GIỚI MỞ　/　WIN64</small><br>Ánh sáng và không khí</h1>
+  <select id="scene" aria-label="Chọn cảnh"></select>
+  <div id="modes" role="group" aria-label="Chọn phiên bản"></div>
+</header>
+<nav id="villages" aria-label="Đến làng"></nav>
+<a id="open" target="_blank"><img id="frame" alt=""></a>
+<footer>
+  <span id="note" aria-live="polite"></span>
+  <a href="README.md">Thông số và kết quả kiểm thử</a>
+</footer>
+<script>
+const scenes = [
+  ['Đại lộ Làng Lá','Avenue'],['Đến Làng Cát','Arrival'],['Học viện','Academy'],
+  ['Cầu đỏ','River'],['Giao tranh','Duel'],['Kỹ năng E','Skill'],
+  ['Sáu làng','World'],['Mặt nước','Water'],['Chân dung','Portrait']
+];
+const places = [['Làng Lá','Konoha'],['Làng Cát','Suna'],['Làng Sương Mù','Kiri'],
+                ['Làng Mây','Kumo'],['Làng Đá','Iwa'],['Làng Mưa','Ame']];
+const select = document.querySelector('#scene');
+const frame = document.querySelector('#frame');
+let place = 0, mode = 1;
+for (const [name,id] of scenes) select.add(new Option(name,id));
+function buttons(id,names,active,callback){
+  const node = document.querySelector(id);
+  node.replaceChildren();
+  names.forEach((name,i)=>{
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.setAttribute('aria-pressed',i===active);
+    b.onclick = ()=>{ callback(i); render(); node.children[i].focus(); };
+    node.append(b);
+  });
+}
+function render(){
+  const key = select.value, world = key==='World', tier = world || ['Water','Portrait'].includes(key);
+  const levels = tier ? ['Thấp','Trung bình','Cao'] : ['Trước','Sau'];
+  if (world && place!==0) mode = 1;
+  if (mode>=levels.length) mode = 1;
+  buttons('#villages',places.map(p=>p[0]),world?place:-1,i=>{place=i;select.value='World';mode=1});
+  buttons('#modes',world && place!==0 ? [] : levels,mode,i=>mode=i);
+  const name = world ? places[place][0] : select.selectedOptions[0].text;
+  const shot = world ? places[place][1] : key==='Water' ? 'River' : key;
+  const file = (tier ? ['Low','Medium','High'] : ['Before','After'])[mode]+'_'+shot+'.png';
+  frame.alt = name + ' · ' + levels[mode];
+  frame.src = file;
+  document.querySelector('#open').href=file;
+  document.querySelector('#note').textContent=frame.alt+'  ·  '+(tier?'1600 × 900':'1920 × 1080')+'  ·  Bấm vào ảnh để xem kích thước gốc.';
+}
+select.onchange=()=>{mode=1;render()};
+document.addEventListener('keydown',event=>{
+  if(event.target===select || event.ctrlKey || event.metaKey || event.altKey) return;
+  const buttons=document.querySelector('#modes').children;
+  if(!buttons.length || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  buttons[(mode+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length].click();
+});
+render();
+</script>
+</html>

@@ -42,7 +42,7 @@ namespace NarutoGame.VFX
         Color Fade(Color c, float a) { c.a = Clamp01(a) * _power; return c; }
 
         public void Draw(Transform view, Vector3 origin, Quaternion facing, Vector3 palm,
-                         float time, float strike, bool player, float seal)
+                         float time, float strike, bool player, float seal, Vector3[] summonPoints = null)
         {
             _ink.Begin(view);
             _right = view.right;
@@ -66,7 +66,7 @@ namespace NarutoGame.VFX
                 switch (_kind)
                 {
                     case HeroSignatureType.NarutoRasenganClone:
-                        if (_ultimate) Seal(); else Wind();
+                        if (_ultimate) Seal(summonPoints); else Wind();
                         break;
                     case HeroSignatureType.SasukeChidori:
                         Lightning(false);
@@ -90,6 +90,18 @@ namespace NarutoGame.VFX
             bool electric = _kind == HeroSignatureType.SasukeChidori ||
                             (_kind == HeroSignatureType.KakashiRaikiriKamui && !_ultimate);
             float reach = Lerp(0.91f, 0.30f, Ease(_charge));
+            _ink.Glow(_hand, .22f+.52f*_charge, Fade(Tint, fade*.54f));
+            if (wind && _player)
+            {
+                for (int i=0; i<4; ++i)
+                {
+                    float a = Turn*i/4 - _time*8;
+                    Vector3 radial = Radial(a);
+                    float r = .46f+.58f*(1-_charge);
+                    _ink.Sweep(_hand,radial,Vector3.up,r,.098f,a*.5f,3.36f,-_z*.04f,
+                        .046f,Fade(i%2==0 ? _accent : Tint,.78f*fade),.77f);
+                }
+            }
             for (int i = 0; i < 3; ++i)
             {
                 float a = Turn * i / 3f + _time * 9f;
@@ -125,17 +137,46 @@ namespace NarutoGame.VFX
         {
             float u = Out(_after / 0.72f);
             Vector3 hit = _base + _z * 1.35f + Vector3.up * 1.03f;
-            // Short leading blade and fine trailing stream separate as pressure falls.
-            for (int i = 0; i < 5; i++)
+            if (_player)
             {
-                float a = Turn * i / 5f + u * 3.8f;
-                Vector3 localY = Vector3.Slerp(Vector3.up, _z, i * 0.16f);
-                _ink.Sweep(hit - _z * 0.42f, _x, localY, 0.16f, 0.49f + 1.35f * u,
-                    a, 3.14f, _z * (0.64f + 1.05f * u), 0.123f * (1f - u * 0.55f),
+                // Travelling pressure fronts stay perpendicular to the strike.
+                float flare = 1-Ease(_after/.36f);
+                _ink.Glow(_hand, .87f, Fade(Tint,.74f*flare));
+                for(int k=0; k<2; ++k)
+                {
+                    float t = (_after-.079f*k)/.49f;
+                    if (t<0 || t>1) continue;
+                    float r = .24f+Out(t)*(.91f-.16f*k);
+                    Vector3 p = hit + _z*(.16f+1.63f*t);
+                    for(int j=0; j<3; ++j)
+                    {
+                        float a = j*Turn/3 + k*1.24f - t*3.5f;
+                        _ink.Sweep(p,_x,Vector3.up,r*.93f,r,a,1.95f,_z*.12f,
+                            .119f*(1-t),Fade(Tint,1-t*t),.94f);
+                        Vector3 d = _x*Cos(a) + Vector3.up*Sin(a);
+                        _ink.Shard(p+d*(r*.84f)-_z*.57f,p+d*r+_z*.66f,.057f,Fade(Tint,1-t));
+                    }
+                }
+                for (int i=0; i<10; ++i)
+                {
+                    float t = Clamp01((_after-i*.007f)/.58f);
+                    Vector3 d = Radial(i*2.4f + .36f*t);
+                    Vector3 p = _base + _z*1.15f + d*(.4f+2.33f*Out(t));
+                    _ink.Smoke(p+Vector3.up*(t*.22f),.27f*Sin(PI*t),.38f*Sin(i),
+                        Fade(new Color(.64f,.91f,1f),.54f*(1-t)));
+                }
+            }
+            // Short leading blade and fine trailing stream separate as pressure falls.
+            for (int i = 0; i < 3; i++)
+            {
+                float a = Turn * i / 3f + u * 3.8f;
+                Vector3 localY = Vector3.Slerp(Vector3.up, _z, i * 0.09f);
+                _ink.Sweep(hit - _z * 0.42f, _x, localY, 0.16f, 0.49f + 1.25f * u,
+                    a, 2.82f, _z * (0.92f + 1.35f * u), 0.146f * (1f - u * 0.55f),
                     Fade(i % 2 == 0 ? Tint : _accent, 0.94f), i % 2 == 0 ? 0.82f : 0.12f);
                 if (_player)
                     _ink.Sweep(hit - _z * .28f, _x, localY, .22f, .58f + 1.48f*u,
-                        a+.27f, 2.77f, _z*(.54f+u), .03f, Fade(Tint, .76f), .87f);
+                        a+.27f, 2.51f, _z*(.86f+1.34f*u), .028f, Fade(Tint, .76f), .87f);
             }
             Ring(_base + _z * 1.15f, 0.46f + 2.45f * u, 0.095f, -u * 4f, 3, Fade(Tint, 0.9f));
             if (_player)
@@ -151,7 +192,7 @@ namespace NarutoGame.VFX
             Burst(hit, 2.6f, u);
         }
 
-        void Seal()
+        void Seal(Vector3[] summonPoints)
         {
             float u = Out(_after / 0.86f);
             float radius = 0.58f + u * 2.36f;
@@ -161,11 +202,26 @@ namespace NarutoGame.VFX
             for (int i = 0; i < 3; ++i)
             {
                 Vector3 center = _base + _x * (i == 1 ? .15f : (i - 1) * 1.65f) + _z * (i == 1 ? -1.15f : 0.45f);
+                if (summonPoints != null)
+                    center = summonPoints[i == 0 ? 0 : 3-i] + Vector3.up*.063f;
                 float life = 1f - Ease((_after-.32f)/.53f);
                 if (_player && life > .01f)
                 {
                     float r = .33f + .32f*u;
-                    Ring(center, r, .064f, -_time*2, 3, Fade(Tint, life));
+                    float spin = .51f*i + u*1.38f;
+                    _ink.Sigil(center,Radial(spin),Radial(spin+PI*.5f),r*1.32f,Fade(Tint,life));
+                    _ink.Glow(center+Vector3.up*.76f,1.31f,Fade(Tint,.8f*(1-u)));
+                    for (int k=0; k<10; ++k)
+                    {
+                        float t = (_after-.011f*(k%5)) / (.48f+.18f*Abs(Sin(k)));
+                        if (t<=0 || t>=1) continue;
+                        float a = k*2.4f + i + t*.96f;
+                        float lift = .16f + (k%3)*.25f + t*(.43f+.39f*Sin(k*3.74f));
+                        Vector3 p = center + Radial(a)*(.13f+Out(t)*.70f) + Vector3.up*lift;
+                        float size = (.32f+.14f*Cos(k*4f))*(.57f+Out(t*2)*.66f)*(1-.48f*t);
+                        _ink.Smoke(p,size,.44f*Sin(a)+.23f*t,
+                            Fade(new Color(1f,.96f,.83f),.91f*(1-Ease((t-.13f)/.87f))));
+                    }
                     for (int j=0; j<6; j++)
                     {
                         float a = j*Turn/6 + .48f*_time;
@@ -175,6 +231,7 @@ namespace NarutoGame.VFX
                         Vector3 spark = center + dir*(r+.12f*Sin(j)) +
                             Vector3.up*(_after*(1.5f+.76f*Cos(4*j)));
                         _ink.Glint(spark, .097f*life, Fade(Tint, life));
+                        _ink.Petal(spark + dir*(_after*.55f), a+_time*6, .091f*life, Fade(_accent,life));
                     }
                 }
                 _ink.Sweep(center, _x, _z, 0.2f + u * 0.55f, 0.52f + u * 0.5f,

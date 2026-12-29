@@ -42,9 +42,10 @@ namespace NarutoGame.Player
         float _fovPulseDur = 0.25f;
 
         float _targetYaw;
-        float _targetPitch = 14f;
+        const float TravelPitch = 8f;
+        float _targetPitch = TravelPitch;
         float _yaw;
-        float _pitch = 14f;
+        float _pitch = TravelPitch;
         float _currentDist = 4.9f;
         float _contextDistOffset;
         float _landingDipOffset;
@@ -104,7 +105,7 @@ namespace NarutoGame.Player
         {
             if (target == null) return;
             _yaw = _targetYaw = target.eulerAngles.y;
-            _pitch = _targetPitch = 14f;
+            _pitch = _targetPitch = TravelPitch;
             _cursorLockGraceFrames = 2;
             _contextDistOffset = 0f;
             _smoothedPivot = target.position + Vector3.up * pivotHeight;

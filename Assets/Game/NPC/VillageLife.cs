@@ -81,6 +81,11 @@ namespace NarutoGame.NPC
                 _parts.Add(filter.name, filter.sharedMesh);
             BuildRamenBar();
             BuildFruitStand();
+            if (_slice)
+            {
+                gameObject.AddComponent<VillageGardens>();
+                VillageWalker.Populate(this);
+            }
             Update();
         }
 

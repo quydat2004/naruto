@@ -156,10 +156,12 @@ namespace NarutoGame.Benchmark
                     Quaternion heading = Quaternion.Euler(0, leftHand ? -106f : 106f, 0);
                     actor.rotation = heading;
                     player.TeleportTo(start + Vector3.forward * (ultimate ? 9f : 0f));
-                    for (int i = 0; i < 9; ++i) yield return null;
+                    // Let the teleport landing finish so it cannot interrupt the cast.
+                    for (int i = 0; i < 24 || (i < 90 && player.mode != NinjaLocomotionMode.Grounded); ++i) yield return null;
                     Vector3 root = actor.position;
                     bool fired = ultimate ? combat.ExecuteUltimateJutsu(party, active) : combat.ExecuteSignatureSkill(active);
                     bool blocked = ultimate ? !combat.ExecuteUltimateJutsu(party, active) : !combat.ExecuteSignatureSkill(active);
+                    int castSerial = active.heroController.ActionSerial;
                     float cost = active.maxChakra - active.currentChakra;
                     float strike = ultimate ? (active.isHealer ? HeroSignatureVFX.HealTime : HeroSignatureVFX.SealTime)
                         : (active.isHealer ? HeroSignatureVFX.SlamTime : HeroSignatureVFX.ThrustTime);
@@ -180,6 +182,11 @@ namespace NarutoGame.Benchmark
                         camera.fieldOfView = 46f;
                         yield return new WaitForEndOfFrame();
                         peak = Mathf.Max(peak, fx.StrokeVertices);
+                        if (castSerial != active.heroController.ActionSerial)
+                        {
+                            castSerial = active.heroController.ActionSerial;
+                            Debug.Log($"Skill QA {name} frame {f} changed to {active.heroController.currentAction}");
+                        }
                         if (f <= impactFrame + 8)
                             lowestAnkle = Mathf.Min(lowestAnkle, Mathf.Min(left.position.y, right.position.y) - actor.position.y);
                         if (f == impactFrame - 2 || f == impactFrame + 5 || f == impactFrame + 12 || f == impactFrame + 19)
@@ -187,11 +194,16 @@ namespace NarutoGame.Benchmark
                             if (_offscreen) Capture(camera, $"{name}_{f:00}");
                             else ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{name}_{f:00}.png"));
                         }
-                        if (_video) ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"frame_{frame++:0000}.png"));
+                        if (_video)
+                        {
+                            string label = $"frame_{frame++:0000}";
+                            if (_offscreen) Capture(camera, label, 1280, 720);
+                            else ScreenCapture.CaptureScreenshot(Path.Combine(_dir, label + ".png"));
+                        }
                         yield return null;
                     }
                     bool ok = fired && blocked && lowestAnkle > 0.06f && Mathf.Abs(cost - (ultimate ? 85 : 40)) < 0.01f &&
-                        peak > 100 && fx.PoseFrames > 2 && !fx.Casting && fx.StrokeVertices == 0 &&
+                        peak > 100 && fx.PoseFrames >= impactFrame && !fx.Casting && fx.StrokeVertices == 0 &&
                         Mathf.Abs(fx.ImpactAge - strike) <= 0.04f;
                     Record(ok, $"{name} chakra={cost:F0} cooldown={blocked} poseFrames={fx.PoseFrames} vertices={peak} impact={fx.ImpactAge:F3}s minAnkle={lowestAnkle:F3}m clean={!fx.Casting && fx.StrokeVertices == 0}");
                 }
@@ -215,11 +227,11 @@ namespace NarutoGame.Benchmark
         }
 
         // Explicitly submit the camera in hidden players where the back buffer can be skipped.
-        void Capture(Camera camera, string label)
+        void Capture(Camera camera, string label, int width = 1920, int height = 1080)
         {
             var previous = RenderTexture.active;
             var destination = camera.targetTexture;
-            var target = RenderTexture.GetTemporary(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             var pixels = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try
             {

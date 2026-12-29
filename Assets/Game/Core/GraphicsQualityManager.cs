@@ -66,6 +66,7 @@ namespace NarutoGame.Core
                 if (string.Equals(a, "-vsshowcase", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-skillqa", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsarchitecture", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a, "-vsatmosphere", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsstills", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsloco", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(a, "-vsmovetest", StringComparison.OrdinalIgnoreCase) ||
@@ -175,7 +176,7 @@ namespace NarutoGame.Core
                 ? AnisotropicFiltering.ForceEnable
                 : AnisotropicFiltering.Enable;
 
-            // Tune Camera SMAA per quality tier (eliminates 3-pass fullscreen SMAA overhead on Intel UHD Low tier -> 55+ FPS!)
+            // Avoid the fullscreen SMAA passes on integrated graphics at Low.
             ApplyCameraAntialiasingForTier(CurrentTier);
 
             if (savePref && !_cliOverrideActive)
@@ -249,10 +250,39 @@ namespace NarutoGame.Core
 
         void ApplyCameraAntialiasingForTier(GraphicsQualityTier tier)
         {
+            Shader.SetGlobalFloat("_VillageWaterDepth", 0f);
+            // The street meshes contain awnings and balconies. Small trim casts
+            // shadows only on High to keep the integrated-GPU preset affordable.
+            var streets = GameObject.Find("Konoha_VerticalSlice_World/VillageStreets");
+            if (streets)
+                foreach (var cell in streets.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    bool casts = tier == GraphicsQualityTier.High ||
+                        (tier == GraphicsQualityTier.Medium && cell.name.StartsWith("Street_"));
+                    cell.shadowCastingMode = casts ? UnityEngine.Rendering.ShadowCastingMode.On :
+                        UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
             var mainCam = Camera.main;
             if (mainCam == null) return;
             var urpCam = mainCam.GetComponent<UniversalAdditionalCameraData>();
             if (urpCam == null) return;
+            if (streets)
+            {
+                bool high = tier == GraphicsQualityTier.High;
+                // Full district FBXs use one shared mesh per neighbourhood. On Low,
+                // reserve dynamic shadow draws for nearby actors, trees and props.
+                foreach (var cell in streets.transform.parent.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    string id = cell.name;
+                    if (id.StartsWith("VS_Konoha_IntFurn") || id.StartsWith("VS_Konoha_LandmarkFurniture"))
+                        cell.shadowCastingMode = high ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    else if (id.StartsWith("VS_Konoha_District_Center") || id.StartsWith("VS_Konoha_Landmarks"))
+                        cell.shadowCastingMode = tier == GraphicsQualityTier.Low ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                }
+                urpCam.requiresDepthTexture = high;
+                Shader.SetGlobalFloat("_VillageWaterDepth", high ? 1f : 0f);
+                mainCam.farClipPlane = high ? 620f : (tier == GraphicsQualityTier.Low ? 295f : 370f);
+            }
 
             if (tier == GraphicsQualityTier.Low)
             {

@@ -32,6 +32,8 @@ namespace NarutoGame.Characters
         Transform _guardBarrierRoot;
         Light _rasenganLight;
         readonly List<GameObject> _activeClones = new List<GameObject>();
+        readonly Vector3[] _summonPoints = new Vector3[3];
+        internal Vector3[] SummonPoints => _activeClones.Count == 3 ? _summonPoints : null;
         Coroutine _despawnClonesRoutine;
         Coroutine _delayedBurstRoutine;
         bool _wasRasenganActive;
@@ -340,6 +342,7 @@ namespace NarutoGame.Characters
             string[] combos = { "Combo1", "Combo2", "Combo3" };
 
             GameAudioManager.Instance?.PlaySfx("smoke_pop", 0.07f);
+            var signature = GetComponent<HeroSignatureVFX>();
 
             for (int i = 0; i < offsets.Length; i++)
             {
@@ -354,10 +357,16 @@ namespace NarutoGame.Characters
                 }
                 Vector3 pos = transform.position + desiredOff;
                 pos.y = VerticalSliceSpawnAligner.SampleKonohaFloorY(pos.x, pos.z, transform.position.y, refY: transform.position.y) + 0.02f;
-                SpawnSmokeBurst(pos + Vector3.up * 0.95f);
+                _summonPoints[i] = pos;
+                if (signature && signature.Casting && NinjaPlayerController.Instance &&
+                    NinjaPlayerController.Instance.ActiveActor == transform && AnimeVFXLibrary.Instance)
+                    AnimeVFXLibrary.Instance.PlayKageBunshinSmoke(pos + Vector3.up * .95f, false);
+                else SpawnSmokeBurst(pos + Vector3.up * 0.95f);
 
                 Quaternion rot = transform.rotation * Quaternion.Euler(0f, yaws[i], 0f);
                 var clone = Instantiate(gameObject, pos, rot);
+                if (clone.TryGetComponent<Animator>(out var animator))
+                    animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 clone.name = $"ShadowClone_{i + 1}";
 
                 // Strip player/camera/VFX scripts cleanly from clone (KEEP ShinobiAnimationRigController so clones stride & plant feet naturally!)

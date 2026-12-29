@@ -131,34 +131,40 @@ def build_face_textures(style="naruto"):
         skin_mid = np.array([0.925, 0.775, 0.680], dtype=np.float32)
         skin_shd = np.array([0.825, 0.635, 0.545], dtype=np.float32)
     else:
-        skin_mid = np.array([0.992, 0.838, 0.722], dtype=np.float32)
-        skin_shd = np.array([0.922, 0.710, 0.592], dtype=np.float32)
+        # Warm sunlit anime-realistic peach skin with natural subsurface warmth (eliminates dull grey cast!)
+        skin_mid = np.array([0.996, 0.852, 0.742], dtype=np.float32)
+        skin_shd = np.array([0.942, 0.738, 0.625], dtype=np.float32)
 
-    grad_v = smoothstep(0.28, 0.90, v)[..., None]
+    grad_v = smoothstep(0.28, 0.88, v)[..., None]
     rgb = skin_shd * (1.0 - grad_v) + skin_mid * grad_v
 
-    # Sculpted neck-under-chin cast shadow AO + subtle clavicle warmth
-    neck_ao = smoothstep(0.47, 0.33, v) * smoothstep(0.18, 0.44, 1.0 - np.abs(u - 0.5) * 2.0)
-    rgb = rgb * (1.0 - 0.14 * neck_ao[..., None]) + np.array([0.78, 0.54, 0.46], dtype=np.float32) * (0.06 * neck_ao[..., None])
+    # Warm sunlit forehead-to-cheek luminosity gradient + gentle temple transition (ZERO grey temple band!)
+    face_center_glow = np.exp(-((u - 0.5) / 0.24) ** 2) * smoothstep(0.46, 0.74, v)
+    rgb = np.clip(rgb + face_center_glow[..., None] * np.array([0.018, 0.014, 0.008], dtype=np.float32), 0.0, 1.0)
 
-    # Subtle cheekbone warmth / blush (more delicate for natural realism!)
-    blush_str = 0.16 if style == "naruto" else 0.06
-    cheek_l = np.exp(-((u - 0.392) / 0.048) ** 2 - ((v - 0.562) / 0.026) ** 2)
-    cheek_r = np.exp(-((u - 0.608) / 0.048) ** 2 - ((v - 0.562) / 0.026) ** 2)
-    blush = np.clip(cheek_l + cheek_r, 0.0, 1.0)[..., None]
-    rgb = rgb * (1.0 - blush * blush_str) + np.array([0.95, 0.54, 0.47], dtype=np.float32) * (blush * blush_str)
+    # Sculpted neck-under-chin cast shadow AO + subtle clavicle warmth
+    neck_ao = smoothstep(0.465, 0.335, v) * smoothstep(0.18, 0.44, 1.0 - np.abs(u - 0.5) * 2.0)
+    rgb = rgb * (1.0 - 0.13 * neck_ao[..., None]) + np.array([0.82, 0.56, 0.47], dtype=np.float32) * (0.07 * neck_ao[..., None])
+
+    # Soft lifelike cheekbone & nose-bridge subsurface blush (warm coral-rose!)
+    blush_str = 0.21 if style == "naruto" else 0.06
+    cheek_l = np.exp(-((u - 0.394) / 0.052) ** 2 - ((v - 0.564) / 0.028) ** 2)
+    cheek_r = np.exp(-((u - 0.606) / 0.052) ** 2 - ((v - 0.564) / 0.028) ** 2)
+    nose_blush = np.exp(-((u - 0.500) / 0.026) ** 2 - ((v - 0.588) / 0.016) ** 2) * 0.38
+    blush = np.clip(cheek_l + cheek_r + nose_blush, 0.0, 1.0)[..., None]
+    rgb = rgb * (1.0 - blush * blush_str) + np.array([0.96, 0.56, 0.48], dtype=np.float32) * (blush * blush_str)
 
     # CRUCIAL ANIME REALISM: Crisp sculpted nose-bridge side shadow wedge + delicate nose-tip highlight!
     # Head mesh maps z in [1.338..1.614] -> v in [0.285..0.992]
     # Nose tip z_local = 1.456 -> (1.456-1.338)/0.276 = 0.428 -> v = 0.285 + 0.428*0.707 = 0.587!
     # Eye center z_local = 1.482 -> (1.482-1.338)/0.276 = 0.522 -> v = 0.285 + 0.522*0.707 = 0.654!
     # Mouth z_local = 1.430 -> (1.430-1.338)/0.276 = 0.333 -> v = 0.285 + 0.333*0.707 = 0.521!
-    # Soft, dimensional anime nose shading (warm peach-umber shadow under tip + soft right-bridge shade — ZERO harsh `<` line!)
-    nose_side = np.exp(-((u - 0.507) / 0.0095) ** 2 - ((v - 0.598) / 0.026) ** 2)[..., None]
-    nose_under = np.exp(-((u - 0.500) / 0.012) ** 2 - ((v - 0.576) / 0.008) ** 2)[..., None]
-    rgb = rgb * (1.0 - (nose_side * 0.14 + nose_under * 0.17)) + np.array([0.84, 0.56, 0.46], dtype=np.float32) * (nose_side * 0.10 + nose_under * 0.10)
-    nose_hi = np.exp(-((u - 0.495) / 0.0050) ** 2 - ((v - 0.592) / 0.012) ** 2)[..., None]
-    rgb = np.clip(rgb + nose_hi * 0.09, 0.0, 1.0)
+    # Soft, dimensional anime nose shading (delicate sunlit anime bridge + soft under-tip — ZERO dark smudge!)
+    nose_side = np.exp(-((u - 0.506) / 0.0075) ** 2 - ((v - 0.598) / 0.024) ** 2)[..., None]
+    nose_under = np.exp(-((u - 0.500) / 0.009) ** 2 - ((v - 0.577) / 0.006) ** 2)[..., None]
+    rgb = rgb * (1.0 - (nose_side * 0.11 + nose_under * 0.12)) + np.array([0.88, 0.62, 0.52], dtype=np.float32) * (nose_side * 0.09 + nose_under * 0.08)
+    nose_hi = np.exp(-((u - 0.496) / 0.0045) ** 2 - ((v - 0.594) / 0.014) ** 2)[..., None]
+    rgb = np.clip(rgb + nose_hi * 0.07, 0.0, 1.0)
 
     # Soft orbital eye-socket depth shading right around the eyes (NO detached high line!)
     orb_l = np.exp(-((u - 0.432) / 0.038) ** 2 - ((v - 0.660) / 0.018) ** 2)
@@ -166,11 +172,15 @@ def build_face_textures(style="naruto"):
     orb = np.clip(orb_l + orb_r, 0.0, 1.0)[..., None]
     rgb = rgb * (1.0 - orb * 0.10) + np.array([0.85, 0.60, 0.52], dtype=np.float32) * (orb * 0.08)
 
-    # Lower lip cushion & under-lip shadow dot (instant 3D anime realism around mouth!)
-    lip_tint = np.exp(-((u - 0.500) / 0.024) ** 2 - ((v - 0.517) / 0.0075) ** 2)[..., None]
-    rgb = rgb * (1.0 - lip_tint * 0.22) + np.array([0.92, 0.54, 0.50], dtype=np.float32) * (lip_tint * 0.22)
-    lip_shd = np.exp(-((u - 0.500) / 0.013) ** 2 - ((v - 0.504) / 0.0055) ** 2)[..., None]
-    rgb = rgb * (1.0 - lip_shd * 0.15)
+    # Lower & upper lip soft natural volume + subtle lip-gloss specular + under-lip shadow dot
+    lip_upper = np.exp(-((u - 0.500) / 0.022) ** 2 - ((v - 0.528) / 0.0045) ** 2)[..., None]
+    lip_lower = np.exp(-((u - 0.500) / 0.024) ** 2 - ((v - 0.515) / 0.0085) ** 2)[..., None]
+    rgb = rgb * (1.0 - lip_upper * 0.15) + np.array([0.90, 0.54, 0.50], dtype=np.float32) * (lip_upper * 0.15)
+    rgb = rgb * (1.0 - lip_lower * 0.28) + np.array([0.94, 0.56, 0.52], dtype=np.float32) * (lip_lower * 0.28)
+    lip_hi = np.exp(-((u - 0.500) / 0.011) ** 2 - ((v - 0.516) / 0.0038) ** 2)[..., None]
+    rgb = np.clip(rgb + lip_hi * np.array([0.08, 0.06, 0.05], dtype=np.float32), 0.0, 1.0)
+    lip_shd = np.exp(-((u - 0.500) / 0.015) ** 2 - ((v - 0.503) / 0.0058) ** 2)[..., None]
+    rgb = rgb * (1.0 - lip_shd * 0.17) + np.array([0.80, 0.54, 0.46], dtype=np.float32) * (lip_shd * 0.07)
 
     # Sculpted inner ear concha & helix depth shading
     ear_l = np.exp(-((u - 0.235) / 0.028) ** 2 - ((v - 0.625) / 0.045) ** 2)
@@ -197,7 +207,7 @@ def build_face_textures(style="naruto"):
     m_lash  = (u >= 0.62) & (u < 0.82) & (v < 0.14)
     m_teeth = (u >= 0.82) & (v >= 0.14) & (v < 0.28)
     m_mouth = (u >= 0.82) & (v < 0.14)
-    brow_col = np.array([0.22, 0.20, 0.26], dtype=np.float32) if style == "rival" else np.array([0.74, 0.48, 0.12], dtype=np.float32)
+    brow_col = np.array([0.22, 0.20, 0.26], dtype=np.float32) if style == "rival" else np.array([0.84, 0.59, 0.14], dtype=np.float32)
     rgb = np.where(m_brow[..., None],  brow_col, rgb)
     rgb = np.where(m_lash[..., None],  np.array([0.08, 0.05, 0.07], dtype=np.float32), rgb)
     rgb = np.where(m_teeth[..., None], np.array([0.99, 0.98, 0.97], dtype=np.float32), rgb)
@@ -330,10 +340,10 @@ def build_hair_textures(style="naruto"):
         c_tip  = np.array([0.26, 0.30, 0.44], dtype=np.float32)
         sheen_col = np.array([0.14, 0.18, 0.28], dtype=np.float32)
     else:
-        # Authentic Shippuden sunlit golden blonde (warm amber roots -> vibrant Naruto gold -> luminous lemon-gold tips!)
-        c_root = np.array([0.78, 0.50, 0.09], dtype=np.float32)
-        c_mid  = np.array([0.97, 0.76, 0.16], dtype=np.float32)
-        c_tip  = np.array([1.00, 0.90, 0.40], dtype=np.float32)
+        # Authentic Shippuden sunlit golden blonde (luminous golden-honey roots -> vibrant Naruto gold -> bright sunlit tips!)
+        c_root = np.array([0.86, 0.62, 0.16], dtype=np.float32)
+        c_mid  = np.array([0.99, 0.81, 0.22], dtype=np.float32)
+        c_tip  = np.array([1.00, 0.93, 0.46], dtype=np.float32)
         sheen_col = np.array([0.14, 0.12, 0.05], dtype=np.float32)
 
     t1 = smoothstep(0.0, 0.48, v)[..., None]
@@ -515,17 +525,17 @@ def build_cloth_textures(style="naruto"):
     height = np.where(m_uzu, 0.54 + 0.06 * twill, height)
 
     # 10. Sleek Dark-Gunmetal Brushed Zipper Track & Sandal Outsole (u: 0.82..1.00, v: 0..0.24)
-    #     FIXED: smooth gunmetal metallic track with subtle center seam (ZERO aliased white-black zebra bars!)
+    #     V7: Subtle matte charcoal-gunmetal zipper seam (ZERO glowing white metal rod on chest!)
     m_zip = (u >= 0.82) & (v >= 0.12) & (v < 0.24)
     m_sol = (u >= 0.82) & (v < 0.12)
     zu = (u - 0.82) / 0.18
-    zip_center = np.exp(-((zu - 0.5) / 0.16) ** 2)
-    zip_col = np.array([0.24, 0.27, 0.34], dtype=np.float32) + zip_center[..., None] * np.array([0.46, 0.49, 0.55], dtype=np.float32)
+    zip_center = np.exp(-((zu - 0.5) / 0.22) ** 2)
+    zip_col = np.array([0.17, 0.19, 0.24], dtype=np.float32) + zip_center[..., None] * np.array([0.24, 0.26, 0.31], dtype=np.float32)
     rgb = np.where(m_zip[..., None], np.clip(zip_col, 0.0, 1.0), rgb)
     rgb = np.where(m_sol[..., None], np.array([0.13, 0.14, 0.17], dtype=np.float32), rgb)
-    ilm[..., 0] = np.where(m_zip, 0.82, ilm[..., 0])
-    ilm[..., 2] = np.where(m_zip, 0.78, ilm[..., 2])
-    height = np.where(m_zip, 0.46 + 0.24 * zip_center, height)
+    ilm[..., 0] = np.where(m_zip, 0.52, ilm[..., 0])
+    ilm[..., 2] = np.where(m_zip, 0.48, ilm[..., 2])
+    height = np.where(m_zip, 0.46 + 0.20 * zip_center, height)
 
     img = Image.fromarray((np.clip(rgb, 0.0, 1.0) * 255).astype(np.uint8), mode="RGB")
     draw = ImageDraw.Draw(img)
@@ -613,7 +623,14 @@ def build_cloth_textures(style="naruto"):
 
 def mirror_to_threejs():
     if os.path.isdir(THREE_TEX_DIR):
-        for fn in ("NarutoV2_Face_BaseColor.png", "NarutoV2_Hair_BaseColor.png", "NarutoV2_Cloth_BaseColor.png"):
+        for fn in (
+            "NarutoV2_Face_BaseColor.png",
+            "NarutoV2_Hair_BaseColor.png",
+            "NarutoV2_Hair_Normal.png",
+            "NarutoV2_Cloth_BaseColor.png",
+            "NarutoV2_Cloth_Normal.png",
+            "NarutoV2_Cloth_ILM.png",
+        ):
             src = os.path.join(OUT_DIR, fn)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(THREE_TEX_DIR, fn))

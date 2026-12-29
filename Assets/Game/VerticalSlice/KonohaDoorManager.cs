@@ -166,9 +166,9 @@ namespace NarutoGame.VerticalSlice
                 lgo.transform.SetParent(root, false);
                 var l = lgo.AddComponent<Light>();
                 l.type = LightType.Point;
-                l.color = new Color(1.0f, 0.80f, 0.50f, 1f);
-                l.intensity = 4.4f;
-                l.range = 20f;
+                l.color = new Color(1.0f, 0.78f, 0.46f, 1f);
+                l.intensity = 5.8f;
+                l.range = 24f;
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 _interiorLights[i] = l;
@@ -233,7 +233,8 @@ namespace NarutoGame.VerticalSlice
             Vector3 p = actor.position;
             Camera mainCam = Camera.main;
             Vector3 camP = mainCam != null ? mainCam.transform.position : p;
-            const float cullDistSq = 82f * 82f;
+            float cullDistance = Mathf.Clamp(62f * QualitySettings.lodBias, 48f, 100f);
+            float cullDistSq = cullDistance * cullDistance;
 
             InteractiveDoor bestDoor = null;
             float bestDoorD2 = 3.35f * 3.35f;

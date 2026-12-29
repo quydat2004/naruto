@@ -105,6 +105,7 @@ namespace NarutoGame.Animation
             }
             float t = pose.normalizedTime * pose.length;
             bool kick = id==Kick, jab = id==Jab, throwing = id==Throw;
+            _returnToGuard = 0;
             _planted = false;
             if (!throwing) _readyUntil = Time.time + .49f;
             float contact = Contact(kick ? 3 : jab ? 1 : 2);
@@ -123,7 +124,8 @@ namespace NarutoGame.Animation
             }
             if (kick)
             {
-                Wrist(true,new Vector3(-.18f,1.34f,.32f),arms*.9f);
+                float fold = Pulse(t,.02f,.114f,contact+.034f,.407f);
+                Wrist(true,new Vector3(-.18f-.13f*extend,1.34f+.06f*fold,.32f-.17f*extend),arms*.9f);
                 Vector3 foot = new Vector3(.08f,1.16f,.77f);
                 if (Heavy)
                 {
@@ -137,6 +139,13 @@ namespace NarutoGame.Animation
                     Wrist(false,new Vector3(.55f,1.06f,-.26f),chamber*.94f);
                     _anim.bodyRotation = Quaternion.AngleAxis(13f*chamber,transform.forward)*_anim.bodyRotation;
                 }
+                else
+                {
+                    // Lift the knee before extending. Fold the heel underneath on return.
+                    foot = Vector3.Lerp(new Vector3(.17f,.53f,.14f), foot, extend);
+                    Wrist(false,new Vector3(.24f+.20f*extend,1.16f-.12f*extend,.18f-.52f*extend),fold*.82f);
+                    extend = fold;
+                }
                 _anim.SetIKPositionWeight(AvatarIKGoal.RightFoot,extend*.96f);
                 _anim.SetIKPosition(AvatarIKGoal.RightFoot,transform.TransformPoint(foot));
                 _anim.SetIKHintPositionWeight(AvatarIKHint.RightKnee,extend*.66f);
@@ -146,8 +155,16 @@ namespace NarutoGame.Animation
             {
                 var chamber = new Vector3(jab ? -.25f : .25f,throwing ? 1.51f : 1.22f,throwing ? -.08f : .19f);
                 var tip = new Vector3(jab ? -.065f : .06f,throwing ? 1.36f : jab ? 1.31f : 1.24f,.89f);
-                Wrist(jab, Vector3.Lerp(chamber,tip,extend),arms*.96f);
-                Wrist(!jab,new Vector3(jab ? .15f : -.16f,1.31f,.28f),arms*.95f);
+                float side = jab ? -1 : 1;
+                float load = Pulse(t,0,contact*.36f,contact*.45f,contact);
+                float recover = Pulse(t,contact,contact+.067f,contact+.087f,contact+.205f);
+                Vector3 path = Vector3.Lerp(chamber,tip,extend);
+                path += new Vector3(side*.064f,throwing ? .076f : -.046f,-.113f)*load;
+                path += new Vector3(side*(jab ? .035f : .092f),throwing ? .16f : .048f,0)*Sin(PI*extend);
+                path += new Vector3(-side*.07f,-.107f,.046f)*recover;
+                Wrist(jab,path,arms*.96f);
+                Wrist(!jab,new Vector3(-side*(.16f+.07f*extend),1.31f+.064f*load-.06f*extend,
+                    .28f+.096f*load-.108f*extend),arms*.95f);
             }
         }
 
@@ -219,11 +236,26 @@ namespace NarutoGame.Animation
             _ink.Begin(camera.transform);
             var color=heavy ? new Color(1f,.22f,.048f) : kick ? new Color(1f,.47f,.055f) : new Color(.045f,.74f,1f);
             float fade=Smooth(1-(now-_times[_count-1])/duration);
-            float width=dash ? .041f : heavy ? .11f : kick ? .078f : .048f;
+            float width=dash ? .066f : heavy ? .164f : kick ? .119f : .075f;
+            var end = _points[_count-1];
+            var dir = (end-_points[0]).normalized;
+            var normal = Vector3.Cross(dir, camera.transform.position-end).normalized;
+            _ink.Trail(_points,_count,-normal*width*.32f,width*1.7f,color,fade*.32f);
             _ink.Trail(_points,_count,Vector3.zero,width,color,fade);
-            _ink.Trail(_points,_count,transform.up*(dash ? .27f : .073f),width*.32f,color,fade*.8f);
+            _ink.Trail(_points,_count,normal*(dash ? .27f : width*.86f),width*.26f,color,fade*.8f);
             if (dash) _ink.Trail(_points,_count,-transform.up*.32f,.019f,color,fade*.55f);
-            if (acting && id!=Throw && Abs(t-(heavy ? SweepContact : impact))<.055f) _ink.Glint(_points[_count-1],.095f*fade,color);
+            float flash = Smooth(1-Abs(t-(heavy ? SweepContact : impact))/.068f)*fade;
+            if (acting && id!=Throw && flash>.01f)
+            {
+                color.a = flash*.77f;
+                _ink.Glint(end,(kick ? .22f : .15f)*flash,color);
+                _ink.Glow(end,kick ? .39f : .26f,color);
+                for(int i=-2;i<=2;i++)
+                {
+                    Vector3 streak = dir + normal*(i*.41f);
+                    _ink.Shard(end+streak*.07f,end+streak*(.28f-.042f*Abs(i)),.021f,color);
+                }
+            }
             _ink.Draw();
         }
     }

@@ -17,9 +17,9 @@ namespace NarutoGame.Animation
         sealed class SpringBone
         {
             public Transform bone;
-            public Quaternion baseLocalRot;
-            public Vector3 localAimAxis;
-            public Vector3 worldTipVelocity;
+            public Quaternion inputRotation, lastRotation;
+            public bool applied;
+            public Vector3 dragVelocity;
             public Vector3 smoothedDragLocal;
             public float stiffness;
             public float damping;
@@ -74,8 +74,6 @@ namespace NarutoGame.Animation
             _bones.Add(new SpringBone
             {
                 bone = t,
-                baseLocalRot = t.localRotation,
-                localAimAxis = isUpward ? Vector3.up : Vector3.down,
                 stiffness = stiffness,
                 damping = damping,
                 maxAngleDeg = maxDeg,
@@ -84,6 +82,44 @@ namespace NarutoGame.Animation
                 preventForwardFaceClip = noFaceClip,
                 isUpwardBone = isUpward
             });
+        }
+
+        // Restore the previous input on bones omitted by a clip or a culled
+        // Animator. A spring correction must never become the next rest pose.
+        void RestorePose()
+        {
+            foreach (var sb in _bones)
+            {
+                if (sb.applied && sb.bone && sb.bone.localRotation == sb.lastRotation)
+                    sb.bone.localRotation = sb.inputRotation;
+                sb.applied = false;
+            }
+        }
+
+        void Update()
+        {
+            if (Time.deltaTime > 0) RestorePose();
+        }
+
+        void OnDisable()
+        {
+            RestorePose();
+            _initialized = false;
+        }
+
+        // Exact damped oscillator for a constant goal over the current frame.
+        // All registered damping ratios are between 0 and 1.
+        static void Spring(SpringBone sb, Vector3 goal, float dt)
+        {
+            float omega = sb.stiffness * 1.38f;
+            float decay = sb.damping * omega;
+            float rate = omega * Mathf.Sqrt(1f - sb.damping * sb.damping);
+            float envelope = Mathf.Exp(-decay * dt);
+            float c = envelope * Mathf.Cos(rate * dt);
+            float s = envelope * Mathf.Sin(rate * dt) / rate;
+            Vector3 error = sb.smoothedDragLocal - goal;
+            sb.smoothedDragLocal = goal + (c + decay*s)*error + s*sb.dragVelocity;
+            sb.dragVelocity = (c - decay*s)*sb.dragVelocity - (omega*omega*s)*error;
         }
 
         void LateUpdate()
@@ -100,6 +136,8 @@ namespace NarutoGame.Animation
                 rawVel = _worldVelocity = Vector3.zero;
                 _prevYaw = transform.eulerAngles.y;
                 _yawRateDeg = 0f;
+                foreach (var bone in _bones)
+                    bone.smoothedDragLocal = bone.dragVelocity = Vector3.zero;
             }
             _worldVelocity = Vector3.Lerp(_worldVelocity, rawVel, 1f - Mathf.Exp(-14f * dt));
             _prevWorldPos = curPos;
@@ -140,9 +178,7 @@ namespace NarutoGame.Animation
                     -localVel.z * 0.095f - 0.12f * sb.windScale * windBoost + flutter * 0.45f
                 );
 
-                // Smooth spring-damper integration
-                float alpha = 1f - Mathf.Exp(-sb.stiffness * dt);
-                sb.smoothedDragLocal = Vector3.Lerp(sb.smoothedDragLocal, targetDrag, alpha);
+                Spring(sb, targetDrag, dt);
 
                 // Prevent hair from swinging forward into the character's eyes/face!
                 if (sb.preventForwardFaceClip && sb.smoothedDragLocal.z > 0.03f)
@@ -160,7 +196,10 @@ namespace NarutoGame.Animation
                     Quaternion.AngleAxis(pitchDeg, transform.right) *
                     Quaternion.AngleAxis(yawDeg, transform.up) *
                     Quaternion.AngleAxis(rollDeg, transform.forward);
+                sb.inputRotation = sb.bone.localRotation;
                 sb.bone.rotation = worldSpring * sb.bone.rotation;
+                sb.lastRotation = sb.bone.localRotation;
+                sb.applied = true;
             }
         }
 

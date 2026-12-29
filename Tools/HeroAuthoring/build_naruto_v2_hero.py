@@ -280,12 +280,14 @@ def build_sculpted_head(mat_face, collection):
             uf = iu / NU
             theta = (uf - 0.5) * TAU
             ct, st = math.cos(theta), math.sin(theta)
-            if ct >= 0.0:
-                x = wx * math.copysign(abs(st) ** 0.91, st)
-                y, _, _, _, _ = eval_head_surface_front_y(x, z)
-            else:
-                x = wx * st
-                y = cy + by * (abs(ct) ** 0.90)
+            # C2-CONTINUOUS front-to-back blend across temples (ELIMINATES hard vertical grey temple seam!)
+            front_w = smoothstep(-0.22, 0.26, ct)
+            x_front = wx * math.copysign(abs(st) ** 0.94, st)
+            x_back  = wx * st
+            x = lerp(x_back, x_front, front_w)
+            y_front, _, _, _, _ = eval_head_surface_front_y(x, z)
+            y_back = cy + by * (max(0.0, -ct) ** 0.92) - fy * (max(0.0, ct) ** 0.90)
+            y = lerp(y_back, y_front, front_w)
             row.append(bm.verts.new(Vector((x, y, z))))
         grid.append(row)
 
@@ -301,10 +303,10 @@ def build_sculpted_head(mat_face, collection):
                 vv = clamp(lerp(0.285, 0.992, (co.z - z_min) / (z_max - z_min)), 0.285, 0.995)
                 loop[uv_layer].uv = (uu, vv)
 
-    # Preserve crisp nose bridge while gently relaxing cheek mesh
-    face_verts = [v for v in bm.verts if (1.404 + HEAD_Z_OFF) < v.co.z < (1.598 + HEAD_Z_OFF)
-                  and not (v.co.y < -0.05 and abs(v.co.x) < 0.014 and (1.448 + HEAD_Z_OFF) < v.co.z < (1.472 + HEAD_Z_OFF))]
-    bmesh.ops.smooth_vert(bm, verts=face_verts, factor=0.30, use_axis_x=True, use_axis_y=True, use_axis_z=False)
+    # Smooth temple & cheek transition cleanly while preserving crisp nose bridge & lip planes!
+    face_verts = [v for v in bm.verts if (1.402 + HEAD_Z_OFF) < v.co.z < (1.602 + HEAD_Z_OFF)
+                  and not (v.co.y < -0.055 and abs(v.co.x) < 0.016 and (1.420 + HEAD_Z_OFF) < v.co.z < (1.474 + HEAD_Z_OFF))]
+    bmesh.ops.smooth_vert(bm, verts=face_verts, factor=0.48, use_axis_x=True, use_axis_y=True, use_axis_z=False)
 
     # Sculpted Anime Ears with Outer Helix Rim & Recessed Inner Concha Bowl!
     for side in (-1, 1):
@@ -465,15 +467,15 @@ def build_sculpted_head(mat_face, collection):
             for l in f.loops: l[uv_l].uv = (0.72, 0.07)
         eye_objs.append(make_obj_from_bm(f"Lash_{side}", bm_l, mat_face, collection))
 
-        # Refined Sculpted Golden-Amber Shonen Eyebrows (graceful tapered inner-to-outer arch — NO flat yellow bars!)
+        # Refined Sculpted Golden-Amber Shonen Eyebrows (confident determined Shippuden arch right over upper lash!)
         bm_b = bmesh.new()
         prev_pair = None
         for k in range(15):
             t = k / 14.0
-            x = eye_cx + side * lerp(-0.0170, 0.0215, t)
-            z_b = eye_cz + 0.0156 + math.sin(t * PI) * 0.0028 + (t - 0.32) * 0.0046
-            taper_env = math.sin(clamp(t, 0.02, 0.98) * PI) ** 0.55
-            thick = lerp(0.0034, 0.0008, t ** 1.15) * taper_env + 0.0005
+            x = eye_cx + side * lerp(-0.0172, 0.0225, t)
+            z_b = eye_cz + 0.0130 + math.sin(t * PI) * 0.0022 + (t - 0.35) * 0.0054
+            taper_env = math.sin(clamp(t, 0.02, 0.98) * PI) ** 0.48
+            thick = lerp(0.0040, 0.0010, t ** 1.10) * taper_env + 0.0006
             y_b = exact_face_y(x, z_b) - 0.00145
             y_t = exact_face_y(x, z_b + thick) - 0.00150
             vb = bm_b.verts.new(Vector((x, y_b, z_b)))
@@ -623,127 +625,138 @@ def build_layered_anime_hair(mat_hair, collection):
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    # Tier 0: Full Contoured Scalp + Back-Skull Nape Shell (extends down behind ears/occiput -> ZERO bald back gap!)
+    # Tier 0: Seamless Inner Golden Scalp Base (sunlit mid-blonde UVs -> ZERO muddy dark shadow bowl!)
     bm_cap = bmesh.new()
     bmesh.ops.create_uvsphere(bm_cap, u_segments=32, v_segments=18, radius=1.0)
     uv_c = bm_cap.loops.layers.uv.new("UVMap")
     for v in bm_cap.verts:
-        vx, vy, vz = v.co.x * 0.090, v.co.y * 0.102, v.co.z * 0.088
-        z_w = 1.542 + vz
-        # Front stays cleanly tucked at headband line; back extends seamlessly down to nape (z=1.452)!
+        vx, vy, vz = v.co.x * 0.086, v.co.y * 0.097, v.co.z * 0.084
+        z_w = 1.546 + vz
         if vy < 0.015:
-            z_w = max(z_w, 1.522)
+            z_w = max(z_w, 1.532)
         else:
-            back_drop = smoothstep(0.015, 0.075, vy) * smoothstep(1.535, 1.460, z_w) * 0.022
+            back_drop = smoothstep(0.015, 0.075, vy) * smoothstep(1.535, 1.460, z_w) * 0.024
             z_w = max(z_w - back_drop, 1.448)
         v.co = Vector((vx, vy + 0.008, z_w))
     for f in bm_cap.faces:
         for l in f.loops:
-            l[uv_c].uv = (0.5, clamp((l.vert.co.z - 1.45) / 0.18, 0.06, 0.78))
+            l[uv_c].uv = (0.5, clamp(0.28 + (l.vert.co.z - 1.45) * 1.4, 0.25, 0.62))
     tmp = bpy.data.meshes.new("_cap"); bm_cap.to_mesh(tmp); bm_cap.free()
     bm.from_mesh(tmp); bpy.data.meshes.remove(tmp)
 
-    # Tier 1: Signature Shippuden Cheek-Framing Sideburns & Crisp Forehead Bangs (Konoha spiral 100% clear!)
+    # Tier 1: Iconic Shippuden Sideburns, Diagonal Temple Locks & Crisp High-Cleared Bangs (matching Portrait_Naruto_HUD!)
+    # Leaves the brushed-steel Konoha Leaf plate 100% sunlit, crisp, and shadow-free!
     for side in (-1, 1):
-        # Sleek cheek-framing Shippuden sideburn blade curving cleanly outside temple (ZERO weird shadow across cheeks!)
+        asym = 0.005 if side > 0 else -0.003
+        # Sleek pointed cheek-framing sideburn in front of ears
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((side * 0.076, -0.044, 1.546)),
-            Vector((side * 0.098, -0.052, 1.502)),
-            Vector((side * 0.095, -0.052, 1.454)),
-            Vector((side * 0.080, -0.044, 1.414)),
-        ], (0.022, 0.011), (0.008, 0.004))
-        # Outer temple sweep framing side of steel headband plate
+            Vector((side * 0.074, -0.044, 1.546)),
+            Vector((side * 0.086, -0.056, 1.504)),
+            Vector((side * 0.082, -0.054, 1.462)),
+            Vector((side * 0.068, -0.046, 1.428 + asym)),
+        ], (0.022, 0.009), (0.008, 0.003))
+        # Diagonal temple framing lock sweeping past outer edge of Konoha steel plate!
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((side * 0.054, -0.064, 1.578)),
-            Vector((side * 0.084, -0.088, 1.546)),
-            Vector((side * 0.094, -0.084, 1.510)),
-            Vector((side * 0.088, -0.068, 1.468)),
-        ], (0.027, 0.014), (0.009, 0.004))
-        # Sharp upper-corner fringe blade grazing ONLY upper outer edge of steel plate!
+            Vector((side * 0.052, -0.054, 1.594)),
+            Vector((side * 0.080, -0.082, 1.564)),
+            Vector((side * 0.090, -0.084, 1.528)),
+            Vector((side * 0.080, -0.068, 1.490)),
+        ], (0.028, 0.012), (0.009, 0.004))
+        # Outward-flaring upper temple iconic starburst spike (like Portrait_Naruto_HUD!)
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((side * 0.026, -0.052, 1.602)),
-            Vector((side * 0.054, -0.092, 1.584)),
-            Vector((side * 0.068, -0.106, 1.564)),
-            Vector((side * 0.072, -0.100, 1.542)),
-        ], (0.025, 0.013), (0.009, 0.004))
-        # Short crisp spiky upper bang framing top of plate (Konoha emblem stays 100% sunlit & clear!)
+            Vector((side * 0.046, -0.044, 1.602)),
+            Vector((side * 0.088, -0.066, 1.596)),
+            Vector((side * 0.126, -0.062, 1.584)),
+            Vector((side * 0.152, -0.052, 1.568)),
+        ], (0.036, 0.014), (0.011, 0.004))
+        # Swept corner fringe kissing only the very top navy border of the headband
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((side * 0.014, -0.050, 1.608)),
-            Vector((side * 0.028, -0.092, 1.594)),
-            Vector((side * 0.034, -0.108, 1.578)),
-            Vector((side * 0.032, -0.106, 1.562)),
-        ], (0.021, 0.011), (0.008, 0.004))
+            Vector((side * 0.030, -0.040, 1.618)),
+            Vector((side * 0.056, -0.082, 1.598)),
+            Vector((side * 0.068, -0.098, 1.576)),
+            Vector((side * 0.064, -0.094, 1.556)),
+        ], (0.026, 0.011), (0.008, 0.003))
 
-    # Asymmetric center forehead fringe spike (stops cleanly above Konoha Leaf emblem!)
-    add_anime_hair_blade(bm, uv_layer, [
-        Vector(( 0.003, -0.044, 1.610)),
-        Vector((-0.004, -0.090, 1.596)),
-        Vector((-0.009, -0.108, 1.580)),
-        Vector((-0.011, -0.106, 1.565)),
-    ], (0.022, 0.012), (0.008, 0.004))
+    # Crisp short asymmetric front forehead spikes stopping cleanly ABOVE steel plate (z >= 1.566!)
+    for (x0, x1, x2, x3, z_tip, w_base) in [
+        (-0.018, -0.030, -0.036, -0.034, 1.566, 0.026),
+        ( 0.016,  0.028,  0.035,  0.033, 1.568, 0.025),
+        ( 0.002, -0.004, -0.008, -0.010, 1.572, 0.024),
+        (-0.004,  0.010,  0.016,  0.015, 1.574, 0.022),
+    ]:
+        add_anime_hair_blade(bm, uv_layer, [
+            Vector((x0, -0.034, 1.622)),
+            Vector((x1, -0.076, 1.608)),
+            Vector((x2, -0.096, 1.588)),
+            Vector((x3, -0.094, z_tip)),
+        ], (w_base, w_base * 0.42), (0.009, 0.004))
 
-    # Tier 2: Authentic Compact Rounded-Spiky Shippuden Crown (matching Portrait_Naruto_HUD.png — ZERO pineapple fountain!)
-    # Top whorl blades hug the rounded skull & flare OUTWARD/SIDEWAYS cleanly, peaking at exact ~1.656m!
+    # Tier 2: ICONIC UPWARD-OUTWARD STARBURST SHIPPUDEN CROWN (Matches Portrait_Naruto_HUD — ZERO flat pancake bun!)
     crown_blades = [
-        # (azimuth_deg, peak_z, tip_z, reach_r, width, thick)
-        ( -14, 1.646, 1.648, 0.034, 0.036, 0.012),
-        (  18, 1.650, 1.652, 0.036, 0.038, 0.012),
-        ( -46, 1.644, 1.638, 0.048, 0.036, 0.012),
-        (  50, 1.646, 1.640, 0.050, 0.036, 0.012),
-        ( -80, 1.636, 1.622, 0.058, 0.036, 0.012),
-        (  84, 1.638, 1.624, 0.058, 0.036, 0.012),
-        (-114, 1.630, 1.612, 0.056, 0.036, 0.012),
-        ( 118, 1.630, 1.612, 0.056, 0.036, 0.012),
-        (-148, 1.626, 1.606, 0.052, 0.038, 0.012),
-        ( 150, 1.626, 1.606, 0.052, 0.038, 0.012),
-        ( 180, 1.628, 1.608, 0.050, 0.038, 0.012),
+        # (azimuth_deg, mid_z, tip_z, reach_r, width, thick, swirl_deg)
+        ( -16, 1.644, 1.682, 0.032, 0.044, 0.014,   8.0),
+        (  14, 1.648, 1.686, 0.036, 0.046, 0.014, -10.0),
+        ( -44, 1.642, 1.672, 0.056, 0.044, 0.014,  10.0),
+        (  46, 1.644, 1.674, 0.058, 0.044, 0.014, -10.0),
+        ( -76, 1.636, 1.656, 0.068, 0.044, 0.013,   8.0),
+        (  78, 1.638, 1.658, 0.070, 0.044, 0.013,  -8.0),
+        (-108, 1.628, 1.640, 0.068, 0.044, 0.013,   6.0),
+        ( 110, 1.630, 1.642, 0.068, 0.044, 0.013,  -6.0),
+        (-142, 1.624, 1.634, 0.064, 0.044, 0.013,   5.0),
+        ( 144, 1.624, 1.634, 0.064, 0.044, 0.013,  -5.0),
+        ( 178, 1.628, 1.642, 0.062, 0.046, 0.013,   4.0),
+        (  -2, 1.646, 1.680, 0.022, 0.042, 0.013,  12.0),
     ]
-    for az_deg, pk_z, tp_z, reach, w, th in crown_blades:
-        az = math.radians(az_deg)
-        sx, sy = math.sin(az), -math.cos(az)
+    for az_deg, mid_z, tp_z, reach, w, th, sw_deg in crown_blades:
+        az0 = math.radians(az_deg)
+        az1 = math.radians(az_deg + sw_deg)
+        sx0, sy0 = math.sin(az0), -math.cos(az0)
+        sx1, sy1 = math.sin(az1), -math.cos(az1)
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((sx * 0.012, sy * 0.014 + 0.008, 1.596)),
-            Vector((sx * 0.052, sy * 0.056 + 0.010, pk_z - 0.006)),
-            Vector((sx * (0.078 + reach * 0.56), sy * (0.082 + reach * 0.56) + 0.014, lerp(pk_z - 0.006, tp_z - 0.004, 0.55))),
-            Vector((sx * (0.086 + reach), sy * (0.090 + reach) + 0.018, tp_z - 0.004)),
-        ], (w, w * 0.52), (th, th * 0.45))
+            Vector((sx0 * 0.012, sy0 * 0.014 + 0.008, 1.594)),
+            Vector((sx0 * 0.046, sy0 * 0.050 + 0.010, mid_z)),
+            Vector((lerp(sx0, sx1, 0.55) * (0.068 + reach * 0.55), lerp(sy0, sy1, 0.55) * (0.072 + reach * 0.55) + 0.012, lerp(mid_z, tp_z, 0.62))),
+            Vector((sx1 * (0.074 + reach), sy1 * (0.078 + reach) + 0.015, tp_z)),
+        ], (w, w * 0.44), (th, th * 0.42))
 
-    # Tier 2B: Layered Mid-Crown Swept Shingles (compact outward anime spikes wrapping smoothly above headband!)
-    for k in range(14):
-        az = math.radians(lerp(-162.0, 162.0, k / 13.0) + (5.0 if k % 2 == 0 else -4.0))
+    # Tier 2B: Dynamic Splayed Outer Starburst Spikes around the Headband Halo (iconic Naruto silhouette!)
+    for k in range(18):
+        az = math.radians(lerp(-166.0, 166.0, k / 17.0) + (4.0 if k % 2 == 0 else -4.0))
+        if abs(az) < 0.42:
+            continue  # Front center handled by crisp high-cleared bangs above!
         sx, sy = math.sin(az), -math.cos(az)
-        flare = (0.036 if abs(az) < 0.9 else 0.048) + (0.006 if k % 2 == 0 else -0.004)
-        lift  = (0.012 if abs(az) < 1.0 else 0.004) + (0.008 if k % 2 == 0 else 0.0)
+        flare = (0.054 if abs(az) < 1.35 else 0.064) + (0.010 if k % 2 == 0 else -0.004)
+        lift  = (0.036 if abs(az) < 1.25 else 0.018) + (0.012 if k % 2 == 0 else -0.004)
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((sx * 0.036, sy * 0.040 + 0.008, 1.602)),
-            Vector((sx * 0.078, sy * 0.084 + 0.010, 1.594 + lift * 0.5)),
-            Vector((sx * (0.092 + flare * 0.52), sy * (0.098 + flare * 0.52) + 0.014, 1.580 + lift * 0.65)),
-            Vector((sx * (0.096 + flare), sy * (0.102 + flare) + 0.018, 1.560 + lift * 0.45)),
-        ], (0.034, 0.018), (0.011, 0.005))
+            Vector((sx * 0.030, sy * 0.034 + 0.008, 1.598)),
+            Vector((sx * 0.074, sy * 0.080 + 0.010, 1.602 + lift * 0.45)),
+            Vector((sx * (0.088 + flare * 0.56), sy * (0.094 + flare * 0.56) + 0.014, 1.606 + lift * 0.85)),
+            Vector((sx * (0.092 + flare), sy * (0.098 + flare) + 0.018, 1.602 + lift)),
+        ], (0.040, 0.017), (0.012, 0.005))
 
     # Tier 3: Dense Shingled Back Skull & Layered Nape Spikes (100% solid anime silhouette from behind!)
-    for k in range(14):
-        az = math.radians(lerp(88.0, 272.0, k / 13.0))
+    for k in range(16):
+        az = math.radians(lerp(84.0, 276.0, k / 15.0))
         sx, sy = math.sin(az), -math.cos(az)
-        drop_len = 0.098 if (k % 2 == 0) else 0.084
+        drop_len = 0.102 if (k % 2 == 0) else 0.088
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((sx * 0.046, sy * 0.054 + 0.008, 1.598)),
-            Vector((sx * 0.088, sy * 0.100 + 0.010, 1.568)),
-            Vector((sx * 0.098, sy * 0.112 + 0.012, 1.568 - drop_len * 0.55)),
-            Vector((sx * 0.092, sy * 0.106 + 0.016, 1.568 - drop_len)),
-        ], (0.034, 0.020), (0.011, 0.005))
+            Vector((sx * 0.042, sy * 0.050 + 0.008, 1.598)),
+            Vector((sx * 0.086, sy * 0.098 + 0.010, 1.566)),
+            Vector((sx * 0.098, sy * 0.112 + 0.012, 1.566 - drop_len * 0.55)),
+            Vector((sx * 0.092, sy * 0.106 + 0.016, 1.566 - drop_len)),
+        ], (0.038, 0.021), (0.012, 0.005))
 
-    for k in range(13):
-        az = math.radians(lerp(96.0, 264.0, k / 12.0))
+    for k in range(14):
+        az = math.radians(lerp(94.0, 266.0, k / 13.0))
         sx, sy = math.sin(az), -math.cos(az)
         row_z = 1.518 if (k % 2 == 0) else 1.498
-        len_z = 0.098 if (k % 2 == 0) else 0.086
+        len_z = 0.100 if (k % 2 == 0) else 0.088
         add_anime_hair_blade(bm, uv_layer, [
-            Vector((sx * 0.072, sy * 0.084 + 0.008, row_z + 0.016)),
+            Vector((sx * 0.070, sy * 0.082 + 0.008, row_z + 0.016)),
             Vector((sx * 0.094, sy * 0.108 + 0.012, row_z - len_z * 0.30)),
             Vector((sx * 0.100, sy * 0.114 + 0.016, row_z - len_z * 0.68)),
             Vector((sx * 0.082, sy * 0.096 + 0.020, row_z - len_z)),
-        ], (0.030, 0.017), (0.010, 0.005))
+        ], (0.033, 0.018), (0.011, 0.005))
 
     for v in bm.verts:
         v.co.x *= 0.96
@@ -790,13 +803,18 @@ def _weight_jacket_vert(p):
             return _w_blend(f"{side}UpperArm", f"{side}LowerArm", smoothstep(0.382, 0.492, ax))
         return _w_blend(f"{side}LowerArm", f"{side}Hand", smoothstep(0.620, 0.678, ax))
     z = p.z
-    if z < 0.945:
-        w = _w_blend("Hips", "Spine", smoothstep(0.885, 0.980, z))
+    if z < 0.955:
+        # Solid hip-anchored lower jacket hem with smooth front-thigh tracking (ZERO thigh-poke clipping in Run/Rasengan!)
+        w = _w_blend("Hips", "Spine", smoothstep(0.905, 0.990, z))
         if z < 0.892:
-            hf = smoothstep(0.892, 0.832, z) * 0.34
-            hem_b = "JacketHemBack" if p.y > 0.045 else ("JacketHemL" if p.x >= 0.0 else "JacketHemR")
-            w = {k: v * (1.0 - hf) for k, v in w.items()}
-            w[hem_b] = w.get(hem_b, 0.0) + hf
+            if p.y < 0.025 and ax > 0.025:
+                leg_w = smoothstep(0.892, 0.818, z) * smoothstep(0.025, 0.085, ax) * 0.42
+                w = {k: v * (1.0 - leg_w) for k, v in w.items()}
+                w[f"{side}UpperLeg"] = w.get(f"{side}UpperLeg", 0.0) + leg_w
+            elif p.y > 0.045:
+                hf = smoothstep(0.888, 0.822, z) * 0.24
+                w = {k: v * (1.0 - hf) for k, v in w.items()}
+                w["JacketHemBack"] = w.get("JacketHemBack", 0.0) + hf
         return w
     if z < 1.115:
         return _w_blend("Spine", "Chest", smoothstep(0.995, 1.140, z))
@@ -844,27 +862,28 @@ def build_continuous_jacket_and_arms(mat_cloth, collection):
     N = 12
     # (z, rx, ry, y_offset) — note subtle human S-curve: chest forward (-y), lumbar slight arch (+y), bloused hem!
     torso_specs = [
-        (0.816, 0.154, 0.114,  0.005),  # 0: Snug dark ribbed waist band covering upper hips seamlessly even in deep sprints!
-        (0.858, 0.168, 0.122,  0.003),  # 1: Crisp bloused jacket fabric gather fold above ribbed hem!
-        (0.936, 0.144, 0.104,  0.004),  # 2: Lower waist
-        (1.018, 0.128, 0.094,  0.005),  # 3: Athletic slim tapered waist (subtle lumbar curve)
-        (1.105, 0.146, 0.104, -0.001),  # 4: Sculpted lower ribcage
-        (1.170, 0.162, 0.112, -0.007),  # 5: Contoured athletic chest (crisp orange/navy split line!)
-        (1.262, 0.166, 0.110, -0.005),  # 6: Broad athletic upper chest / armpit plane
-        (1.318, 0.150, 0.094,  0.000),  # 7: Rounded natural deltoid shoulder contour (NO square corner!)
-        (1.366, 0.098, 0.072,  0.004),  # 8: Natural sloped athletic trapezius
-        (1.400, 0.062, 0.058,  0.006),  # 9: Clean collar junction
+        (0.816, 0.172, 0.130,  0.002),  # 0: Generous flared dark ribbed waist hem clearing thighs cleanly even in 80-deg sprints!
+        (0.862, 0.180, 0.134,  0.001),  # 1: Crisp bloused jacket fabric gather fold above ribbed hem!
+        (0.938, 0.148, 0.109,  0.003),  # 2: Lower waist with subtle fabric folds
+        (1.020, 0.136, 0.100,  0.004),  # 3: Athletic slim tapered waist (subtle lumbar curve)
+        (1.106, 0.152, 0.109, -0.001),  # 4: Sculpted lower ribcage
+        (1.170, 0.168, 0.116, -0.007),  # 5: Contoured athletic chest (crisp orange/navy split line!)
+        (1.262, 0.172, 0.114, -0.005),  # 6: Broad athletic upper chest / armpit plane
+        (1.318, 0.160, 0.100,  0.000),  # 7: Smooth rounded athletic deltoid contour (ZERO coat-hanger dent!)
+        (1.366, 0.108, 0.076,  0.004),  # 8: Natural sloped athletic trapezius
+        (1.400, 0.064, 0.059,  0.006),  # 9: Clean collar junction
     ]
     rings = []
-    for z, rx, ry, yo in torso_specs:
+    for idx_t, (z, rx, ry, yo) in enumerate(torso_specs):
         ring = []
         for i in range(N):
             ang = i / N * TAU
             sa, ca = math.sin(ang), math.cos(ang)
-            # Subtle sculptural pectoral fullness on front chest & shoulder-blade definition on back
-            chest_bump = 0.006 * max(0.0, ca) * smoothstep(1.10, 1.24, z) * smoothstep(1.34, 1.24, z)
+            # Subtle sculptural pectoral fullness, shoulder-blade definition & natural cloth drape pleats near waist hem!
+            chest_bump = 0.007 * max(0.0, ca) * smoothstep(1.10, 1.24, z) * smoothstep(1.34, 1.24, z)
             back_hollow = 0.005 * max(0.0, -ca) * math.exp(-((sa) / 0.25) ** 2) * smoothstep(0.95, 1.20, z)
-            ring.append(bm.verts.new(Vector((sa * rx, -(ry + chest_bump - back_hollow) * ca + yo, z))))
+            hem_pleat = 0.0042 * math.sin(ang * 5.0 + idx_t * 0.9) * smoothstep(1.06, 0.86, z) * smoothstep(0.81, 0.85, z)
+            ring.append(bm.verts.new(Vector((sa * (rx + hem_pleat), -(ry + chest_bump - back_hollow + hem_pleat * 0.7) * ca + yo, z))))
         rings.append(ring)
 
     # Ring 6..8 hold the armhole openings!
@@ -892,22 +911,24 @@ def build_continuous_jacket_and_arms(mat_cloth, collection):
 
         # Relaxed athletic tracksuit sleeves with extra joint loops (shoulder, elbow x3, bloused forearm gather, snug wrist cuff!)
         arm_stations = [
-            (0.032, 0.052, 0.050),  # Rounded natural deltoid cap
-            (0.085, 0.050, 0.049),  # Upper bicep / shoulder seam
-            (0.165, 0.048, 0.048),  # Relaxed mid-bicep sleeve
-            (0.242, 0.046, 0.047),  # Pre-elbow loop (anti-pinch!)
-            (0.282, 0.046, 0.046),  # Elbow joint center
-            (0.322, 0.048, 0.047),  # Post-elbow loop (anti-pinch!)
-            (0.415, 0.052, 0.051),  # Relaxed tracksuit forearm drape
-            (0.478, 0.050, 0.049),  # Bloused pre-cuff fabric gather fold!
+            (0.032, 0.054, 0.052),  # Rounded natural deltoid cap
+            (0.085, 0.051, 0.050),  # Upper bicep / shoulder seam
+            (0.165, 0.049, 0.049),  # Relaxed mid-bicep sleeve
+            (0.242, 0.048, 0.049),  # Pre-elbow cloth fold gather (anti-pinch!)
+            (0.282, 0.047, 0.046),  # Elbow joint center
+            (0.322, 0.050, 0.049),  # Post-elbow cloth fold gather (anti-pinch!)
+            (0.415, 0.054, 0.053),  # Relaxed tracksuit forearm drape
+            (0.478, 0.053, 0.052),  # Bloused pre-cuff fabric gather fold!
             (0.506, 0.036, 0.036),  # Snug ribbed wrist cuff step
             (0.528, 0.034, 0.034),  # Extended wrist cuff hugging hand seamlessly!
         ]
         loop_angles = [math.atan2((v.co - sh_origin).dot(up_axis), (v.co - sh_origin).dot(fwd_axis)) for v in start_loop]
         prev_ring = start_loop
-        for dist, rf, ru in arm_stations:
+        for idx_a, (dist, rf, ru) in enumerate(arm_stations):
             center = sh_origin + arm_dir * dist
-            new_ring = [bm.verts.new(center + fwd_axis * (math.cos(a) * rf) + up_axis * (math.sin(a) * ru)) for a in loop_angles]
+            # Subtle organic cloth wrinkle ripples around elbow & bloused pre-cuff!
+            wrinkle_amp = 0.0028 if idx_a in (3, 5, 7) else 0.0008
+            new_ring = [bm.verts.new(center + fwd_axis * (math.cos(a) * (rf + wrinkle_amp * math.sin(a * 3.0 + idx_a))) + up_axis * (math.sin(a) * (ru + wrinkle_amp * math.cos(a * 3.0)))) for a in loop_angles]
             for i in range(8):
                 i2 = (i + 1) % 8
                 if side > 0: bm.faces.new((prev_ring[i], prev_ring[i2], new_ring[i2], new_ring[i]))
@@ -923,16 +944,28 @@ def build_continuous_jacket_and_arms(mat_cloth, collection):
     for poly in me.polygons:
         c = poly.center
         ax = abs(c.x)
-        # Clean horizontal Shippuden color blocking (exact match to 01-naruto-uzumaki.jpg!):
+        # Authentic Shippuden Color Blocking:
         #   - Solid dark ribbed waist cuff (<0.864)
         #   - Vivid orange mid/lower jacket (0.864..1.168)
-        #   - Crisp charcoal-navy upper chest & sleeves
-        is_orange = (ax < 0.172 and 0.864 <= c.z < 1.168)
+        #   - Iconic Shippuden ORANGE shoulder-to-elbow stripe along top ridge of sleeves!
+        #   - Crisp charcoal-navy upper chest & lower sleeves
+        is_body_orange = (ax < 0.182 and 0.864 <= c.z < 1.168)
+        is_sleeve_stripe = (0.135 <= ax <= 0.630 and c.z > 1.325 and abs(c.y) < 0.028)
+        is_orange = is_body_orange or is_sleeve_stripe
         u0, u1, v0, v1 = (0.52, 0.82, 0.52, 0.98) if is_orange else (0.02, 0.48, 0.52, 0.98)
         for li in poly.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             uv_layer.data[li].uv = (lerp(u0, u1, clamp((co.x + 0.70) / 1.40, 0.0, 1.0)),
                                     lerp(v0, v1, clamp((co.z - 0.83) / 0.58, 0.0, 1.0)))
+    # Rest-space garment coordinates in metres. Separate the two sides at
+    # face boundaries so the front placket never repeats on the back.
+    pattern = me.uv_layers.new(name="Tailoring", do_init=False)
+    for p in me.polygons:
+        offset = 2 if p.center.y < 0 else 4
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            pattern.data[li].uv = (offset + co.x, co.z)
+    me.uv_layers.active_index = 0
     _add_vg_weights(jacket_obj, [_weight_jacket_vert(v.co) for v in me.vertices])
     return jacket_obj
 
@@ -978,7 +1011,12 @@ def build_continuous_pants_and_legs(mat_cloth, collection):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         leg_o = make_obj_from_bm(f"PantLeg_{sname}", bm, mat_cloth, collection)
         apply_subsurf(leg_o, levels=1)
-        assign_quad_uv(leg_o.data, 0.52, 0.82, 0.52, 0.98)
+        assign_quad_uv(leg_o.data, 0.52, 0.82, 0.52, 0.98, mode="cyl")
+        pattern = leg_o.data.uv_layers.new(name="Tailoring", do_init=False)
+        for loop in leg_o.data.loops:
+            co = leg_o.data.vertices[loop.vertex_index].co
+            pattern.data[loop.index].uv = (6 + side * co.x, co.z)
+        leg_o.data.uv_layers.active_index = 0
         _add_vg_weights(leg_o, [_weight_leg_vert(v.co, sname) for v in leg_o.data.vertices])
         leg_parts.append(leg_o)
 
@@ -1078,13 +1116,13 @@ def build_hands_and_sandals(mat_cloth, collection):
             bm.faces.new([w_map[v] for v in f.verts])
         bm_w.free()
 
-        # 5 Closely-Spaced Naturally Tapered Fingers (natural human spacing ~11mm -> ZERO splayed skeleton gap!)
+        # 5 Closely-Spaced Naturally Tapered Fingers with realistic relaxed resting curl
         finger_specs = [
-            ("Thumb",   0.025, 0.046, 0.0096, 12.0, True),
-            ("Index",   0.0185, 0.065, 0.0080, 14.0, False),
-            ("Middle",  0.0062, 0.072, 0.0082, 16.0, False),
-            ("Ring",   -0.0060, 0.066, 0.0078, 18.0, False),
-            ("Little", -0.0172, 0.053, 0.0070, 21.0, False),
+            ("Thumb",   0.026, 0.048, 0.0102, 18.0, True),
+            ("Index",   0.0190, 0.066, 0.0085, 22.0, False),
+            ("Middle",  0.0064, 0.073, 0.0088, 25.0, False),
+            ("Ring",   -0.0062, 0.067, 0.0083, 28.0, False),
+            ("Little", -0.0176, 0.054, 0.0074, 31.0, False),
         ]
         for fname, f_off, flen, frad, curl_deg, is_thumb in finger_specs:
             f_base = wrist_p + arm_dir * (0.036 if is_thumb else 0.074) + fwd_axis * f_off - up_axis * (0.007 if is_thumb else 0.002)
@@ -1226,7 +1264,69 @@ def build_hands_and_sandals(mat_cloth, collection):
     return parts
 
 
-def build_outfit_accessories(mat_cloth, collection):
+def tailored_hardware(mat, collection, jacket):
+    # Share the existing cloth atlas and armature across all three LODs.
+    steel = (.64, .76, .31, .41)
+    navy = (.38, .56, .06, .19)
+    leather = (.64, .78, .05, .19)
+    orange = (.56, .78, .62, .88)
+    parts = []
+
+    def finish(name, bm, uv, hips=False):
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        obj = make_obj_from_bm(name, bm, mat, collection)
+        assign_quad_uv(obj.data, *uv)
+        _add_vg_weights(obj, ["Hips" if hips else _weight_jacket_vert(v.co) for v in obj.data.vertices])
+        parts.append(obj)
+
+    def plate(center, size, uv, hips=False):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=.115, segments=1, affect='EDGES')
+        for v in bm.verts:
+            v.co = Vector(center) + Vector(tuple(a*b for a, b in zip(v.co, size)))
+            if not hips:
+                ok, loc, _, _ = jacket.ray_cast(Vector((0, -.35, v.co.z)), Vector((0, 1, 0)))
+                if ok:
+                    v.co.y += loc.y
+        finish("Hardware", bm, uv, hips)
+
+    plate((0, -.004, 1.367), (.021, .010, .022), steel)
+    plate((0, -.008, 1.345), (.014, .007, .034), steel)
+    plate((0, -.012, 1.344), (.006, .002, .016), navy)
+    plate((0, -.134, .838), (.068, .013, .032), steel, True)
+    plate((0, -.142, .838), (.052, .004, .021), navy, True)
+    plate((.024, .156, .875), (.094, .014, .033), leather, True)
+    plate((.024, .164, .860), (.021, .008, .041), navy, True)
+    plate((.024, .169, .856), (.012, .004, .012), steel, True)
+    for side in (-1, 1):
+        plate((side*.074, -.121, .839), (.019, .022, .047), leather, True)
+        # Closed, rolled cuff rims and staggered wraps follow the sleeve.
+        for start, width, radius, bias, uv in [
+                (.293,.021,.052,.004,navy), (.297,.005,.053,.004,orange),
+                (.524,.089,.055,.000,navy), (.521,.016,.058,.000,leather),
+                (.536,.005,.057,.000,steel), (.550,.017,.057,.010,navy),
+                (.571,.017,.057,.010,navy), (.594,.016,.058,.000,leather),
+                (.610,.006,.057,.000,orange)]:
+            bm = bmesh.new()
+            rings = []
+            for dx, dr in [(0,-.006),(0,-.002),(.002,0),(width-.002,0),(width,-.002),(width,-.006)]:
+                ring = []
+                for k in range(16):
+                    a = TAU*k/16
+                    x = start + dx + bias*math.cos(a)
+                    r = radius + dr
+                    ring.append(bm.verts.new((side*x, .001+.01*(x-.156)+r*math.cos(a), 1.318+r*math.sin(a))))
+                rings.append(ring)
+            for i, row in enumerate(rings):
+                prev = rings[i-1]
+                for k in range(16):
+                    bm.faces.new((prev[k-1], prev[k], row[k], row[k-1]))
+            finish("Cuff", bm, uv)
+    return parts
+
+
+def build_outfit_accessories(mat_cloth, collection, jacket_obj=None):
     parts = []
 
     # 1. Dark Shinobi Fishnet Undershirt Neck (cleanly visible inside open V-collar!)
@@ -1280,39 +1380,43 @@ def build_outfit_accessories(mat_cloth, collection):
     apply_subsurf(col_o, levels=1)
     me = col_o.data; uv_l = me.uv_layers.active or me.uv_layers.new(name="UVMap")
     for p in me.polygons:
-        # Vivid Shippuden orange inner collar lining + upper edge piping, dark navy outer collar!
-        is_inner_or_rim = (p.center.z > 1.436) or (p.normal.dot(Vector((p.center.x, p.center.y - 0.007, 0.0))) < -0.15)
-        u0, u1 = (0.54, 0.80) if is_inner_or_rim else (0.04, 0.44)
+        # Iconic Shippuden VIVID ORANGE outer collar + dark charcoal-navy inner lining (matching Portrait_Naruto_HUD.png!)
+        is_inner = (p.normal.dot(Vector((p.center.x, p.center.y - 0.007, 0.0))) < -0.018)
+        u0, u1 = (0.04, 0.44) if is_inner else (0.54, 0.80)
         for li in p.loop_indices: uv_l.data[li].uv = (lerp(u0, u1, 0.5), 0.75)
     _add_vg_weights(col_o, [_w_blend("UpperChest", "Neck", smoothstep(1.388, 1.442, v.co.z)) for v in me.vertices])
     parts.append(col_o)
 
-    # 3. Sleek Flush Dark-Gunmetal Center Zipper + 3D Silver Pull-Tab (ELIMINATES white zebra caterpillar!)
+    # 3. 100% FLUSH Ray-Cast Gunmetal Center Zipper + Subtle Pull-Tab (ZERO floating chest pipe!)
+    bpy.context.view_layer.update()
     bm_z = bmesh.new()
-    zip_prof = [
-        (0.840, -0.106), (0.870, -0.118), (0.940, -0.100), (1.020, -0.090),
-        (1.105, -0.105), (1.170, -0.119), (1.230, -0.120), (1.262, -0.117),
-        (1.318, -0.096), (1.362, -0.072), (1.390, -0.056),
-    ]
+    zip_zs = [0.835, 0.865, 0.910, 0.960, 1.020, 1.080, 1.140, 1.195, 1.250, 1.300, 1.345, 1.382]
     prev_zr = None
-    for z, y_f in zip_prof:
-        hw, d = 0.0040, 0.0020
+    top_y_front = -0.066
+    for z in zip_zs:
+        y_f = -0.100
+        if jacket_obj is not None:
+            ok, loc, _, _ = jacket_obj.ray_cast(Vector((0.0, -0.35, z)), Vector((0.0, 1.0, 0.0)))
+            if ok:
+                y_f = loc.y
+        top_y_front = y_f
+        hw, d_out, d_in = 0.0024, 0.0010, 0.0022
         zr = [
-            bm_z.verts.new(Vector((-hw, y_f - d, z))),
-            bm_z.verts.new(Vector(( hw, y_f - d, z))),
-            bm_z.verts.new(Vector(( hw, y_f + d, z))),
-            bm_z.verts.new(Vector((-hw, y_f + d, z))),
+            bm_z.verts.new(Vector((-hw, y_f - d_out, z))),
+            bm_z.verts.new(Vector(( hw, y_f - d_out, z))),
+            bm_z.verts.new(Vector(( hw, y_f + d_in, z))),
+            bm_z.verts.new(Vector((-hw, y_f + d_in, z))),
         ]
         if prev_zr is not None:
             for k in range(4):
                 k2 = (k + 1) % 4
                 bm_z.faces.new((prev_zr[k], prev_zr[k2], zr[k2], zr[k]))
         prev_zr = zr
-    # Small 3D metallic zipper pull-tab at top of zipper (chest V!)
+    # Sleek small gunmetal zipper pull-tab tucked cleanly at chest collar base
     bm_pull = bmesh.new()
     bmesh.ops.create_cube(bm_pull, size=1.0)
     for v in bm_pull.verts:
-        v.co = Vector((v.co.x * 0.008, -0.062 + v.co.y * 0.004, 1.376 + v.co.z * 0.018))
+        v.co = Vector((v.co.x * 0.0055, (top_y_front - 0.0022) + v.co.y * 0.0025, 1.374 + v.co.z * 0.013))
     tmp_p = bpy.data.meshes.new("_pull"); bm_pull.to_mesh(tmp_p); bm_pull.free()
     bm_z.from_mesh(tmp_p); bpy.data.meshes.remove(tmp_p)
     bmesh.ops.recalc_face_normals(bm_z, faces=bm_z.faces)
@@ -1360,11 +1464,38 @@ def build_outfit_accessories(mat_cloth, collection):
     _add_vg_weights(uzu_o, [_weight_jacket_vert(v.co) for v in uzu_o.data.vertices])
     parts.append(uzu_o)
 
-    # 5. Thick Curved Navy Headband + True Solid Beveled 3D Brushed Steel Plate + Back Knot + Solid 3D Ribbon Tails!
+    # 4B. Iconic Shippuden Crimson Uzumaki Swirl Patch on Left Upper Sleeve (conformal flush wrap!)
+    bm_su = bmesh.new()
+    SU_SEGS = 18
+    su_r = 0.026
+    su_cx = 0.258  # Left upper arm outer shoulder
+    su_cz = 1.318
+    su_c = bm_su.verts.new(Vector((su_cx, -0.002, su_cz + 0.052)))
+    su_ring = []
+    for s in range(SU_SEGS):
+        a = s / SU_SEGS * TAU
+        lx = math.cos(a) * su_r
+        ly = math.sin(a) * su_r
+        # Hug the rounded top-front sleeve curvature cleanly
+        z_curve = su_cz + math.sqrt(max(0.0005, 0.0525 * 0.0525 - ly * ly))
+        su_ring.append((bm_su.verts.new(Vector((su_cx + lx, ly + 0.001, z_curve))), math.cos(a), math.sin(a)))
+    uv_su = bm_su.loops.layers.uv.new("UVMap")
+    for s in range(SU_SEGS):
+        s2 = (s + 1) % SU_SEGS
+        v1, dx1, dy1 = su_ring[s]; v2, dx2, dy2 = su_ring[s2]
+        f = bm_su.faces.new((su_c, v1, v2))
+        for l, (dx, dy) in zip(f.loops, [(0, 0), (dx1, dy1), (dx2, dy2)]):
+            l[uv_su].uv = (0.91 + dx * 0.08, 0.37 + dy * 0.11)
+    bmesh.ops.recalc_face_normals(bm_su, faces=bm_su.faces)
+    su_o = make_obj_from_bm("LeftSleeveUzumakiPatch", bm_su, mat_cloth, collection)
+    _add_vg_weights(su_o, ["LeftUpperArm" for _ in su_o.data.vertices])
+    parts.append(su_o)
+
+    # 5. Thick Curved Navy Headband (iconic visible navy border above & below steel plate!) + Solid 3D Brushed Steel Plate
     bm_hb = bmesh.new()
     HS = 36
     prev = None
-    for z, rad_s in [(1.514 + HEAD_Z_OFF, 1.00), (1.534 + HEAD_Z_OFF, 1.04), (1.554 + HEAD_Z_OFF, 1.01)]:
+    for z, rad_s in [(1.509 + HEAD_Z_OFF, 1.00), (1.534 + HEAD_Z_OFF, 1.045), (1.559 + HEAD_Z_OFF, 1.01)]:
         ring = [bm_hb.verts.new(Vector((math.sin(i / HS * TAU) * 0.085 * rad_s, -math.cos(i / HS * TAU) * 0.095 * rad_s + 0.005, z))) for i in range(HS)]
         if prev is not None:
             for i in range(HS): bm_hb.faces.new((prev[i], prev[(i + 1) % HS], ring[(i + 1) % HS], ring[i]))
@@ -1494,12 +1625,37 @@ def build_outfit_accessories(mat_cloth, collection):
     _add_vg_weights(kh_o, ["RightUpperLeg" for _ in kh_o.data.vertices])
     parts.append(kh_o)
 
-    # 7. Dark Utility Belt Strap + Contoured Saddle-Leather Back Waist Pouch!
+    # Metallic Kunai Ring Pommel peeking from top of right-thigh holster!
+    bm_kr = bmesh.new()
+    KR_S = 14
+    kr_R, kr_r = 0.011, 0.0026
+    kr_rings = []
+    for i in range(KR_S):
+        a = i / KR_S * TAU
+        ca, sa = math.cos(a), math.sin(a)
+        ring = []
+        for j in range(6):
+            b = j / 6.0 * TAU
+            rr = kr_R + kr_r * math.cos(b)
+            ring.append(bm_kr.verts.new(Vector((-0.184 + kr_r * math.sin(b), -0.008 + ca * rr, 0.698 + sa * rr))))
+        kr_rings.append(ring)
+    for i in range(KR_S):
+        i2 = (i + 1) % KR_S
+        for j in range(6):
+            j2 = (j + 1) % 6
+            bm_kr.faces.new((kr_rings[i][j], kr_rings[i2][j], kr_rings[i2][j2], kr_rings[i][j2]))
+    bmesh.ops.recalc_face_normals(bm_kr, faces=bm_kr.faces)
+    kr_o = make_obj_from_bm("KunaiPommelRing", bm_kr, mat_cloth, collection)
+    assign_quad_uv(kr_o.data, 0.62, 0.78, 0.28, 0.44)
+    _add_vg_weights(kr_o, ["RightUpperLeg" for _ in kr_o.data.vertices])
+    parts.append(kr_o)
+
+    # 7. Dark Utility Belt Strap (nested cleanly on wider flared waist hem) + Saddle-Leather Waist Pouch!
     bm_belt = bmesh.new()
     BS = 20
     prev_b = None
-    for z in (0.858, 0.880):
-        ring = [bm_belt.verts.new(Vector((math.sin(i / BS * TAU) * 0.158, -math.cos(i / BS * TAU) * 0.116 + 0.004, z))) for i in range(BS)]
+    for z, rx, ry in [(0.824, 0.175, 0.132), (0.848, 0.179, 0.135)]:
+        ring = [bm_belt.verts.new(Vector((math.sin(i / BS * TAU) * rx, -math.cos(i / BS * TAU) * ry + 0.002, z))) for i in range(BS)]
         if prev_b is not None:
             for i in range(BS): bm_belt.faces.new((prev_b[i], prev_b[(i + 1) % BS], ring[(i + 1) % BS], ring[i]))
         prev_b = ring
@@ -1513,11 +1669,13 @@ def build_outfit_accessories(mat_cloth, collection):
     bmesh.ops.create_cube(bm_wp, size=1.0)
     bmesh.ops.bevel(bm_wp, geom=bm_wp.edges, offset=0.18, segments=2, affect='EDGES')
     for v in bm_wp.verts:
-        v.co = Vector((0.024 + v.co.x * 0.096, 0.118 + v.co.y * 0.036, 0.878 + v.co.z * 0.068))
+        v.co = Vector((0.024 + v.co.x * 0.096, 0.138 + v.co.y * 0.036, 0.858 + v.co.z * 0.068))
     wp_o = make_obj_from_bm("WaistPouch", bm_wp, mat_cloth, collection)
     assign_quad_uv(wp_o.data, 0.62, 0.80, 0.02, 0.22)
     _add_vg_weights(wp_o, ["Hips" for _ in wp_o.data.vertices])
     parts.append(wp_o)
+    if jacket_obj:
+        parts.extend(tailored_hardware(mat_cloth, collection, jacket_obj))
 
     return parts
 
@@ -1772,7 +1930,7 @@ def main():
     jacket_o = build_continuous_jacket_and_arms(mat_cloth, col)
     pants_o  = build_continuous_pants_and_legs(mat_cloth, col)
     hs_objs  = build_hands_and_sandals(mat_cloth, col)
-    acc_objs = build_outfit_accessories(mat_cloth, col)
+    acc_objs = build_outfit_accessories(mat_cloth, col, jacket_obj=jacket_o)
     cloth_obj = join_objects([jacket_o, pants_o] + hs_objs + acc_objs, "Cloth_LOD0", col)
     bake_smoothed_outline_normals(cloth_obj, outline_alpha=0.65)
 
@@ -1830,6 +1988,8 @@ def main():
     )
     print(f"[NARUTO_V5] EXPORTED: {fbx_out} ({os.path.getsize(fbx_out)/1048576:.2f} MB)")
 
+    if "--unity-only" in sys.argv:
+        return
     three_assets = os.path.join(PROJ_ROOT, "Tools", "ThreeLookDev", "assets")
     os.makedirs(three_assets, exist_ok=True)
     glb_out = os.path.join(three_assets, "Naruto_Hero_V2_HD.glb")

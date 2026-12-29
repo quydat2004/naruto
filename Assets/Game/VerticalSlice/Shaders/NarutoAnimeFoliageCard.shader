@@ -34,6 +34,7 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../Rendering/Shaders/VillageAtmosphere.hlsl"
 
             float4 _PlayerWorldPos;
 
@@ -130,7 +131,7 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
                 half crownGlow = smoothstep(0.42h, 0.95h, IN.uv.y) * 0.16h * cel;
                 litCol += _SubsurfaceColor.rgb * (backLit + crownGlow) * albedo;
 
-                litCol = MixFog(litCol, IN.fogFactor);
+                litCol = VillageAir(litCol, IN.positionWS, IN.fogFactor);
                 return half4(litCol, 1.0h);
             }
             ENDHLSL

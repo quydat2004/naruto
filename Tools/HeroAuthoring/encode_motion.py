@@ -6,10 +6,12 @@ import bpy
 args = sys.argv[sys.argv.index("--")+1:]
 label = args[0]
 folder = Path(__file__).resolve().parents[2] / "Docs" / (args[1] if len(args) > 1 else "ActionQA")
-files = [folder / label / f"{f:03d}.jpg" for f in range(0,540,2)]
+skills = "--skills" in args
+files = ([folder / label / f"frame_{f:04d}.png" for f in range(112)] if skills else
+         [folder / label / f"{f:03d}.jpg" for f in range(0,540,2)])
 assert all(path.exists() for path in files)
 scene = bpy.context.scene
-scene.render.resolution_x,scene.render.resolution_y = 960,540
+scene.render.resolution_x,scene.render.resolution_y = (1280,720) if skills else (960,540)
 scene.render.resolution_percentage = 100
 scene.render.fps = 30
 scene.render.fps_base = 1
@@ -30,5 +32,5 @@ scene.render.ffmpeg.audio_codec = 'NONE'
 scene.render.ffmpeg.gopsize = 6
 scene.render.ffmpeg.constant_rate_factor = 'HIGH'
 scene.render.ffmpeg.ffmpeg_preset = 'REALTIME'
-scene.render.filepath = str(folder / (label+'.mp4'))
+scene.render.filepath = str(folder / (label+('_Skills' if skills else '')+'.mp4'))
 bpy.ops.render.render(animation=True)

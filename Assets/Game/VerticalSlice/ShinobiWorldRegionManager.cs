@@ -56,7 +56,7 @@ namespace NarutoGame.VerticalSlice
                 centerXZ = new Vector2(0f, -45f), radius = 165f,
                 fastTravelPos = new Vector3(0f, 1.85f, -142f), fastTravelYaw = 0f, waterY = -2.80f,
                 accentColor = new Color(0.46f, 0.88f, 0.42f, 1f),
-                sunColor = new Color(1.00f, 0.94f, 0.82f, 1f), sunAngles = new Vector2(32f, 38f), sunIntensity = 1.54f,
+                sunColor = new Color(1.00f, 0.955f, 0.886f, 1f), sunAngles = new Vector2(37f, 54f), sunIntensity = 1.48f,
                 ambientSky = new Color(0.64f, 0.80f, 0.98f, 1f), ambientEquator = new Color(0.92f, 0.86f, 0.78f, 1f), ambientGround = new Color(0.50f, 0.45f, 0.40f, 1f),
                 fogColor = new Color(0.78f, 0.86f, 0.95f, 1f), fogStart = 140f, fogEnd = 560f,
                 weather = RegionWeatherType.Sun, musicTheme = "KonohaPeace", kageDoorId = "Hokage_Building_Main"
@@ -68,7 +68,7 @@ namespace NarutoGame.VerticalSlice
                 centerXZ = new Vector2(-310f, -365f), radius = 128f,
                 fastTravelPos = new Vector3(-264f, 2.65f, -365f), fastTravelYaw = -90f, waterY = -12f,
                 accentColor = new Color(0.96f, 0.70f, 0.28f, 1f),
-                sunColor = new Color(1.00f, 0.86f, 0.62f, 1f), sunAngles = new Vector2(40f, 52f), sunIntensity = 1.72f,
+                sunColor = new Color(1.00f, 0.91f, 0.75f, 1f), sunAngles = new Vector2(35f, 25f), sunIntensity = 1.57f,
                 ambientSky = new Color(0.94f, 0.78f, 0.56f, 1f), ambientEquator = new Color(0.96f, 0.80f, 0.58f, 1f), ambientGround = new Color(0.62f, 0.44f, 0.28f, 1f),
                 fogColor = new Color(0.92f, 0.76f, 0.54f, 1f), fogStart = 110f, fogEnd = 420f,
                 weather = RegionWeatherType.Sand, musicTheme = "SunaDesert", kageDoorId = "Suna_Kazekage_Mansion"
@@ -135,20 +135,85 @@ namespace NarutoGame.VerticalSlice
 
         readonly Dictionary<string, GameObject> _villageRoots = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
         Light _sunLight;
+        Camera _camera;
         float _streamCheckTimer;
+        Texture2D _noise;
+        Vector4 _weather;
+        static readonly int WeatherId = Shader.PropertyToID("_VillageWeather");
+        static readonly int NoiseId = Shader.PropertyToID("_VillageNoise");
+
+        // A small periodic field shared by the cloud projection, stone wash and water.
+        static Texture2D CreateNoise()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size,size,TextureFormat.R8,true,true)
+            {
+                name = "Village cloud field", wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Trilinear
+            };
+            var samples = new float[size * size];
+            var random = new System.Random(117);
+            float weight = .54f;
+            for (int n = 4; n <= 64; n *= 2)
+            {
+                var grid = new float[n * n];
+                for (int j = 0; j < grid.Length; j++) grid[j] = (float)random.NextDouble();
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x * n / (float)size, v = y * n / (float)size;
+                    int a = (int)u, b = (a + 1) % n;
+                    int r = (int)v * n, s = (r + n) % grid.Length;
+                    float tx = Mathf.SmoothStep(0,1,u - a), ty = Mathf.SmoothStep(0,1,v - (int)v);
+                    samples[y * size + x] += weight * Mathf.Lerp(
+                        Mathf.Lerp(grid[r+a],grid[r+b],tx), Mathf.Lerp(grid[s+a],grid[s+b],tx),ty);
+                }
+                weight *= .47f;
+            }
+            var bytes = new byte[samples.Length];
+            for (int i = 0; i < samples.Length; i++) bytes[i] = (byte)(255 * Mathf.Clamp01(samples[i]));
+            texture.SetPixelData(bytes,0);
+            texture.Apply(true,true);
+            return texture;
+        }
 
         void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             ActiveVillage = Villages[0];
+            _noise = CreateNoise();
+            Shader.SetGlobalTexture(NoiseId, _noise);
+        }
+
+        void OnDestroy()
+        {
+            if (Instance != this) return;
+            Shader.SetGlobalVector(WeatherId, Vector4.zero);
+            Shader.SetGlobalTexture(NoiseId, null);
+            Destroy(_noise);
+            Instance = null;
         }
 
         void Start()
         {
             _sunLight = RenderSettings.sun;
+            _camera = Camera.main;
+            BlendAtmosphere(ActiveVillage, 1f);
             CacheVillageRoots();
-            UpdateDistanceStreaming(new Vector3(0f, 2f, -142f), forceAllCheck: true);
+            // A fully skinned opponent is expensive even when only a few pixels tall.
+            // Keep AI, sockets and hit volumes alive independently of camera visibility.
+            var rival = GameObject.Find("Rival_SoundJonin_Captain");
+            if (rival && rival.TryGetComponent<LODGroup>(out var lod))
+            {
+                var levels = lod.GetLODs();
+                if (levels.Length == 3 && levels[1].screenRelativeTransitionHeight > .034f)
+                {
+                    levels[2].screenRelativeTransitionHeight = .034f;
+                    lod.SetLODs(levels);
+                }
+            }
+            UpdateDistanceStreaming(ActiveVillage.fastTravelPos);
         }
 
         void CacheVillageRoots()
@@ -197,7 +262,7 @@ namespace NarutoGame.VerticalSlice
             if (!triggerBanner)
                 ArrivalBannerTimer = 0f;
             SetActiveRegion(v, onHighway: false, instantLighting: true, showBanner: triggerBanner);
-            UpdateDistanceStreaming(v.fastTravelPos, forceAllCheck: true);
+            UpdateDistanceStreaming(v.fastTravelPos);
             GameAudioManager.Instance?.PlaySfx("ui_click", 0.04f);
             Debug.Log($"[SHINOBI_WORLD] Fast-traveled to {v.id} ({v.nameVi}) at {v.fastTravelPos}.");
         }
@@ -243,7 +308,7 @@ namespace NarutoGame.VerticalSlice
             {
                 _streamCheckTimer = 0.5f;
                 Camera cam = Camera.main;
-                UpdateDistanceStreaming(cam != null ? cam.transform.position : p, forceAllCheck: false);
+                UpdateDistanceStreaming(cam != null ? cam.transform.position : p);
             }
         }
 
@@ -276,6 +341,17 @@ namespace NarutoGame.VerticalSlice
         void BlendAtmosphere(ShinobiVillageDef v, float t)
         {
             t = Mathf.Clamp01(t);
+            Vector4 weather = v.id switch
+            {
+                "Kiri" => new Vector4(.46f,.38f,.95f,0),
+                "Ame"  => new Vector4(.64f,1,.83f,0),
+                "Suna" => new Vector4(.39f,0,.22f,1),
+                "Iwa"  => new Vector4(.53f,0,.12f,.68f),
+                "Kumo" => new Vector4(.60f,0,.48f,0),
+                _      => new Vector4(.62f,0,0,0)
+            };
+            _weather = Vector4.Lerp(_weather, weather, t);
+            Shader.SetGlobalVector(WeatherId, _weather);
             if (_sunLight != null)
             {
                 _sunLight.color = Color.Lerp(_sunLight.color, v.sunColor, t);
@@ -287,10 +363,11 @@ namespace NarutoGame.VerticalSlice
             RenderSettings.ambientGroundColor  = Color.Lerp(RenderSettings.ambientGroundColor, v.ambientGround, t);
             RenderSettings.fogColor            = Color.Lerp(RenderSettings.fogColor, v.fogColor, t);
             RenderSettings.fogStartDistance    = Mathf.Lerp(RenderSettings.fogStartDistance, v.fogStart, t);
-            RenderSettings.fogEndDistance      = Mathf.Lerp(RenderSettings.fogEndDistance, v.fogEnd, t);
+            float end = _camera ? Mathf.Min(v.fogEnd, _camera.farClipPlane - 10f) : v.fogEnd;
+            RenderSettings.fogEndDistance = Mathf.Lerp(RenderSettings.fogEndDistance, end, t);
         }
 
-        void UpdateDistanceStreaming(Vector3 refPos, bool forceAllCheck)
+        void UpdateDistanceStreaming(Vector3 refPos)
         {
             Vector2 refXZ = new Vector2(refPos.x, refPos.z);
             foreach (var kv in _villageRoots)
@@ -298,7 +375,8 @@ namespace NarutoGame.VerticalSlice
                 if (kv.Value == null) continue;
                 var v = FindVillage(kv.Key);
                 float dist = Vector2.Distance(refXZ, v.centerXZ);
-                bool shouldBeActive = dist < 440f || (ActiveVillage != null && ActiveVillage.id == kv.Key);
+                float limit = Mathf.Min(440f, RenderSettings.fogEndDistance + v.radius);
+                bool shouldBeActive = dist < limit || (ActiveVillage != null && ActiveVillage.id == kv.Key);
                 if (kv.Value.activeSelf != shouldBeActive)
                     kv.Value.SetActive(shouldBeActive);
             }
