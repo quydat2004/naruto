@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chuyển động nhân vật · Sáu làng</title>
+<style>
+*{box-sizing:border-box}body{background:#10171f;color:#eef2f6;font:16px/1.5 system-ui,sans-serif;margin:0 auto;padding:clamp(14px,3vw,60px);max-width:1900px}
+h1{font-size:clamp(22px,2.4vw,42px);line-height:1.2;letter-spacing:-.03em;margin:6px 0 20px}
+small{font-weight:700;color:#ffc675;letter-spacing:.12em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;min-width:0}
+video{width:100%;aspect-ratio:16/9;display:block;background:#06090b;border-radius:8px}
+figcaption,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+figcaption{margin:8px 0 16px;justify-content:space-between}
+nav{margin:0 0 12px}
+a{color:#9edfff;font-size:14px}
+button,select{border-radius:6px;background:#1b2938;border:1px solid #37495a;color:inherit;font:inherit;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#ffc675}
+#play,button[aria-pressed="true"]{background:#ffc675;color:#151f29;border-color:transparent;font-weight:600}
+#play{min-width:110px}
+input{accent-color:#ffb54c;flex:1;min-width:140px}
+output{font-variant-numeric:tabular-nums}
+p{color:#b8c6d7;font-size:14px}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:0}button,select{font-size:14px}body{padding:12px}}
+</style>
+<small>WIN64 &nbsp; / &nbsp; LÀNG LÁ &nbsp; / &nbsp; 30 KHUNG HÌNH MỖI GIÂY</small>
+<h1>Chuyển động nhân vật</h1>
+<nav id="chapters" aria-label="Động tác"></nav>
+<section>
+<figure><video src="Before.mp4" muted playsinline preload="auto"></video><figcaption>Trước khi chỉnh <a href="Before.mp4">Mở video gốc ↗</a></figcaption></figure>
+<figure><video src="After.mp4" muted playsinline preload="auto"></video><figcaption><strong>Sau khi chỉnh</strong> <a href="After.mp4">Mở video mới ↗</a></figcaption></figure>
+</section>
+<footer>
+<button id="play">Phát</button>
+<button id="prev" aria-label="Khung trước">−1</button>
+<button id="next" aria-label="Khung sau">+1</button>
+<input type="range" min="0" max="269" value="0" aria-label="Khung hình">
+<output>1 / 270</output>
+<select aria-label="Tốc độ"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option></select>
+</footer>
+<p>Chọn một động tác để xem lặp lại. Bấm −1 hoặc +1 để kiểm tra từng khung hình. Hai lượt chạy dùng cùng chuỗi thao tác, vị trí hạt và lá có thể thay đổi.</p>
+<script>
+const clips = [...document.querySelectorAll("video")], [old,now] = clips;
+const q=x=>document.querySelector(x), bar=q("input"), play=q("#play");
+const chapters=[["Toàn bộ",0,270],["Liên hoàn",0,52],["Đá mạnh",54,83],["Ném kunai",83,106],["Phòng thủ",106,138],["Đi và chạy",138,184],["Lao tới",183,196],["Nhảy khi chạy",196,224],["Dừng và tiếp đất",220,270]];
+let lo=0,hi=270, running=false;
+function label(f){bar.value=f;q("output").value=(f+1)+" / 270"}
+function seek(f){f=Math.min(269,Math.max(0,f));for(const c of clips)c.currentTime=(f+.1)/30;label(f)}
+function stop(){running=false;clips.forEach(c=>c.pause());play.textContent="Phát"}
+function start(){
+ if(!clips.every(c=>c.readyState>=1))return;
+ running=true; play.textContent="Tạm dừng";
+ for(const c of clips){c.playbackRate=Number(q("select").value);c.play().catch(e=>{if(e.name!=="AbortError")stop()})}
+}
+function section(i,run){
+ const [,a,b]=chapters[i];lo=a;hi=b;
+ [...q("nav").children].forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===i)));
+ if(run){seek(a);start()}
+}
+chapters.forEach(([name],i)=>{let b=document.createElement("button");b.textContent=name;b.onclick=()=>section(i,true);q("nav").append(b)});
+section(0,false);
+play.onclick=()=>running?stop():start();
+q("select").onchange=e=>clips.forEach(c=>c.playbackRate=Number(e.target.value));
+bar.oninput=()=>{stop();section(0,false);seek(+bar.value)};
+for(const [id,step] of [["#prev",-1],["#next",1]])q(id).onclick=()=>{stop();seek(Math.max(lo,Math.min(hi-1,+bar.value+step)))};
+function tick(){
+ if(running){
+  const f=Math.floor(now.currentTime*30);
+  if(f>=hi||now.ended){seek(lo);start()}
+  else{
+   label(f);
+   if(!old.seeking && Math.abs(now.currentTime-old.currentTime)>.045)old.currentTime=now.currentTime;
+  }
+ }
+ requestAnimationFrame(tick);
+}
+tick();
+</script>
+</html>

@@ -137,7 +137,8 @@ namespace NarutoGame.Dialogue
                 ("DLG_MQ07_004", "Naruto",  "Uzumaki Naruto",     "Smile", "fanfare_victory", 2.0f));
 
             // Village NPC & Mentor technical hooks (TODO_SUBTITLE)
-            Register("SEQ_NPC_SHOP",     "", ("DLG_SHOP_001",   "Iruka",   "Chủ Quán Ichiraku", "Talk", "ui_coin", 0.8f));
+            Register("SEQ_NPC_SHOP",     "", ("DLG_SHOP_001",   "Iruka",   "Umino Iruka", "Talk", "ui_coin", 0.8f));
+            Register("SEQ_RAMEN", "", ("DLG_RAMEN_001", "IchirakuCook", "Bếp trưởng Ichiraku", "Talk", "ui_coin", 0.8f));
             Register("SEQ_NPC_MENTOR",   "", ("DLG_MENTOR_001", "Jiraiya", "Jiraiya (Sư Phụ)",  "Talk", "ui_scroll", 1.0f));
             Register("SEQ_NPC_VILLAGER", "", ("DLG_TOWN_001",   "Konohamaru", "Dân Làng",       "Talk", "ui_confirm", 0.8f));
         }

@@ -1600,6 +1600,7 @@ GameObject:
   - component: {fileID: 6740546317841197640}
   - component: {fileID: 5070538900470821104}
   - component: {fileID: 1516234363379362362}
+  - component: {fileID: 1056245044607109419}
   m_Layer: 0
   m_Name: Pain
   m_TagString: Untagged
@@ -1658,7 +1659,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 345bfae9623259f459320348eba3cb89, type: 3}
   m_Controller: {fileID: 9100000, guid: c4a95a2bcc3ad7f44a0bf9eb951deae1, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1785,6 +1786,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &1056245044607109419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2111191816069958445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &2147583184534139022
 GameObject:
   m_ObjectHideFlags: 0

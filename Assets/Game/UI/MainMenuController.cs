@@ -124,14 +124,9 @@ namespace NarutoGame.UI
             loadBtn.onClick.AddListener(ShowLoadSlotsPanel);
             y -= 74f;
 
-            var setBtn = Btn(_mainPanel.transform, "BtnSettings", new Vector2(0.5f, 0.5f), new Vector2(460, 56), "Cài Đặt (Đồ Họa / Âm Thanh / Độ Khó)", new Color(0.24f, 0.34f, 0.52f));
+            var setBtn = Btn(_mainPanel.transform, "BtnSettings", new Vector2(0.5f, 0.5f), new Vector2(460, 56), "Cài Đặt", new Color(0.24f, 0.34f, 0.52f));
             setBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-20, y);
             setBtn.onClick.AddListener(ShowSettingsPanel);
-            y -= 74f;
-
-            var ctrlBtn = Btn(_mainPanel.transform, "BtnControls", new Vector2(0.5f, 0.5f), new Vector2(460, 56), "Hướng Dẫn Điều Khiển", new Color(0.24f, 0.34f, 0.52f));
-            ctrlBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-20, y);
-            ctrlBtn.onClick.AddListener(ShowControlsPanel);
             y -= 74f;
 
             var quitBtn = Btn(_mainPanel.transform, "BtnQuit", new Vector2(0.5f, 0.5f), new Vector2(460, 56), "Thoát Game", new Color(0.66f, 0.20f, 0.20f));
@@ -139,9 +134,9 @@ namespace NarutoGame.UI
             quitBtn.onClick.AddListener(() => Application.Quit());
 
             var foot = Label(_mainPanel.transform, "Foot", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(540, 44), 14, TextAnchor.MiddleLeft, new Color(0.70f, 0.76f, 0.84f));
-            foot.text = "Phiên bản 1.0.0 • Unity URP • Không dùng tài sản thương mại sao chép • Phụ đề hội thoại chờ giai đoạn sau (TODO_SUBTITLE)";
+            foot.text = "Phiên bản 1.0";
 
-            // Right Sub-Panel (Load / Settings / Controls)
+            // Right Sub-Panel (Load / Settings)
             _subPanel = Panel(cgo.transform, "RightSubPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(310, 0), new Vector2(920, 740), new Color(0.06f, 0.08f, 0.14f, 0.94f));
             _subContent = _subPanel.GetComponent<RectTransform>();
             _subPanel.SetActive(false);
@@ -150,8 +145,6 @@ namespace NarutoGame.UI
             _loadingPanel = Panel(cgo.transform, "LoadingOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.10f, 1f));
             _loadingText = Label(_loadingPanel.transform, "LoadTxt", new Vector2(0.5f, 0.52f), new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(1100, 48), 26, TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.36f));
             _loadingText.text = "Đang khởi tạo Nhẫn Giới...";
-            var tip = Label(_loadingPanel.transform, "LoadTip", new Vector2(0.5f, 0.36f), new Vector2(0.5f, 0.36f), Vector2.zero, new Vector2(1100, 48), 18, TextAnchor.MiddleCenter, new Color(0.84f, 0.90f, 0.98f));
-            tip.text = "Mẹo Nhẫn Giả: Giữ [Shift] khi chạy vào tường để leo vách bằng Chakra • Nhấn [M] xem Bản đồ Fog of War & Dịch Chuyển Nhanh!";
             var barBg = Panel(_loadingPanel.transform, "BarBg", new Vector2(0.5f, 0.44f), new Vector2(0.5f, 0.44f), Vector2.zero, new Vector2(820, 22), new Color(0.14f, 0.18f, 0.26f, 1f));
             var barFill = Panel(barBg.transform, "BarFill", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.96f, 0.62f, 0.14f, 1f));
             _loadingBarFill = barFill.GetComponent<Image>(); _loadingBarFill.type = Image.Type.Filled; _loadingBarFill.fillMethod = Image.FillMethod.Horizontal; _loadingBarFill.fillAmount = 0.05f;
@@ -191,40 +184,28 @@ namespace NarutoGame.UI
         {
             ClearSubPanel("CÀI ĐẶT HỆ THỐNG");
             var s = GameSaveSystem.LoadOrCreateSettings();
-            string[] tiers = { "Thấp (Intel UHD)", "Trung bình (MSAA 2x)", "Cao (MSAA 4x)" };
-            string[] diffs = { "Dễ (0.75x)", "Thường (1.0x)", "Khó (1.45x)" };
+            string[] tiers = { "Thấp", "Trung bình", "Cao" };
+            string[] diffs = { "Dễ", "Thường", "Khó" };
+
+            var fB = Btn(_subContent, "Disp", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Màn hình: {(s.fullscreen ? "Toàn màn hình" : "Cửa sổ")}", new Color(0.24f, 0.42f, 0.62f));
+            fB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 200);
+            fB.onClick.AddListener(() => { s.fullscreen = !s.fullscreen; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
             var gB = Btn(_subContent, "Gfx", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Đồ Họa: {tiers[Mathf.Clamp(s.graphicsTier, 0, 2)]}", new Color(0.22f, 0.44f, 0.72f));
-            gB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 170);
+            gB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 130);
             gB.onClick.AddListener(() => { s.graphicsTier = (s.graphicsTier + 1) % 3; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
             var dB = Btn(_subContent, "Dif", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Độ Khó: {diffs[Mathf.Clamp(s.difficulty, 0, 2)]}", new Color(0.68f, 0.36f, 0.22f));
-            dB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 95);
+            dB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 60);
             dB.onClick.AddListener(() => { s.difficulty = (s.difficulty + 1) % 3; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
             var mB = Btn(_subContent, "Mus", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Âm lượng Nhạc: {Mathf.RoundToInt(s.musicVolume * 100)}%  |  SFX: {Mathf.RoundToInt(s.sfxVolume * 100)}%", new Color(0.24f, 0.48f, 0.54f));
-            mB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 20);
+            mB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -10);
             mB.onClick.AddListener(() => { s.musicVolume = s.musicVolume >= 0.95f ? 0f : Mathf.Clamp01(s.musicVolume + 0.25f); s.sfxVolume = s.musicVolume; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
-            var aB = Btn(_subContent, "Acc", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Giảm rung/chớp cho người nhạy cảm: {(s.reduceShakeAndFlash ? "BẬT" : "TẮT")}", new Color(0.38f, 0.34f, 0.58f));
-            aB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -55);
+            var aB = Btn(_subContent, "Acc", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Giảm rung/chớp: {(s.reduceShakeAndFlash ? "BẬT" : "TẮT")}", new Color(0.38f, 0.34f, 0.58f));
+            aB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -80);
             aB.onClick.AddListener(() => { s.reduceShakeAndFlash = !s.reduceShakeAndFlash; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
-        }
-
-        void ShowControlsPanel()
-        {
-            ClearSubPanel("HƯỚNG DẪN ĐIỀU KHIỂN");
-            var txt = Label(_subContent, "CtrlTxt", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(820, 520), 18, TextAnchor.UpperLeft, Color.white);
-            txt.text =
-                "• [W A S D] / Cần trái tay cầm: Di chuyển\n" +
-                "• [Shift]: Chạy nhanh Nhẫn giả & Leo vách đá / tường bằng Chakra\n" +
-                "• [Space]: Nhảy / Nhảy kép • Chạy trên mặt nước khi đủ Chakra (hết Chakra tự bơi)\n" +
-                "• [Chuột Trái / J]: Combo 3 đòn • [K]: Đòn nặng • [R]: Ném Kunai\n" +
-                "• [E]: Kỹ năng đặc trưng (Rasengan / Chidori / Anh Hoa Xung Kích / Raikiri)\n" +
-                "• [X / V]: Chiêu cuối • [F]: Đỡ/Parry • [C]: Né Dash • [Q]: Khóa mục tiêu\n" +
-                "• [1 - 4 / Tab]: Đổi nhân vật trong Đội 7\n" +
-                "• [M]: Bản đồ Thế Giới Fog of War & Dịch Chuyển Nhanh\n" +
-                "• [G]: Tương tác NPC • [Esc / I / J / K / P / B]: Menu / Túi đồ / Kỹ năng / Cửa hàng";
         }
 
         GameObject Panel(Transform p, string n, Vector2 amin, Vector2 amax, Vector2 pos, Vector2 sz, Color c)

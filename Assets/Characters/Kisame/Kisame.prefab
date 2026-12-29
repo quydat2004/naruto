@@ -3088,6 +3088,7 @@ GameObject:
   - component: {fileID: 7185571795011170962}
   - component: {fileID: 6852030810550006900}
   - component: {fileID: 1811828144856955729}
+  - component: {fileID: 3005610361502124230}
   m_Layer: 0
   m_Name: Kisame
   m_TagString: Untagged
@@ -3149,7 +3150,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: e23becca0aad9124e86ef3cb0895272e, type: 3}
   m_Controller: {fileID: 9100000, guid: a228363ca6e4dc04a944c2257f67463a, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -3282,6 +3283,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &3005610361502124230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4501216228887709201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &4532255519617829227
 GameObject:
   m_ObjectHideFlags: 0

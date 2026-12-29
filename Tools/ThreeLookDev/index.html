@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naruto Konoha HD — Blender + Three.js LookDev Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ea580c'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%23fff'>火</text></svg>" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: rgba(14, 18, 28, 0.80);
+      --border: rgba(255, 204, 118, 0.22);
+      --gold: #f59e0b;
+      --gold-soft: #fde68a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0b0f1a; color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    #viewport {
+      display: block; width: 100vw; height: 100vh; cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    /* Clean HUD overlay separated from WebGL canvas */
+    .hud-layer {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px;
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand {
+      pointer-events: auto;
+      background: var(--bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    }
+    .badge {
+      background: linear-gradient(135deg, #ea580c, #f59e0b);
+      color: #111; font-weight: 800; font-size: 11px; letter-spacing: 0.08em;
+      padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
+    }
+    .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    #asset-tabs {
+      pointer-events: auto;
+      display: flex; gap: 8px; flex-wrap: wrap;
+      background: var(--bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+    }
+    .pill-btn {
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.08); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(234,88,12,0.92), rgba(245,158,11,0.92));
+      color: #111827; box-shadow: 0 2px 12px rgba(245,158,11,0.35);
+    }
+
+    .right-panel {
+      pointer-events: auto;
+      position: fixed; right: 16px; top: 82px; width: 292px; max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      background: var(--bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.42);
+    }
+    .sec-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--gold-soft); font-weight: 700; margin-bottom: 6px;
+    }
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg-btn, .chip {
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+      color: var(--text); padding: 6px 8px; border-radius: 7px; font-size: 11.5px;
+      font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg-btn:hover, .chip:hover { border-color: var(--gold); background: rgba(245,158,11,0.14); }
+    .seg-btn.active, .chip.active {
+      border-color: var(--gold); background: rgba(245,158,11,0.24); color: #fffbeb;
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; margin-bottom: 5px;
+    }
+    .row span:last-child { color: var(--gold-soft); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] {
+      width: 100%; accent-color: var(--gold); cursor: pointer; margin-bottom: 6px;
+    }
+    select {
+      width: 100%; background: rgba(15, 23, 42, 0.9); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 6px 8px;
+      font-size: 12px; margin-bottom: 8px;
+    }
+    .toggle-row { display: flex; gap: 14px; font-size: 12px; }
+    .toggle-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .action-btn {
+      width: 100%; border: none; border-radius: 9px; padding: 9px;
+      background: linear-gradient(135deg, #ea580c, #f59e0b); color: #111827;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .action-btn:hover { filter: brightness(1.08); }
+
+    .bottom-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    #stats-bar {
+      pointer-events: auto;
+      background: var(--bg); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 14px; font-size: 11.5px; display: flex; gap: 14px;
+      color: var(--muted);
+    }
+    #stats-bar b { color: var(--gold-soft); }
+    .hint {
+      background: var(--bg); border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 10px; padding: 7px 12px; font-size: 11.5px; color: var(--muted);
+    }
+    #loading-pill {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: rgba(14,18,28,0.92); border: 1px solid var(--gold);
+      color: var(--gold-soft); padding: 12px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div class="hud-layer">
+    <div class="top-bar">
+      <div class="brand">
+        <span class="badge">HD LookDev</span>
+        <div>
+          <h1>Naruto Konoha • Blender 5.2 + Three.js 0.188</h1>
+          <small>WebGL2 ACES Filmic • SMAA • CAS Sharpen • UnrealBloom • 2K PBR/Anime</small>
+        </div>
+      </div>
+      <div id="asset-tabs"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="stats-bar">Đang khởi tạo WebGL2...</div>
+      <div class="hint">Chuột trái: Xoay • Chuột phải: Di chuyển • Cuộn chuột: Thu phóng</div>
+    </div>
+  </div>
+
+  <aside class="right-panel">
+    <div>
+      <div class="sec-title">Chế độ Render</div>
+      <div id="mode-tabs" class="seg-grid"></div>
+    </div>
+
+    <div>
+      <div class="sec-title">Góc máy nhanh</div>
+      <div id="cam-presets" class="chip-wrap"></div>
+    </div>
+
+    <div>
+      <div class="sec-title">Bối cảnh Ánh sáng</div>
+      <div id="light-tabs" class="chip-wrap"></div>
+    </div>
+
+    <div>
+      <div class="sec-title">Độ Sắc Nét & Shader</div>
+      <div class="toggle-row" style="margin-bottom: 8px;">
+        <label><input type="checkbox" id="chk-outline" checked /> Viền Anime</label>
+        <label><input type="checkbox" id="chk-turntable" /> Xoay tự động</label>
+      </div>
+      <div class="row"><span>Độ nét CAS Sharpen</span><span id="sharp-val">0.45</span></div>
+      <input type="range" id="sharp-slider" min="0" max="1" step="0.05" value="0.45" />
+
+      <div class="row"><span>Độ nổi Normal Map</span><span id="normal-val">1.00</span></div>
+      <input type="range" id="normal-slider" min="0" max="2" step="0.05" value="1.0" />
+
+      <div class="row"><span>Độ dày Viền Ink</span><span id="outline-val">1.0x</span></div>
+      <input type="range" id="outline-slider" min="0.2" max="2.5" step="0.1" value="1.0" />
+
+      <div class="row"><span>Bloom Đèn lồng</span><span id="bloom-val">0.28</span></div>
+      <input type="range" id="bloom-slider" min="0" max="1.2" step="0.02" value="0.28" />
+
+      <div class="row"><span>Góc Nắng (Azimuth)</span><span id="sun-val">38°</span></div>
+      <input type="range" id="sun-slider" min="-180" max="180" step="2" value="38" />
+    </div>
+
+    <div id="anim-section">
+      <div class="sec-title">Chuyển động (Animation)</div>
+      <select id="anim-select"></select>
+      <div class="row"><span>Tốc độ clip</span><span id="speed-val">1.00x</span></div>
+      <input type="range" id="speed-slider" min="0" max="2" step="0.05" value="1.0" />
+    </div>
+
+    <button id="btn-shot" class="action-btn">Chụp ảnh PNG Sắc Nét</button>
+  </aside>
+
+  <div id="loading-pill">Đang khởi tạo...</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

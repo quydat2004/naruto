@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sáu làng · Đối chiếu đồ họa</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:20px clamp(12px,4vw,70px);max-width:1800px;background:#101824;color:#eff8ff;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(21px,2vw,34px);margin:0;color:#ffda90}
+a{color:#92dffe}nav,footer{margin:15px 0}
+select,button{color:#eff8ff;border:1px solid #53657a;border-radius:7px;background:#1d2f44;padding:8px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#ffda90}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b101b;--split:46%}
+img,input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{cursor:ew-resize;opacity:0}
+figure:focus-within{outline:2px solid #ffda90}
+i{position:absolute;left:var(--split);background:white;top:0;bottom:0;width:2px;box-shadow:0 0 6px #152035}
+i:before{content:"↔";position:absolute;top:50%;transform:translate(-48%,-50%);background:white;border-radius:50%;padding:2px 9px;color:#101824;font-size:22px}
+b{position:absolute;top:12px;left:12px;padding:4px 12px;background:#101824dc;border-radius:6px;font-size:14px}
+b+b{left:auto;right:12px}p{color:#a8bdd0;font-size:14px}label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<header><h1>Sáu làng · Đối chiếu đồ họa</h1><a href="../ArchitectureQA/index.html?updated">Xem kiến trúc ↗</a></header>
+<nav>
+<label><button id="prev" aria-label="Ảnh trước">‹</button><select id="scene" aria-label="Cảnh"></select><button id="next" aria-label="Ảnh kế">›</button></label>
+<label>Bản mới <select id="mode"><option value="After">Trung bình · 86%</option><option value="Native">Cao · 100%</option><option value="High">Cao · 150%</option></select></label>
+</nav>
+<figure id="frame">
+<img id="fresh" alt="Bản cập nhật"><img id="old" alt="Trước cập nhật">
+<i></i><b>Trước · 86%</b><b id="right"></b><input type="range" min="0" max="100" value="46" aria-label="Tỉ lệ ảnh cũ">
+</figure>
+<footer><a id="leftlink" target="_blank" rel="noopener">Mở ảnh cũ 1080p</a><span>Kéo vạch trắng để so sánh</span><a id="rightlink" target="_blank" rel="noopener">Mở ảnh mới 1080p</a></footer>
+<p>Ảnh chụp từ camera Unity trong bản Windows. Chọn Trung bình để giữ cùng tỉ lệ kết xuất. Ở mức Cao, độ phân giải nội bộ và chất lượng bóng cũng thay đổi. Các hạt khói, lá và pha sóng có thể khác nhau giữa hai lần chạy.</p>
+<script>
+const el=id=>document.getElementById(id), scene=el("scene"), mode=el("mode");
+for(const [file,name] of [["Naruto_E_13","Rasengan · Tụ lực"],["Naruto_E_20","Rasengan · Giải phóng"],["Naruto_E_27","Rasengan · Gió xoáy"],["Naruto_E_34","Rasengan · Dư âm"],["Naruto_Q_06","Phân thân · Kết ấn"],["Naruto_Q_13","Phân thân · Xuất hiện"],["Naruto_Q_20","Phân thân · Tản khói"],["Naruto_Q_27","Phân thân · Đội hình"],["Academy","Học viện"],["River","Cầu qua sông"]])scene.add(new Option(name,file));
+function show(){
+ const file=scene.value+".png";
+ el("old").src=el("leftlink").href="Before/"+file;
+ el("fresh").src=el("rightlink").href=mode.value+"/"+file;
+ el("right").textContent="Sau · "+mode.selectedOptions[0].textContent.split(" · ")[1];
+}
+scene.onchange=mode.onchange=show;
+for(const [id,step] of [["prev",-1],["next",1]])el(id).onclick=()=>{scene.selectedIndex=(scene.selectedIndex+step+scene.length)%scene.length;show()};
+document.querySelector("input").oninput=e=>el("frame").style.setProperty("--split",e.target.value+"%");
+show();
+</script>
+</html>

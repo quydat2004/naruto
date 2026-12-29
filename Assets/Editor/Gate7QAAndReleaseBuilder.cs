@@ -14,7 +14,7 @@ namespace NarutoGame.EditorTools
 {
     /// <summary>
     /// Gate 7 Automated Project QA Auditor & Final Standalone Windows64 Release Builder:
-    ///   - Audits scenes (MainMenu & OpenWorld_Shinobi), AudioListeners, pink/missing shaders,
+    ///   - Audits the six-village scene, AudioListeners, pink/missing shaders,
     ///     missing textures, missing scripts, 49 cast prefabs, and 574 streaming world chunks
     ///   - Configures Product Name, Version 1.0.0, Original Game Icon & clean shadow bias
     ///   - Builds final optimized Release executable: Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe
@@ -64,28 +64,7 @@ namespace NarutoGame.EditorTools
                 PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Standalone, new[] { iconTex, iconTex, iconTex, iconTex, iconTex, iconTex, iconTex });
             }
 
-            // Polish MainMenu sun shadow bias so zero shadow acne appears at sunset angle
-            var menuScene = EditorSceneManager.OpenScene(Gate6FullGameBuilder.MainMenuScenePath, OpenSceneMode.Single);
-            foreach (var light in UnityEngine.Object.FindObjectsOfType<Light>())
-            {
-                if (light.type == LightType.Directional)
-                {
-                    light.shadowBias = 0.08f;
-                    light.shadowNormalBias = 0.65f;
-                }
-            }
-            EditorSceneManager.SaveScene(menuScene);
-
-            // Repair any stale missing MonoBehaviour on OpenWorld_Shinobi (e.g. DialogueRunner filename sync)
-            var worldScene = EditorSceneManager.OpenScene(Gate3OpenWorldBuilder.OpenWorldScenePath, OpenSceneMode.Single);
-            foreach (var go in UnityEngine.Object.FindObjectsOfType<GameObject>(true))
-                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
-            var drGo = GameObject.Find("DialogueRunner") ?? new GameObject("DialogueRunner");
-            if (drGo.GetComponent<NarutoGame.Dialogue.DialogueRunner>() == null)
-                drGo.AddComponent<NarutoGame.Dialogue.DialogueRunner>();
-            EditorSceneManager.SaveScene(worldScene);
-
-            // Ensure Scene 0 = MainMenu, Scene 1 = OpenWorld_Shinobi
+            // The six-village scene contains its own main menu.
             Gate6FullGameBuilder.ConfigurePrimaryBuildScenes();
             AssetDatabase.SaveAssets();
         }
@@ -113,8 +92,7 @@ namespace NarutoGame.EditorTools
                 }
             }
 
-            // 2. Audit MainMenu & OpenWorld_Shinobi scenes
-            string[] scenes = { Gate6FullGameBuilder.MainMenuScenePath, Gate3OpenWorldBuilder.OpenWorldScenePath };
+            string[] scenes = { VerticalSliceSceneBuilder.ScenePath };
             foreach (var sp in scenes)
             {
                 var sc = EditorSceneManager.OpenScene(sp, OpenSceneMode.Single);
@@ -179,7 +157,7 @@ namespace NarutoGame.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(ReleaseExePath));
             var opts = new BuildPlayerOptions
             {
-                scenes = new[] { Gate6FullGameBuilder.MainMenuScenePath, Gate3OpenWorldBuilder.OpenWorldScenePath },
+                scenes = new[] { VerticalSliceSceneBuilder.ScenePath },
                 locationPathName = ReleaseExePath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None // True optimized Release Build (no Development watermark!)

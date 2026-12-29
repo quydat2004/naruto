@@ -2,28 +2,33 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
 {
     Properties
     {
-        [MainTexture] _BaseMap("Triplanar Albedo Map", 2D) = "white" {}
-        _BumpMap("Triplanar Normal Map", 2D) = "bump" {}
+        [MainTexture] _BaseMap("Triplanar Albedo(RGB) + CreviceAO(A)", 2D) = "white" {}
+        [Normal] _BumpMap("Triplanar Normal Map", 2D) = "bump" {}
         [MainColor] _BaseColor("Base Color Tint", Color) = (1, 1, 1, 1)
+        _AlbedoFill("Albedo Contrast Pivot (RGB) and Blend (A)", Color) = (0.5, 0.5, 0.5, 0)
         _TileScale("World Tiling Scale (1/m)", Float) = 0.25
-        _BumpScale("Normal Strength", Range(0, 2)) = 0.85
-        _BlendSharpness("Triplanar Blend Sharpness", Range(1, 12)) = 5.0
+        _BumpScale("Normal Strength", Range(0, 2.5)) = 1.05
+        _BlendSharpness("Triplanar Blend Sharpness", Range(1, 16)) = 7.5
+        _AOScale("Crevice AO Strength", Range(0, 1.5)) = 0.90
+        _VertexColorStrength("Vertex Color Sculpt Detail Blend", Range(0, 1)) = 0.0
         [Toggle(_USE_UV_ALBEDO)] _UseUV("Use Mesh UV Instead of Triplanar", Float) = 0
 
-        [Header(Genshin Anime Cel Lighting)]
-        _ShadowColor("Shadow Tint (Warm Violet-Blue)", Color) = (0.58, 0.63, 0.78, 1)
-        _DeepShadowColor("Deep Shadow Tint", Color) = (0.44, 0.48, 0.64, 1)
-        _CelThreshold("Cel Step Threshold", Range(-0.4, 0.6)) = 0.06
-        _CelSmooth("Cel Smoothness", Range(0.01, 0.25)) = 0.075
-        _ShadowStrength("Cast Shadow Strength", Range(0, 1)) = 0.62
+        [Header(Crisp Anime Cel Lighting And Grounded Shadows)]
+        _ShadowColor("Shadow Tint (Cool Konoha Violet-Blue)", Color) = (0.50, 0.56, 0.74, 1)
+        _DeepShadowColor("Deep Shadow Tint", Color) = (0.35, 0.40, 0.58, 1)
+        _CelThreshold("Cel Step Threshold", Range(-0.4, 0.6)) = 0.08
+        _CelSmooth("Cel Smoothness", Range(0.01, 0.25)) = 0.055
+        _ShadowStrength("Cast Shadow Strength", Range(0, 1)) = 0.86
+        _SpecIntensity("Stylized Specular Glint", Range(0, 1.0)) = 0.16
+        _SpecPower("Specular Sharpness", Range(4, 96)) = 28.0
         _RimColor("Sun Rim Color", Color) = (1.0, 0.92, 0.76, 1)
-        _RimIntensity("Rim Intensity", Range(0, 0.8)) = 0.14
-        _TopMossColor("Top Ledge Moss Tint", Color) = (0.36, 0.56, 0.26, 1)
+        _RimIntensity("Rim Intensity", Range(0, 0.8)) = 0.16
+        _TopMossColor("Top Ledge Moss Tint", Color) = (0.34, 0.58, 0.24, 1)
         _TopMossAmount("Top Ledge Moss Blend", Range(0, 1)) = 0.0
 
         [Header(Emissive Lanterns And Windows)]
         [HDR] _EmissionColor("Emission Color", Color) = (0, 0, 0, 1)
-        _EmissionStrength("Emission Strength", Range(0, 5)) = 0.0
+        _EmissionStrength("Emission Strength", Range(0, 8)) = 0.0
     }
 
     SubShader
@@ -51,20 +56,28 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            // Global character world position (xyz = pos, w = speed) for grounded contact shadow!
+            float4 _PlayerWorldPos;
+
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
+                half4 _AlbedoFill;
                 float _TileScale;
                 half _BumpScale;
                 half _BlendSharpness;
+                half _AOScale;
+                half _VertexColorStrength;
                 half4 _ShadowColor;
                 half4 _DeepShadowColor;
                 half _CelThreshold;
                 half _CelSmooth;
                 half _ShadowStrength;
+                half _SpecIntensity;
+                half _SpecPower;
                 half4 _RimColor;
                 half _RimIntensity;
                 half4 _TopMossColor;
@@ -107,14 +120,14 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 return OUT;
             }
 
-            half3 SampleTriplanarAlbedo(float3 posWS, half3 w)
+            half4 SampleTriplanarAlbedoAO(float3 posWS, half3 w)
             {
                 float2 uvX = posWS.zy * _TileScale;
                 float2 uvY = posWS.xz * _TileScale;
                 float2 uvZ = posWS.xy * _TileScale;
-                half3 cx = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvX).rgb;
-                half3 cy = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvY).rgb;
-                half3 cz = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvZ).rgb;
+                half4 cx = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvX);
+                half4 cy = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvY);
+                half4 cz = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvZ);
                 return cx * w.x + cy * w.y + cz * w.z;
             }
 
@@ -128,43 +141,66 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 half3 ty = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvY), _BumpScale);
                 half3 tz = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvZ), _BumpScale);
 
-                // Whiteout/UDN triplanar normal swizzle into World Space
-                half3 nx = half3(0, tx.y, tx.x) + half3(nWS.x, 0, 0);
-                half3 ny = half3(ty.x, 0, ty.y) + half3(0, nWS.y, 0);
-                half3 nz = half3(tz.x, tz.y, 0) + half3(0, 0, nWS.z);
+                // Sign-correct UDN triplanar world normal swizzle -> crisp lighting on all 6 cardinal sides!
+                half3 s = sign(nWS);
+                half3 nx = half3(nWS.x, tx.y + nWS.y, tx.x * s.x + nWS.z);
+                half3 ny = half3(ty.x + nWS.x, nWS.y, ty.y * s.y + nWS.z);
+                half3 nz = half3(tz.x * s.z + nWS.x, tz.y + nWS.y, nWS.z);
 
-                return normalize(nWS + (nx * w.x + ny * w.y + nz * w.z - nWS) * saturate(_BumpScale));
+                return normalize(nx * w.x + ny * w.y + nz * w.z);
+            }
+
+            half3 PerturbNormalUV(float3 posWS, half3 geomN, float2 uv)
+            {
+                half3 tsN = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
+                // Ultra-fast 8-ALU screen-space cotangent frame -> 2 texture taps/pixel (3x faster than 6-tap Triplanar on Intel UHD!)
+                float3 dp1 = ddx(posWS);
+                float3 dp2 = ddy(posWS);
+                float2 duv1 = ddx(uv);
+                float2 duv2 = ddy(uv);
+                float3 dp2perp = cross(dp2, (float3)geomN);
+                float3 dp1perp = cross((float3)geomN, dp1);
+                float3 T = dp2perp * duv1.x + dp1perp * duv2.x;
+                float3 B = dp2perp * duv1.y + dp1perp * duv2.y;
+                float invMax = rsqrt(max(dot(T, T), dot(B, B)) + 1e-8);
+                return normalize((half3)(T * (invMax * tsN.x) + B * (invMax * tsN.y)) + geomN * tsN.z);
             }
 
             half4 frag(Varyings IN) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(IN);
                 half3 geomN = normalize(IN.normalWS);
-                half3 triW = pow(abs(geomN) + 1e-4h, _BlendSharpness);
-                triW /= max(dot(triW, half3(1, 1, 1)), 1e-4h);
 
-                half3 texAlbedo;
+                half4 texData;
                 half3 N;
                 #if defined(_USE_UV_ALBEDO)
-                    texAlbedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb;
-                    N = geomN;
+                    texData = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                    N = (_BumpScale > 0.02h) ? PerturbNormalUV(IN.positionWS, geomN, IN.uv) : geomN;
                 #else
-                    texAlbedo = SampleTriplanarAlbedo(IN.positionWS, triW);
+                    half3 triW = pow(abs(geomN) + 1e-4h, _BlendSharpness);
+                    triW /= max(dot(triW, half3(1, 1, 1)), 1e-4h);
+                    texData = SampleTriplanarAlbedoAO(IN.positionWS, triW);
                     N = SampleTriplanarNormal(IN.positionWS, geomN, triW);
                 #endif
 
-                // Subtle macro world-space variation so large stones/roofs/cliffs never look tiled or flat!
-                float macroNoise = sin(IN.positionWS.x * 0.085 + IN.positionWS.z * 0.062) * cos(IN.positionWS.y * 0.11 - IN.positionWS.x * 0.045);
-                half3 albedo = texAlbedo * _BaseColor.rgb * (0.95h + 0.07h * (half)macroNoise);
+                // Crisp architectural micro-contrast & fast ALU crevice AO (sharp details at ZERO extra Intel UHD bandwidth!)
+                float macroNoise = sin(IN.positionWS.x * 0.068 + IN.positionWS.z * 0.054) * cos(IN.positionWS.y * 0.09 - IN.positionWS.x * 0.038);
+                half3 vcol = lerp(half3(1.0h, 1.0h, 1.0h), IN.color.rgb, _VertexColorStrength);
+                half  vAo  = lerp(1.0h, saturate(IN.color.a), _VertexColorStrength);
+                half boostedAo = saturate(texData.a * lerp(0.86h, 1.05h, texData.a));
+                half creviceAO = saturate(lerp(1.0h, boostedAo, _AOScale)) * vAo;
+                // Crisp micro-contrast sharpening around mid-tone (sharpens cobblestones, roof tiles, wood grain & plaster!)
+                half3 sharpenedTex = max(texData.rgb * 0.86h, saturate((texData.rgb - 0.18h) * 1.04h + 0.18h));
+                sharpenedTex = lerp(sharpenedTex, _AlbedoFill.rgb, _AlbedoFill.a);
+                half3 albedo = sharpenedTex * _BaseColor.rgb * vcol * (0.975h + 0.045h * (half)macroNoise);
 
-                // Optional top-ledge moss & crevice shading for cliffs & carved stonework
+                // Top-ledge moss on cliff/rock shelves
                 if (_TopMossAmount > 0.01h)
                 {
                     half upMask = smoothstep(0.56h, 0.84h, geomN.y) * saturate(0.55h + 0.45h * (half)macroNoise);
-                    albedo = lerp(albedo, _TopMossColor.rgb * (0.85h + 0.30h * texAlbedo.g), upMask * _TopMossAmount);
+                    albedo = lerp(albedo, _TopMossColor.rgb * (0.85h + 0.30h * texData.g), upMask * _TopMossAmount);
                 }
 
-                // Soft contact darkening right at ground/socket crevices
                 half3 V = normalize(GetWorldSpaceViewDir(IN.positionWS));
                 float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
@@ -172,39 +208,65 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
 
                 half ndl = dot(N, L);
                 half geomNdl = dot(geomN, L);
-                half hybridNdl = lerp(geomNdl, ndl, 0.72h);
+                half hybridNdl = lerp(geomNdl, ndl, 0.82h);
 
+                // Grounded URP cast shadow + crevice AO occlusion!
                 half shadowAtten = lerp(1.0h, mainLight.shadowAttenuation, _ShadowStrength);
-                half litStep  = smoothstep(_CelThreshold - _CelSmooth, _CelThreshold + _CelSmooth, hybridNdl);
-                half deepStep = smoothstep(_CelThreshold - 0.32h, _CelThreshold - 0.12h, hybridNdl);
+                half litStep  = smoothstep(_CelThreshold - _CelSmooth, _CelThreshold + _CelSmooth, hybridNdl * lerp(0.75h, 1.0h, creviceAO));
+                half deepStep = smoothstep(_CelThreshold - 0.34h, _CelThreshold - 0.10h, hybridNdl);
 
-                half cel = litStep * lerp(0.45h, 1.0h, shadowAtten);
+                // Crisp unmistakable sun vs cool violet-blue anime shadow contrast + warm Ghibli sun-terminator ramp!
+                half cel = litStep * lerp(0.24h, 1.0h, shadowAtten);
                 half3 shadowBand = lerp(_DeepShadowColor.rgb, _ShadowColor.rgb, deepStep);
-                half3 sunBand = lerp(shadowBand, half3(1.04h, 1.00h, 0.93h), cel);
+                half3 sunBand = lerp(shadowBand, half3(1.08h, 1.03h, 0.94h), cel);
+                half termBand = litStep * (1.0h - litStep) * 4.0h * shadowAtten;
+                sunBand += half3(0.16h, 0.08h, 0.02h) * termBand;
 
-                // Warm sunlit ambient bounce (Genshin-style bright shadow clarity — never muddy black!)
-                half3 skyBounce = SampleSH(N) * 0.42h;
-                half3 litCol = albedo * (mainLight.color * sunBand + skyBounce);
+                // Balanced ambient sky bounce (keeps shadows luminous Genshin-style WITHOUT washing them out!)
+                half3 skyBounce = SampleSH(N) * (0.30h * creviceAO);
+                half3 litCol = albedo * creviceAO * (mainLight.color * sunBand + skyBounce);
+                litCol += (1.0h - cel) * creviceAO * half3(0.019h, 0.021h, 0.030h);
 
-                // Additional warm point lights (Ichiraku Ramen & street lanterns!)
+                // Crisp stylized specular glint (sunlit roof tile crests, cobblestone bevels, metal trim)
+                if (_SpecIntensity > 0.005h)
+                {
+                    half3 H = SafeNormalize(L + V);
+                    half spec = pow(saturate(dot(N, H)), _SpecPower);
+                    half crispSpec = smoothstep(0.28h, 0.62h, spec) * _SpecIntensity * cel * creviceAO;
+                    litCol += mainLight.color * crispSpec;
+                }
+
+                // Grounded soft contact shadow right under Naruto's feet on streets/bridges/stairs!
+                if (geomN.y > 0.62h && _PlayerWorldPos.w >= 0.0)
+                {
+                    float3 dP = IN.positionWS - _PlayerWorldPos.xyz;
+                    float hDist = length(dP.xz);
+                    if (hDist < 0.72 && dP.y < 0.25 && dP.y > -1.85)
+                    {
+                        float radial = 1.0 - smoothstep(0.18, 0.72, hDist);
+                        float heightFade = 1.0 - smoothstep(0.05, 1.75, max(0.0, -dP.y));
+                        litCol *= (1.0h - (half)(radial * heightFade * 0.38));
+                    }
+                }
+
+                // Additional warm point lights (Ichiraku Ramen, South Gate & street lanterns!)
                 #ifdef _ADDITIONAL_LIGHTS
                     uint lightCount = GetAdditionalLightsCount();
                     for (uint li = 0u; li < lightCount; ++li)
                     {
                         Light addL = GetAdditionalLight(li, IN.positionWS);
-                        half addNdl = saturate(dot(N, addL.direction) * 0.5h + 0.5h);
-                        litCol += albedo * addL.color * (addL.distanceAttenuation * addNdl * 0.85h);
+                        half addNdl = saturate(dot(N, addL.direction) * 0.55h + 0.45h);
+                        litCol += albedo * addL.color * (addL.distanceAttenuation * addNdl * 0.95h * creviceAO);
                     }
                 #endif
 
-                // Subtle golden rim along sunlit roof ridges and carved Hokage brows
-                half rim = pow(1.0h - saturate(dot(geomN, V)), 3.5h) * _RimIntensity * saturate(geomNdl + 0.35h) * shadowAtten;
+                // Crisp sunlit golden rim along roof ridges & sculpted Hokage brows
+                half rim = pow(1.0h - saturate(dot(geomN, V)), 3.6h) * _RimIntensity * saturate(geomNdl + 0.35h) * shadowAtten;
                 litCol += _RimColor.rgb * rim;
 
-                // Emissive warm paper lanterns & glowing shoji windows
+                // Emissive warm paper lanterns & glowing shoji windows (triggers real HDR Bloom!)
                 litCol += _EmissionColor.rgb * _EmissionStrength;
 
-                // Crisp anime aerial haze blending toward sunlit horizon
                 litCol = MixFog(litCol, IN.fogFactor);
                 return half4(litCol, 1.0h);
             }

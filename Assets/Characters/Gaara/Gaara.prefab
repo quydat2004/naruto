@@ -2623,6 +2623,7 @@ GameObject:
   - component: {fileID: 3303631261111675976}
   - component: {fileID: 7813096337576677038}
   - component: {fileID: 5336283242644666952}
+  - component: {fileID: 7492300368584152241}
   m_Layer: 0
   m_Name: Gaara
   m_TagString: Untagged
@@ -2678,7 +2679,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 1184f26557c75cb42a30d778c5c0558c, type: 3}
   m_Controller: {fileID: 9100000, guid: 17070b3f1550a8b4eb56fa27da882aee, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -2799,6 +2800,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &7492300368584152241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4937773655334215929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &4994621087596140965
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VS_Mat_Iwa_Ground
+  m_Shader: {fileID: 4800000, guid: c9d81983f4fde1f4f99549e43b570b7b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _USE_UV_ALBEDO
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: e77ee2b8871f1d845bd3d012553f01be, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: c44efc97a124bf84eb0c4eea7f6e0610, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOScale: 1.05
+    - _BlendSharpness: 7.5
+    - _BumpScale: 1.25
+    - _CelSmooth: 0.055
+    - _CelThreshold: 0.08
+    - _EmissionStrength: 0
+    - _RimIntensity: 0.16
+    - _ShadowStrength: 0.86
+    - _SpecIntensity: 0.18
+    - _SpecPower: 28
+    - _TileScale: 0.3
+    - _TopMossAmount: 0
+    - _UseUV: 1
+    - _VertexColorStrength: 0
+    m_Colors:
+    - _BaseColor: {r: 0.74, g: 0.56, b: 0.42, a: 1}
+    - _DeepShadowColor: {r: 0.34999996, g: 0.39999998, b: 0.58, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 1, g: 0.92, b: 0.76, a: 1}
+    - _ShadowColor: {r: 0.5, g: 0.56, b: 0.74, a: 1}
+    - _TopMossColor: {r: 0.34, g: 0.58, b: 0.24, a: 1}
+  m_BuildTextureStacks: []

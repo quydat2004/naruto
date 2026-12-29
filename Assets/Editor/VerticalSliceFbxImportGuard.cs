@@ -11,10 +11,12 @@ namespace NarutoGame.EditorTools
     {
         void OnPreprocessModel()
         {
-            if (assetPath.Contains("VerticalSlice/Konoha/VS_Konoha_"))
+            bool architecture = assetPath.EndsWith("/Architecture/VillageArchitecture.fbx");
+            if (architecture || assetPath.Contains("VerticalSlice/Konoha/VS_Konoha_"))
             {
                 var mi = assetImporter as ModelImporter;
                 if (mi == null) return;
+                if (architecture) mi.materialImportMode = ModelImporterMaterialImportMode.None;
                 mi.importTangents = ModelImporterTangents.None;
                 mi.importAnimation = false;
                 mi.importCameras = false;

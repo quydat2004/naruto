@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
+using NarutoGame.Animation;
 using NarutoGame.Characters;
 using NarutoGame.Combat;
 using NarutoGame.Party;
 using NarutoGame.Player;
+using NarutoGame.VerticalSlice;
 using NarutoGame.VFX;
 using NarutoGame.World;
 using UnityEngine;
@@ -59,7 +61,9 @@ namespace NarutoGame.Enemies
 
         [Header("Runtime")]
         public EnemyAIState aiState = EnemyAIState.Patrol;
-        public ChakraElement ActiveElementAura { get; private set; }
+        // SpawnEnemy assigns element after Awake. A hit overrides it for six seconds.
+        public ChakraElement ActiveElementAura => _auraTimer > 0f ? _hitElement : element;
+        ChakraElement _hitElement;
         public bool IsEnragedPhase2 { get; private set; }
 
         public Transform TargetTransform => transform;
@@ -74,12 +78,17 @@ namespace NarutoGame.Enemies
         float _specialTimer;
         float _staggerTimer;
         float _auraTimer;
-        float _recoilTimer;
-        Vector3 _recoilAxis;
-        float _recoilStrength;
+        Vector3 _knockbackVel;
         bool _telegraphRunning;
+        bool _meleeWindupRunning;
+        Coroutine _meleeWindupCoroutine;
         Animator _animator;
+        ShinobiAnimationRigController _rigController;
+        NarutoHeroController _heroController;
+        float _lastFrameSpeed;
+        float _lastFrameTurnRate;
         float _difficultyMult = 1.0f;
+        readonly RaycastHit[] _wallHits = new RaycastHit[12];
 
         public static float GlobalDifficultyMultiplier = 1.0f; // Easy=0.75, Normal=1.0, Hard=1.45
 
@@ -88,6 +97,8 @@ namespace NarutoGame.Enemies
             _homePos = transform.position;
             _patrolPoint = _homePos;
             _animator = GetComponentInChildren<Animator>();
+            _rigController = GetComponent<ShinobiAnimationRigController>() ?? GetComponentInChildren<ShinobiAnimationRigController>();
+            _heroController = GetComponent<NarutoHeroController>() ?? GetComponentInChildren<NarutoHeroController>();
             _difficultyMult = GlobalDifficultyMultiplier;
             maxHp *= _difficultyMult;
             currentHp = maxHp;
@@ -106,7 +117,7 @@ namespace NarutoGame.Enemies
 
         void Update()
         {
-            if (!IsAlive) return;
+            if (!IsAlive || Time.deltaTime <= 0f) return;
 
             CombatController.Instance?.RegisterTarget(this);
 
@@ -115,31 +126,45 @@ namespace NarutoGame.Enemies
             if (_specialTimer > 0f) _specialTimer -= dt;
             if (_auraTimer > 0f) _auraTimer -= dt;
 
-            // Smooth physical directional hit-recoil tilt & upright spring recovery!
-            if (_recoilTimer > 0f)
+            // Grounded CapsuleCast wall-checked knockback slide (ZERO wall clipping, ZERO bowling-pin tipping!)
+            if (_knockbackVel.sqrMagnitude > 0.01f)
             {
-                _recoilTimer -= dt;
-                float u = Mathf.Clamp01(_recoilTimer / 0.24f);
-                float deg = Mathf.Sin(u * Mathf.PI) * _recoilStrength;
-                Vector3 e = transform.eulerAngles;
-                transform.rotation = Quaternion.Euler(0f, e.y, 0f) * Quaternion.AngleAxis(deg, _recoilAxis);
-            }
-            else
-            {
-                Vector3 e = transform.eulerAngles;
-                if (Mathf.Abs(Mathf.DeltaAngle(e.x, 0f)) > 0.5f || Mathf.Abs(Mathf.DeltaAngle(e.z, 0f)) > 0.5f)
-                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, e.y, 0f), dt * 14f);
+                Vector3 kbStep = _knockbackVel * dt;
+                float kbDist = kbStep.magnitude;
+                if (kbDist > 0.001f)
+                {
+                    Vector3 kbDir = kbStep / kbDist;
+                    if (!HitsStaticWallCapsule(kbDir, kbDist + 0.08f, out _))
+                        transform.position = SnapGround(transform.position + kbStep);
+                    else
+                        _knockbackVel = Vector3.zero;
+                }
+                _knockbackVel = Vector3.MoveTowards(_knockbackVel, Vector3.zero, 18f * dt);
             }
 
             if (_staggerTimer > 0f)
             {
                 _staggerTimer -= dt;
                 aiState = EnemyAIState.Staggered;
+                _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
                 return;
             }
 
+            if (_meleeWindupRunning)
+            {
+                _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
+                return;
+            }
+
+            _lastFrameSpeed = 0f;
+            _lastFrameTurnRate = 0f;
+
             Transform player = GetActivePlayerTransform();
-            if (player == null) return;
+            if (player == null)
+            {
+                _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
+                return;
+            }
 
             float distToPlayer = Vector3.Distance(transform.position, player.position);
             float distFromHome = Vector3.Distance(transform.position, _homePos);
@@ -167,7 +192,7 @@ namespace NarutoGame.Enemies
                 if (_attackTimer <= 0f)
                     ExecuteAttack(player);
             }
-            else if (distToPlayer <= detectRange || currentHp < maxHp * 0.99f)
+            else if (distToPlayer <= detectRange || (currentHp < maxHp * 0.99f && distToPlayer <= Mathf.Max(55f, detectRange * 1.5f)))
             {
                 aiState = EnemyAIState.Chase;
                 MoveToward(player.position, moveSpeed, dt);
@@ -187,13 +212,85 @@ namespace NarutoGame.Enemies
                 }
                 MoveToward(_patrolPoint, moveSpeed * 0.45f, dt);
             }
+
+            // Always feed exact physical planar velocity & turn rate to Humanoid BlendTree + Foot IK (ZERO sliding!)
+            _rigController?.FeedLocomotionTelemetry(_lastFrameSpeed, 0f, true, _lastFrameTurnRate);
         }
 
         void ExecuteAttack(Transform player)
         {
-            _attackTimer = tier == EnemyTier.StoryBoss ? 1.35f : 1.75f;
-            AnimeVFXLibrary.Instance?.PlaySlashArc(transform.position + Vector3.up * 1.0f + transform.forward * 0.5f,
-                transform.rotation, 1.8f, AnimeVFXLibrary.FromElement(element), false);
+            if (_meleeWindupRunning) return;
+            _attackTimer = tier == EnemyTier.StoryBoss ? 1.45f : 1.85f;
+            _meleeWindupCoroutine = StartCoroutine(ExecuteMeleeWindupRoutine(player));
+        }
+
+        IEnumerator ExecuteMeleeWindupRoutine(Transform player)
+        {
+            _meleeWindupRunning = true;
+            float contactAt = Time.time + .28f;
+            Vector3 origin = transform.position;
+            // Readable 0.28s melee telegraph glint so player can genuinely react with Dodge [C] or Perfect Parry [T/Ctrl]!
+            AnimeVFXLibrary.Instance?.PlayParrySpark(transform.position + Vector3.up * 1.28f + transform.forward * 0.45f, perfect: false);
+            if (_heroController != null)
+            {
+                string[] combos = { "Combo1", "Combo2", "Combo3" };
+                int index = UnityEngine.Random.Range(0, combos.Length);
+                if (_heroController.Motion == null)
+                    _heroController.PlayAction(combos[index], 0.06f);
+                else
+                {
+                    // Commit to a short step in the original direction. Dodging cannot tow the rival.
+                    float startAt = contactAt - ActionMotion.Contact(index + 1);
+                    Vector3 gap = Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up);
+                    Vector3 direction = gap.normalized;
+                    bool guarding = NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.IsGuarding;
+                    float reach = (guarding ? 1.23f : 1.0f) + (index == 2 ? .12f : 0);
+                    float distance = Mathf.Clamp(gap.magnitude - reach, 0, 1.48f);
+                    float travelled = 0;
+                    bool blocked = false;
+                    bool started = false;
+                    while (Time.time < contactAt)
+                    {
+                        yield return null;
+                        if (!IsAlive || !player) break;
+                        if (!started && Time.time >= startAt)
+                        {
+                            _heroController.PlayAction(combos[index], .06f);
+                            started = true;
+                        }
+                        FaceTarget(transform.position + direction, Time.deltaTime);
+                        if (blocked) continue;
+                        float target = distance * Mathf.SmoothStep(0, 1, 1 - (contactAt - Time.time) / .218f);
+                        float separation = Vector3.Distance(transform.position, player.position);
+                        float step = Mathf.Min(target - travelled, separation - .94f);
+                        if (step <= .001f) continue;
+                        if (HitsStaticWallCapsule(direction, step + .14f, out _)) { blocked = true; continue; }
+                        var next = SnapGround(transform.position + direction * step);
+                        if (Mathf.Abs(next.y - transform.position.y) > .32f) { blocked = true; continue; }
+                        transform.position = next;
+                        travelled += step;
+                    }
+                }
+            }
+            else if (_animator != null && _animator.HasState(0, Animator.StringToHash("Base Layer.Attack")))
+            {
+                _animator.CrossFadeInFixedTime("Base Layer.Attack", 0.08f, 0);
+            }
+
+            while (Time.time < contactAt) yield return null;
+            _meleeWindupRunning = false;
+            _meleeWindupCoroutine = null;
+            if (!IsAlive || _staggerTimer > 0f) yield break;
+
+            AnimeVFXLibrary.Instance?.PlaySlashArc(transform.position + Vector3.up * 1.05f + transform.forward * 0.55f,
+                transform.rotation, 1.9f, AnimeVFXLibrary.FromElement(element), false);
+
+            if (player == null || Vector3.Distance(origin, player.position) > attackRange + .75f) yield break;
+            if (_heroController != null && _heroController.Motion != null)
+            {
+                var remaining = Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up);
+                if (HitsStaticWallCapsule(remaining.normalized, remaining.magnitude, out _)) yield break;
+            }
             DeliverDamageToPlayer(attackPower);
         }
 
@@ -230,20 +327,22 @@ namespace NarutoGame.Enemies
                 }
                 if (pc.IsGuarding)
                 {
+                    Vector3 contact = pc.ActiveActor.position + Vector3.up * 1.16f + pc.ActiveActor.forward * .49f;
                     bool perfectParry = (Time.time - pc.LastParryTime) <= 0.35f;
                     if (perfectParry)
                     {
                         _staggerTimer = 1.25f;
-                        CombatController.Instance?.TriggerPerfectDefenseFeedback(isParry: true, pc.ActiveActor.position + Vector3.up * 1.2f);
+                        PartyManager.Instance?.ActiveMember?.heroController?.Motion?.Brace(true);
+                        CombatController.Instance?.TriggerPerfectDefenseFeedback(isParry: true, contact);
                         ApplyHit(attackPower * 0.75f, ChakraElement.Taijutsu, -transform.forward, true);
                         return;
                     }
-                    AnimeVFXLibrary.Instance?.PlayParrySpark(pc.ActiveActor.position + Vector3.up * 1.15f, perfect: false);
+                    AnimeVFXLibrary.Instance?.PlayParrySpark(contact, perfect: false);
                     rawDmg *= 0.25f;
                 }
             }
 
-            PartyManager.Instance?.ApplyDamageToActive(rawDmg);
+            PartyManager.Instance?.ApplyDamageToActive(rawDmg, pc != null && pc.IsGuarding);
         }
 
         public void TakeDamage(float dmg)
@@ -255,25 +354,31 @@ namespace NarutoGame.Enemies
         {
             if (!IsAlive) return;
             currentHp = Mathf.Max(0f, currentHp - Mathf.Max(4f, rawDamage));
-            ActiveElementAura = attackElement;
+            _hitElement = attackElement;
             _auraTimer = 6.0f;
-
-            // Directional impact recoil (tilts away from strike direction so hits feel genuinely weighty!)
-            Vector3 localHit = transform.InverseTransformDirection(hitDirection.sqrMagnitude > 0.01f ? hitDirection.normalized : -transform.forward);
-            _recoilAxis = Vector3.Cross(Vector3.up, localHit).normalized;
-            if (_recoilAxis.sqrMagnitude < 0.01f) _recoilAxis = Vector3.right;
-            _recoilStrength = heavyStagger ? 22f : 11f;
-            _recoilTimer = 0.24f;
 
             if (heavyStagger && tier != EnemyTier.StoryBoss)
                 _staggerTimer = 0.55f;
             else if (heavyStagger)
                 _staggerTimer = 0.22f;
 
+            // Cancel enemy melee wind-up cleanly if staggered by heavy strike!
+            if (heavyStagger && _meleeWindupCoroutine != null)
+            {
+                StopCoroutine(_meleeWindupCoroutine);
+                _meleeWindupCoroutine = null;
+                _meleeWindupRunning = false;
+            }
+
+            if (_heroController != null)
+                _heroController.PlayAction("Hit", 0.05f);
+            else if (_animator != null && _animator.HasState(0, Animator.StringToHash("Base Layer.Hit")))
+                _animator.CrossFadeInFixedTime("Base Layer.Hit", 0.06f, 0);
+
             if (hitDirection.sqrMagnitude > 0.01f)
             {
-                Vector3 kb = new Vector3(hitDirection.x, 0f, hitDirection.z).normalized * (heavyStagger ? 0.58f : 0.20f);
-                transform.position = SnapGround(transform.position + kb);
+                Vector3 kbDir = new Vector3(hitDirection.x, 0f, hitDirection.z).normalized;
+                _knockbackVel = kbDir * (heavyStagger ? 4.4f : 1.9f);
             }
 
             if (currentHp <= 0.5f)
@@ -292,10 +397,34 @@ namespace NarutoGame.Enemies
         void Die()
         {
             aiState = EnemyAIState.Dead;
+            _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
+            if (_heroController != null)
+                _heroController.PlayAction("Knockdown", 0.06f);
+            else if (_animator != null && _animator.HasState(0, Animator.StringToHash("Base Layer.Knockdown")))
+                _animator.CrossFadeInFixedTime("Base Layer.Knockdown", 0.08f, 0);
             CombatController.Instance?.UnregisterTarget(this);
             AnimeVFXLibrary.Instance?.PlayKageBunshinSmoke(transform.position + Vector3.up * 0.9f);
             OnAnyEnemyDefeated?.Invoke(this);
             Destroy(gameObject, 1.0f);
+        }
+
+        bool HitsStaticWallCapsule(Vector3 dir, float dist, out RaycastHit bestWall)
+        {
+            bestWall = default;
+            Vector3 p1 = transform.position + Vector3.up * 0.46f;
+            Vector3 p2 = transform.position + Vector3.up * 1.38f;
+            int cnt = Physics.CapsuleCastNonAlloc(p1, p2, 0.42f, dir, _wallHits, dist, ~0, QueryTriggerInteraction.Ignore);
+            float minDist = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < cnt; i++)
+            {
+                var h = _wallHits[i];
+                if (h.collider == null || h.transform == transform || h.transform.IsChildOf(transform)) continue;
+                if (h.transform.GetComponentInParent<NarutoHeroController>() != null) continue;
+                if (Mathf.Abs(h.normal.y) >= 0.45f) continue;
+                if (h.distance < minDist) { minDist = h.distance; bestWall = h; found = true; }
+            }
+            return found;
         }
 
         void MoveToward(Vector3 targetPos, float spd, float dt)
@@ -303,11 +432,27 @@ namespace NarutoGame.Enemies
             Vector3 to = targetPos - transform.position;
             to.y = 0f;
             float d = to.magnitude;
-            if (d < 0.05f) return;
+            if (d < 0.05f || spd <= 0.01f) return;
             Vector3 dir = to / d;
-            Vector3 next = transform.position + dir * (spd * dt);
+            float step = Mathf.Min(d, spd * dt);
+
+            // Full-body CapsuleCast wall obstacle slide (ZERO corner/shoulder clipping into Konoha houses!)
+            if (HitsStaticWallCapsule(dir, step + 0.14f, out RaycastHit wHit))
+            {
+                Vector3 slide = Vector3.ProjectOnPlane(dir, new Vector3(wHit.normal.x, 0f, wHit.normal.z).normalized);
+                slide.y = 0f;
+                if (slide.sqrMagnitude < 0.04f) return;
+                dir = slide.normalized;
+                step *= 0.65f;
+                if (HitsStaticWallCapsule(dir, step + 0.10f, out _)) return;
+            }
+
+            Vector3 next = transform.position + dir * step;
+            float prevYaw = transform.eulerAngles.y;
             transform.position = SnapGround(next);
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Mathf.Clamp01(dt * 10f));
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-11f * dt));
+            _lastFrameSpeed = step / Mathf.Max(0.0001f, dt);
+            _lastFrameTurnRate = Mathf.DeltaAngle(prevYaw, transform.eulerAngles.y) / Mathf.Max(0.0001f, dt);
         }
 
         void FaceTarget(Vector3 pos, float dt)
@@ -315,7 +460,7 @@ namespace NarutoGame.Enemies
             Vector3 to = pos - transform.position;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to.normalized), Mathf.Clamp01(dt * 12f));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to.normalized), 1f - Mathf.Exp(-12f * dt));
         }
 
         Vector3 SnapGround(Vector3 pos)
@@ -323,7 +468,13 @@ namespace NarutoGame.Enemies
             if (WorldChunkStreamer.Instance != null)
             {
                 float gy = WorldChunkStreamer.Instance.SampleGroundHeight(pos, pos.y);
-                if (Mathf.Abs(gy - pos.y) < 12f) pos.y = gy + 0.04f;
+                if (Mathf.Abs(gy - pos.y) < 12f) pos.y = gy + 0.02f;
+            }
+            else
+            {
+                // Vertical Slice Konoha cobblestone / plaza / bridge ground grounding (ZERO floating or sinking!)
+                float gy = VerticalSliceSpawnAligner.SampleKonohaFloorY(pos.x, pos.z, pos.y, refY: pos.y);
+                if (Mathf.Abs(gy - pos.y) < 6f) pos.y = gy + 0.02f;
             }
             return pos;
         }

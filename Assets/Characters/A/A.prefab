@@ -4475,6 +4475,7 @@ GameObject:
   - component: {fileID: 5699639193854305396}
   - component: {fileID: 4484437451572920710}
   - component: {fileID: 3200806956519626801}
+  - component: {fileID: 6484528932601045604}
   m_Layer: 0
   m_Name: A
   m_TagString: Untagged
@@ -4539,7 +4540,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 09e431b1b430bb2468bb19fd348e9c3a, type: 3}
   m_Controller: {fileID: 9100000, guid: 2053be63d7237344a88178372ac9c40e, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -4678,6 +4679,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &6484528932601045604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7351654491826562639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &7402712923790721319
 GameObject:
   m_ObjectHideFlags: 0

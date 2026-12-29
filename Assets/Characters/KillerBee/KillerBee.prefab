@@ -679,6 +679,7 @@ GameObject:
   - component: {fileID: 2537750486355284261}
   - component: {fileID: 145379637158415227}
   - component: {fileID: 5993705362253081530}
+  - component: {fileID: 5140500682410765677}
   m_Layer: 0
   m_Name: KillerBee
   m_TagString: Untagged
@@ -761,7 +762,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: c8c0a4a3f189a474fb04cfa6c135dd42, type: 3}
   m_Controller: {fileID: 9100000, guid: 9d95db43ed5042546bb91cb490b9d0f8, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -936,6 +937,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &5140500682410765677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930950231997771750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &1118342196256024580
 GameObject:
   m_ObjectHideFlags: 0

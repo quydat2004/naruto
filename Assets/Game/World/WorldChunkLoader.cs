@@ -12,6 +12,20 @@ namespace NarutoGame.World
         public GameObject root;
         public List<Mesh> ownedMeshes = new List<Mesh>();
         public int triangleCount;
+        List<MeshRenderer> _largeShadowCasters;
+
+        internal void RegisterLargeCaster(MeshRenderer renderer)
+        {
+            _largeShadowCasters ??= new List<MeshRenderer>();
+            _largeShadowCasters.Add(renderer);
+        }
+
+        internal void SetLargeShadows(bool enabled)
+        {
+            if (_largeShadowCasters == null) return;
+            foreach (var renderer in _largeShadowCasters)
+                renderer.shadowCastingMode = enabled ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
 
         public void Dispose()
         {
@@ -155,6 +169,9 @@ namespace NarutoGame.World
 
                 mr.sharedMaterial = isWater ? waterMat : (isFoliage ? foliageMat : worldMat);
                 mr.shadowCastingMode = castShad ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                // A single village mesh can submit hundreds of thousands of triangles
+                // to the shadow pass, even when only a small street is in range.
+                if (castShad && iCount / 3 >= 50000) handle.RegisterLargeCaster(mr);
                 mr.receiveShadows = !isWater;
 
                 if (attachColliders && (flags & FlagSurfaceCollider) != 0 && iCount >= 3)

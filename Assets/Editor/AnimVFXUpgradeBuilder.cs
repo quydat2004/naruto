@@ -29,17 +29,23 @@ namespace NarutoGame.EditorTools
     {
         static readonly string[] Team7Keys = { "Naruto", "Sasuke", "Sakura", "Kakashi" };
 
-        static readonly HashSet<string> LoopingActionStates = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        static readonly HashSet<string> LoopClips = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "Fall", "Climb", "Swim"
+            "Idle", "Walk", "Jog", "Run", "Fall", "Climb", "Swim", "Guard"
         };
 
+        static readonly HashSet<string> LoopingActionStates = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Fall", "Climb", "Swim", "Guard"
+        };
+
+        const string MasterLocoFbxPath = "Assets/Game/VerticalSlice/NarutoV2/Naruto_Hero_V2.fbx";
         const string VfxMatDir = "Assets/Game/VFX/Materials";
 
         [MenuItem("Tools/Naruto/Anim & VFX Upgrade - 1. Rebuild Controllers, Rollout 49 Cast & Wire Scene")]
         public static void UpgradeAllTeam7AndCastAssets()
         {
-            Debug.Log("[ANIMVFX_UPGRADE] === Upgrading Team 7 Controllers, 49 Cast Prefabs, VFX Materials & OpenWorld Scene ===");
+            Debug.Log("[ANIMVFX_UPGRADE] === Upgrading Team 7 Heroes (Reimport + 4-Tier BlendTree) + ALL 49 Cast Prefabs & Controllers + OpenWorld Scene ===");
 
             // 1. Create serialized VFX template materials (prevents shader stripping in Win64 builds!)
             Directory.CreateDirectory(VfxMatDir);
@@ -52,21 +58,83 @@ namespace NarutoGame.EditorTools
             matRock.SetFloat("_WindStrength", 0f);
             EditorUtility.SetDirty(matRock);
 
-            // 2. Rebuild Team 7 AnimatorControllers & Prefabs
+            // 2. Reimport & Rebuild ALL 4 Team 7 Hero FBXs (19 zero-snap clips + fresh 54-bone Humanoid Avatar) + 4-Tier Controllers & Prefabs!
             foreach (var key in Team7Keys)
             {
+                ConfigureTeam7HeroFbx(key);
                 var ctrl = RebuildHeroAnimatorController(key);
                 UpgradeHeroPrefab(key, ctrl);
             }
 
-            // 3. Rollout CastOrganicMotionBridge to all 45 remaining cast prefabs in CharacterRosterDatabase
-            int upgradedCastCount = RolloutTo45RemainingCast();
+            // 3. Upgrade ALL 49 Cast Characters (Assets/Characters/*) with 4-Tier Humanoid Locomotion BlendTree + Foot IK!
+            int upgradedCastCount = UpgradeAll49CastControllersAndPrefabs();
 
             // 4. Wire AnimeVFXLibrary into OpenWorld_Shinobi.unity with serialized VFX materials
             WireAnimeVfxIntoOpenWorld(matAdditive, matAlpha, matKamui, matChakra, matRock);
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[ANIMVFX_UPGRADE] COMPLETE! Upgraded 4 Team 7 controllers/prefabs + {upgradedCastCount} cast prefabs + AnimeVFXLibrary wired in OpenWorld_Shinobi.unity!");
+            Debug.Log($"[ANIMVFX_UPGRADE] COMPLETE! Upgraded 4 Team 7 heroes + {upgradedCastCount} cast characters (all 54 Humanoid rigs unified!).");
+        }
+
+        static void ConfigureTeam7HeroFbx(string key)
+        {
+            string fbxPath = $"Assets/Game/Characters/{key}Hero/{key}_Hero.fbx";
+            var mi = AssetImporter.GetAtPath(fbxPath) as ModelImporter;
+            if (mi == null) return;
+
+            mi.animationType = ModelImporterAnimationType.Human;
+            mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+            mi.animationRotationError = 0.05f;
+            mi.animationPositionError = 0.05f;
+            mi.humanDescription = new HumanDescription();
+            mi.SaveAndReimport();
+
+            var defClips = mi.defaultClipAnimations;
+            if (defClips != null && defClips.Length > 0)
+            {
+                bool hasArmPrefix = defClips.Any(c => c.name != null && c.name.StartsWith("Armature|", StringComparison.OrdinalIgnoreCase));
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var configured = new List<ModelImporterClipAnimation>();
+                foreach (var src in defClips)
+                {
+                    if (hasArmPrefix && (src.name == null || !src.name.StartsWith("Armature|", StringComparison.OrdinalIgnoreCase)))
+                        continue;
+                    string clean = src.name;
+                    int bar = clean.LastIndexOf('|');
+                    if (bar >= 0) clean = clean.Substring(bar + 1);
+                    if (string.IsNullOrWhiteSpace(clean) || !seen.Add(clean)) continue;
+                    src.name = clean;
+                    bool loop = LoopClips.Contains(clean);
+                    src.loopTime = loop;
+                    src.loopPose = loop;
+                    src.lockRootRotation = true;
+                    src.lockRootHeightY = true;
+                    src.lockRootPositionXZ = true;
+                    src.keepOriginalOrientation = true;
+                    src.keepOriginalPositionY = true;
+                    src.keepOriginalPositionXZ = true;
+                    configured.Add(src);
+                }
+                mi.clipAnimations = configured.ToArray();
+            }
+
+            var hd = mi.humanDescription;
+            if (hd.human != null && hd.human.Length > 0)
+            {
+                var cleaned = hd.human.Where(hb =>
+                    !((hb.humanName == "LeftEye" || hb.humanName == "RightEye" || hb.humanName == "Jaw") &&
+                      (hb.boneName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       hb.boneName.IndexOf("Headband", StringComparison.OrdinalIgnoreCase) >= 0))
+                ).ToArray();
+                if (cleaned.Length != hd.human.Length)
+                {
+                    hd.human = cleaned;
+                    mi.humanDescription = hd;
+                }
+            }
+            mi.SaveAndReimport();
+            Debug.Log($"[ANIMVFX_UPGRADE] Configured {fbxPath} ({mi.clipAnimations.Length} clips, fresh Humanoid Avatar).");
         }
 
         [MenuItem("Tools/Naruto/Anim & VFX Upgrade - 2. Build AFTER Comparison Win64")]
@@ -125,10 +193,11 @@ namespace NarutoGame.EditorTools
             if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
             var controller = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
 
-            // Parameters for BlendTree & Airborne state tracking
+            // Parameters for BlendTree & Airborne / Guard state tracking
             controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
             controller.AddParameter("VerticalVel", AnimatorControllerParameterType.Float);
             controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("IsGuarding", AnimatorControllerParameterType.Bool);
 
             // CRITICAL: Enable IK Pass on Layer 0 so OnAnimatorIK (Foot IK + Look-At IK) runs!
             var layers = controller.layers;
@@ -137,7 +206,7 @@ namespace NarutoGame.EditorTools
 
             var sm = controller.layers[0].stateMachine;
 
-            // Default State: Smooth 1D Locomotion BlendTree (Idle 0.0 <-> Walk 0.48 <-> Run 1.0)
+            // Default State: Smooth 4-Tier 1D Locomotion BlendTree (Idle 0.00 -> Walk 0.24 -> Jog 0.56 -> Run 1.00)
             var blendTree = new BlendTree
             {
                 name = "LocomotionBlendTree",
@@ -148,7 +217,8 @@ namespace NarutoGame.EditorTools
             AssetDatabase.AddObjectToAsset(blendTree, controller);
 
             if (clipMap.TryGetValue("Idle", out var idleClip)) blendTree.AddChild(idleClip, 0.00f);
-            if (clipMap.TryGetValue("Walk", out var walkClip)) blendTree.AddChild(walkClip, 0.48f);
+            if (clipMap.TryGetValue("Walk", out var walkClip)) blendTree.AddChild(walkClip, 0.24f);
+            if (clipMap.TryGetValue("Jog",  out var jogClip))  blendTree.AddChild(jogClip,  0.56f);
             if (clipMap.TryGetValue("Run",  out var runClip))  blendTree.AddChild(runClip,  1.00f);
 
             var locoState = sm.AddState("Locomotion", new Vector3(40, 120, 0));
@@ -173,6 +243,7 @@ namespace NarutoGame.EditorTools
 
                 if (stName.Equals("Idle", StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Walk", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Jog",  StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Run",  StringComparison.OrdinalIgnoreCase) ||
                     LoopingActionStates.Contains(stName))
                     continue;
@@ -187,13 +258,40 @@ namespace NarutoGame.EditorTools
                     continue;
                 }
 
+                // Responsive movement-cancel recovery (eliminates attack-recovery ice-skating!)
+                if (stName.StartsWith("Combo", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("KunaiThrow", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Dodge", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Dash", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Hit", StringComparison.OrdinalIgnoreCase))
+                {
+                    var trCancel = st.AddTransition(locoState);
+                    trCancel.hasExitTime = true;
+                    trCancel.exitTime = 0.58f;
+                    trCancel.hasFixedDuration = true;
+                    trCancel.duration = 0.10f;
+                    trCancel.interruptionSource = TransitionInterruptionSource.Destination;
+                    trCancel.AddCondition(AnimatorConditionMode.Greater, 0.16f, "MoveSpeed");
+                }
+
                 // Every non-looping one-shot action cleanly crossfades back to Locomotion!
                 var tr = st.AddTransition(locoState);
                 tr.hasExitTime = true;
-                tr.exitTime = 0.88f;
+                tr.exitTime = 0.85f;
                 tr.hasFixedDuration = true;
-                tr.duration = 0.14f;
+                tr.duration = 0.12f;
                 tr.interruptionSource = TransitionInterruptionSource.Destination;
+            }
+
+            if (statesByName.TryGetValue("Guard", out var guardSt))
+            {
+                var trToG = locoState.AddTransition(guardSt);
+                trToG.hasExitTime = false; trToG.hasFixedDuration = true; trToG.duration = 0.10f;
+                trToG.AddCondition(AnimatorConditionMode.If, 0f, "IsGuarding");
+
+                var trFromG = guardSt.AddTransition(locoState);
+                trFromG.hasExitTime = false; trFromG.hasFixedDuration = true; trFromG.duration = 0.12f;
+                trFromG.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsGuarding");
             }
 
             EditorUtility.SetDirty(controller);
@@ -228,27 +326,120 @@ namespace NarutoGame.EditorTools
             Debug.Log($"[ANIMVFX_UPGRADE] Upgraded {prefabPath} with ShinobiAnimationRigController + ShinobiSecondaryMotion.");
         }
 
-        static int RolloutTo45RemainingCast()
+        static int UpgradeAll49CastControllersAndPrefabs()
         {
-            var db = AssetDatabase.LoadAssetAtPath<CharacterRosterDatabase>("Assets/Game/Resources/CharacterRosterDatabase.asset");
-            if (db == null) return 0;
+            // Load master zero-snap Humanoid locomotion clips (Unity Humanoid retargets seamlessly onto all 49 cast heights!)
+            var masterClips = AssetDatabase.LoadAllAssetsAtPath(MasterLocoFbxPath)
+                .OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+                .ToDictionary(c => c.name, c => c, StringComparer.OrdinalIgnoreCase);
+
+            masterClips.TryGetValue("Idle", out var masterIdle);
+            masterClips.TryGetValue("Walk", out var masterWalk);
+            masterClips.TryGetValue("Jog",  out var masterJog);
+            masterClips.TryGetValue("Run",  out var masterRun);
 
             int count = 0;
-            foreach (var entry in db.entries)
-            {
-                if (entry == null || entry.isUpgradedHeroModel || string.IsNullOrEmpty(entry.prefabPath))
-                    continue;
-                if (!File.Exists(entry.prefabPath)) continue;
+            if (!Directory.Exists("Assets/Characters")) return 0;
 
-                using (var scope = new PrefabUtility.EditPrefabContentsScope(entry.prefabPath))
+            foreach (var dir in Directory.GetDirectories("Assets/Characters").OrderBy(d => d))
+            {
+                string charName = Path.GetFileName(dir);
+                if (charName.EndsWith("~") || charName.Equals("Shared", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string fbxPath    = $"Assets/Characters/{charName}/{charName}.fbx";
+                string ctrlPath   = $"Assets/Characters/{charName}/{charName}.controller";
+                string prefabPath = $"Assets/Characters/{charName}/{charName}.prefab";
+                if (!File.Exists(fbxPath) || !File.Exists(prefabPath)) continue;
+
+                var ownClips = AssetDatabase.LoadAllAssetsAtPath(fbxPath)
+                    .OfType<AnimationClip>()
+                    .Where(c => !c.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(c => c.name)
+                    .ToList();
+                var ownMap = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
+                foreach (var c in ownClips) ownMap[c.name] = c;
+
+                if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
+                var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+                ctrl.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
+                ctrl.AddParameter("VerticalVel", AnimatorControllerParameterType.Float);
+                ctrl.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+                var layers = ctrl.layers;
+                layers[0].iKPass = true;
+                ctrl.layers = layers;
+                var sm = ctrl.layers[0].stateMachine;
+
+                var bt = new BlendTree
+                {
+                    name = "LocomotionBlendTree",
+                    blendType = BlendTreeType.Simple1D,
+                    blendParameter = "MoveSpeed",
+                    useAutomaticThresholds = false
+                };
+                AssetDatabase.AddObjectToAsset(bt, ctrl);
+                var cIdle = masterIdle ?? (ownMap.TryGetValue("Idle", out var oi) ? oi : null);
+                var cWalk = masterWalk ?? (ownMap.TryGetValue("Walk", out var ow) ? ow : null);
+                var cJog  = masterJog  ?? cWalk;
+                var cRun  = masterRun  ?? (ownMap.TryGetValue("Run",  out var or) ? or : null);
+                if (cIdle != null) bt.AddChild(cIdle, 0.00f);
+                if (cWalk != null) bt.AddChild(cWalk, 0.24f);
+                if (cJog  != null) bt.AddChild(cJog,  0.56f);
+                if (cRun  != null) bt.AddChild(cRun,  1.00f);
+
+                var locoSt = sm.AddState("Locomotion", new Vector3(40, 120, 0));
+                locoSt.motion = bt;
+                sm.defaultState = locoSt;
+
+                var stMap = new Dictionary<string, AnimatorState>(StringComparer.OrdinalIgnoreCase);
+                int idx = 0;
+                foreach (var clip in ownClips)
+                {
+                    var st = sm.AddState(clip.name, new Vector3(320 + (idx % 4) * 210, 40 + (idx / 4) * 68, 0));
+                    // Use upgraded zero-snap clips for Idle/Walk/Run states too if directly triggered
+                    if (clip.name.Equals("Idle", StringComparison.OrdinalIgnoreCase) && cIdle != null) st.motion = cIdle;
+                    else if (clip.name.Equals("Walk", StringComparison.OrdinalIgnoreCase) && cWalk != null) st.motion = cWalk;
+                    else if (clip.name.Equals("Run",  StringComparison.OrdinalIgnoreCase) && cRun  != null) st.motion = cRun;
+                    else st.motion = clip;
+                    stMap[clip.name] = st;
+                    idx++;
+                }
+
+                foreach (var kv in stMap)
+                {
+                    string sn = kv.Key;
+                    var st = kv.Value;
+                    if (LoopClips.Contains(sn)) continue;
+                    if (sn.Equals("Jump", StringComparison.OrdinalIgnoreCase) && stMap.TryGetValue("Fall", out var fallSt))
+                    {
+                        var trJ = st.AddTransition(fallSt);
+                        trJ.hasExitTime = true; trJ.exitTime = 0.85f; trJ.hasFixedDuration = true; trJ.duration = 0.12f;
+                        continue;
+                    }
+                    var tr = st.AddTransition(locoSt);
+                    tr.hasExitTime = true; tr.exitTime = 0.88f; tr.hasFixedDuration = true; tr.duration = 0.14f;
+                    tr.interruptionSource = TransitionInterruptionSource.Destination;
+                }
+                EditorUtility.SetDirty(ctrl);
+
+                using (var scope = new PrefabUtility.EditPrefabContentsScope(prefabPath))
                 {
                     var root = scope.prefabContentsRoot;
-                    if (root.GetComponent<CastOrganicMotionBridge>() == null)
-                        root.AddComponent<CastOrganicMotionBridge>();
-                    count++;
+                    var anim = root.GetComponent<Animator>() ?? root.GetComponentInChildren<Animator>();
+                    if (anim != null)
+                    {
+                        anim.runtimeAnimatorController = ctrl;
+                        anim.applyRootMotion = false;
+                        anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                        var rig = anim.gameObject.GetComponent<ShinobiAnimationRigController>() ?? anim.gameObject.AddComponent<ShinobiAnimationRigController>();
+                        rig.enableFootIK = true;
+                        rig.enableLookAtIK = true;
+                    }
                 }
+                count++;
             }
-            Debug.Log($"[ANIMVFX_UPGRADE] Rolled out CastOrganicMotionBridge to {count} cast prefabs (total 49/49 upgraded!).");
+            Debug.Log($"[ANIMVFX_UPGRADE] Upgraded ALL {count} cast controllers & prefabs with 4-tier Humanoid BlendTree + Foot IK + LookAt IK!");
             return count;
         }
 

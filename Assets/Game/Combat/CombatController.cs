@@ -1,10 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using NarutoGame.Animation;
 using NarutoGame.Characters;
 using NarutoGame.Map;
+using NarutoGame.NPC;
 using NarutoGame.Party;
 using NarutoGame.Player;
+using NarutoGame.VerticalSlice;
 using NarutoGame.VFX;
 using UnityEngine;
 
@@ -68,10 +71,31 @@ namespace NarutoGame.Combat
         float _kunaiCooldown;
         float _combatActiveTimer;
         bool _inRecoveryCancelWindow;
+        int _travelVersion;
+
+        public void CancelForTeleport()
+        {
+            // Invalidate pending attacks while allowing hitstop to restore the clock.
+            _travelVersion++;
+            var party = PartyManager.Instance;
+            if (party != null)
+                foreach (var member in party.members)
+                {
+                    member.signatureVfx?.CancelCast();
+                    if (member.heroController != null && member.heroController.vfx != null)
+                        member.heroController.vfx.CancelPendingSkills();
+                }
+            ClearLockOn();
+            _bufferedAction = "";
+            _bufferTimer = _comboResetTimer = _combatActiveTimer = 0f;
+            _comboStep = 0;
+            _inRecoveryCancelWindow = false;
+        }
 
         // Input Buffer (0.22s window)
         string _bufferedAction = "";
         float _bufferTimer;
+        float _lmbSuppressUntil;
 
         bool _hitstopActive;
         bool _perfectSlowMoActive;
@@ -126,14 +150,21 @@ namespace NarutoGame.Combat
                 ClearLockOn();
 
             bool uiBlocked = (WorldMapAndMinimapUI.Instance != null && WorldMapAndMinimapUI.Instance.IsWorldMapOpen)
-                          || (NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.inputLocked);
-            if (uiBlocked) return;
+                          || (NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.inputLocked)
+                          || (NinjaThirdPersonCamera.Instance != null && (NinjaThirdPersonCamera.Instance.menuPanoramaMode || NinjaThirdPersonCamera.Instance.isPauseMenuOpen));
+            if (uiBlocked)
+            {
+                // Prevent clicking Main Menu / Pause buttons with LMB from firing a stray punch upon closing UI!
+                _lmbSuppressUntil = Time.unscaledTime + 0.24f;
+                return;
+            }
 
             var party = PartyManager.Instance;
             if (party == null || party.ActiveMember == null || !party.ActiveMember.IsAlive) return;
 
-            // Lock-on toggle (Q or Middle Mouse)
-            if (Input.GetKeyDown(KeyCode.Q) || Input.GetMouseButtonDown(2))
+            bool partyUsesNumKeys = party.allowKeyboardSwitch && party.members != null && party.members.Count > 1;
+            // Lock-on toggle (Middle Mouse, or Tab when not reserved by multi-member PartyManager)
+            if (Input.GetMouseButtonDown(2) || (!partyUsesNumKeys && Input.GetKeyDown(KeyCode.Tab)))
                 ToggleLockOn(party.ActiveMember.actorObject.transform.position);
 
             // Dodge-cancel recovery immediately if player presses Dodge (C)
@@ -144,15 +175,29 @@ namespace NarutoGame.Combat
                 _inRecoveryCancelWindow = false;
             }
 
-            // Capture inputs into 0.22s Input Buffer!
-            if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) BufferInput("Light");
-            else if (Input.GetKeyDown(KeyCode.K)) BufferInput("Heavy");
-            else if (Input.GetKeyDown(KeyCode.E)) BufferInput("Skill");
-            else if (Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.V)) BufferInput("Ultimate");
+            // ERGONOMIC GENSHIN / STORM CONTROLS:
+            //   Mouse Move          : 360° Smooth Camera Orbit
+            //   Left Mouse (or F/J) : 3-Hit Taijutsu Light Combo (ONLY when cursor locked & outside menu grace!)
+            //   1 / G / K           : Heavy Guard-Break Kick
+            //   2 / R               : Kunai Throw (real physical projectile!)
+            //   3 / E               : Rasengan
+            //   4 / Q / X / V       : Kage Bunshin no Jutsu (3 AI Shadow Clones)
+            bool lmbAttack = Input.GetMouseButtonDown(0)
+                          && Cursor.lockState == CursorLockMode.Locked
+                          && Time.unscaledTime >= _lmbSuppressUntil;
+            bool doorInRange = KonohaDoorManager.Instance != null
+                            && (KonohaDoorManager.Instance.NearestInteractableDoor != null || KonohaDoorManager.Instance.ConsumedInteractThisFrame);
+            bool fAttack = !doorInRange && Input.GetKeyDown(KeyCode.F);
 
-            // Kunai Throw (R)
-            if (Input.GetKeyDown(KeyCode.R) && _kunaiCooldown <= 0f)
-                ExecuteKunaiThrow(party.ActiveMember);
+            bool npcInRange = VillageNPCController.AnyNpcInInteractRange || VillageLife.AtRamenCounter;
+            if (lmbAttack || fAttack || Input.GetKeyDown(KeyCode.J)) BufferInput("Light");
+            else if ((!partyUsesNumKeys && Input.GetKeyDown(KeyCode.Alpha1)) || (!npcInRange && Input.GetKeyDown(KeyCode.G)) || Input.GetKeyDown(KeyCode.K)) BufferInput("Heavy");
+            else if ((!partyUsesNumKeys && Input.GetKeyDown(KeyCode.Alpha3)) || Input.GetKeyDown(KeyCode.E)) BufferInput("Skill");
+            else if ((!partyUsesNumKeys && (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Alpha5))) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.V)) BufferInput("Ultimate");
+
+            // Kunai Throw (2 or R)
+            if (((!partyUsesNumKeys && Input.GetKeyDown(KeyCode.Alpha2)) || Input.GetKeyDown(KeyCode.R)) && _kunaiCooldown <= 0f)
+                BufferInput("Kunai");
 
             // Execute buffered action immediately when cooldown opens!
             if (!string.IsNullOrEmpty(_bufferedAction) && _attackCooldown <= 0f)
@@ -160,7 +205,8 @@ namespace NarutoGame.Combat
                 string act = _bufferedAction;
                 _bufferedAction = "";
                 _bufferTimer = 0f;
-                if (act == "Light") ExecuteLightCombo(party.ActiveMember);
+                if (act == "Kunai") ExecuteKunaiThrow(party.ActiveMember);
+                else if (act == "Light") ExecuteLightCombo(party.ActiveMember);
                 else if (act == "Heavy") ExecuteHeavyStrike(party.ActiveMember);
                 else if (act == "Skill") ExecuteSignatureSkill(party.ActiveMember);
                 else if (act == "Ultimate") ExecuteUltimateJutsu(party, party.ActiveMember);
@@ -172,6 +218,9 @@ namespace NarutoGame.Combat
             _bufferedAction = actionKey;
             _bufferTimer = 0.22f;
         }
+
+        static bool HasActionPass(PartyMemberState active) =>
+            active.heroController != null && active.heroController.Motion != null;
 
         public void ExecuteLightCombo(PartyMemberState active)
         {
@@ -185,6 +234,13 @@ namespace NarutoGame.Combat
             string anim = $"Combo{_comboStep}";
             active.heroController?.PlayAction(anim, 0.05f);
             FaceNearestTargetIfClose(active.actorObject.transform, 5.5f);
+            NinjaPlayerController.Instance?.LockMovementForAction(
+                duration: _comboStep == 3 ? 0.34f : 0.24f,
+                moveSpeedScale: 0.08f,
+                lungeDir: active.actorObject.transform.forward,
+                lungeSpeed: _comboStep == 3 ? 3.2f : 2.3f,
+                lungeDuration: 0.12f,
+                wallClearance: _comboStep == 3 ? 0.68f : 0.62f);
 
             var elem = GetHeroElement(active.characterId);
             float dmgMult = _comboStep == 3 ? 1.40f : (_comboStep == 2 ? 1.02f : 0.88f);
@@ -192,7 +248,7 @@ namespace NarutoGame.Combat
 
             StartCoroutine(ResolveStrikePhases(
                 active,
-                anticipationSec: heavyFinisher ? 0.11f : 0.065f,
+                anticipationSec: HasActionPass(active) ? ActionMotion.Contact(_comboStep) : heavyFinisher ? 0.11f : 0.065f,
                 damage: active.attackPower * dmgMult,
                 radius: attackRange + (heavyFinisher ? 0.45f : 0f),
                 elem: elem,
@@ -215,11 +271,19 @@ namespace NarutoGame.Combat
             _inRecoveryCancelWindow = false;
 
             active.heroController?.PlayAction("Combo3", 0.06f);
+            active.heroController?.Motion?.BeginHeavyKick();
             FaceNearestTargetIfClose(active.actorObject.transform, 6.2f);
+            NinjaPlayerController.Instance?.LockMovementForAction(
+                duration: 0.38f,
+                moveSpeedScale: 0.05f,
+                lungeDir: active.actorObject.transform.forward,
+                lungeSpeed: 3.4f,
+                lungeDuration: 0.14f,
+                wallClearance: 0.68f);
 
             StartCoroutine(ResolveStrikePhases(
                 active,
-                anticipationSec: 0.13f,
+                anticipationSec: HasActionPass(active) ? ActionMotion.SweepContact : 0.13f,
                 damage: active.attackPower * 1.80f,
                 radius: attackRange + 0.85f,
                 elem: GetHeroElement(active.characterId),
@@ -237,18 +301,51 @@ namespace NarutoGame.Combat
         {
             if (active == null || active.actorObject == null) return;
             _kunaiCooldown = 0.52f;
+            _attackCooldown = Mathf.Max(_attackCooldown, .27f);
             _combatActiveTimer = 6.0f;
-            active.heroController?.PlayAction("KunaiThrow", 0.05f);
             var target = LockedTarget ?? FindBestTarget(active.actorObject.transform.position, kunaiRange);
-            if (target != null && target.IsAlive)
+            Vector3 aimDir = active.actorObject.transform.forward;
+            if (target != null && target.IsAlive && target.TargetTransform != null)
             {
-                Vector3 dir = (target.TargetTransform.position - active.actorObject.transform.position);
-                dir.y = 0f;
-                if (dir.sqrMagnitude > 0.05f)
-                    active.actorObject.transform.rotation = Quaternion.LookRotation(dir.normalized);
-                HitTarget(active, target, active.attackPower * 0.68f, ChakraElement.Taijutsu, dir.normalized, false);
+                Vector3 toT = (target.TargetTransform.position + Vector3.up * 1.15f) - (active.actorObject.transform.position + Vector3.up * 1.24f);
+                Vector3 flat = new Vector3(toT.x, 0f, toT.z);
+                if (flat.sqrMagnitude > 0.05f)
+                    active.actorObject.transform.rotation = Quaternion.LookRotation(flat.normalized);
+                if (toT.sqrMagnitude > 0.05f)
+                    aimDir = toT.normalized;
             }
+
+            active.heroController?.PlayAction("KunaiThrow", 0.05f, skipDefaultVfx: true);
+            NinjaPlayerController.Instance?.LockMovementForAction(duration: HasActionPass(active) ? .23f : .18f, moveSpeedScale: 0.45f);
+            if (HasActionPass(active)) active.heroController.vfx?.DrawKunai(aimDir);
+            StartCoroutine(ReleasePhysicalKunai(active, aimDir));
             OnSkillUsed?.Invoke("KunaiThrow");
+        }
+
+        IEnumerator ReleasePhysicalKunai(PartyMemberState active, Vector3 aimDir)
+        {
+            int version = _travelVersion;
+            int serial = active.heroController != null ? active.heroController.ActionSerial : -1;
+            yield return new WaitForSeconds(HasActionPass(active) ? ActionMotion.Contact(2) : .14f);
+            if (version != _travelVersion) yield break;
+            if (active == null || active.actorObject == null || !active.IsAlive) yield break;
+
+            if (active.heroController != null && serial != active.heroController.ActionSerial) yield break;
+            var nvfx = active.actorObject.GetComponent<NarutoHeroVFX>();
+            if (nvfx != null)
+            {
+                nvfx.SpawnKunaiProjectile(aimDir, kunaiRange + 3f, (hitDmg, hitPt, dir) =>
+                {
+                    if (active != null && active.actorObject != null && hitDmg != null && hitDmg.IsAlive)
+                        HitTarget(active, hitDmg, active.attackPower * 0.72f, ChakraElement.Taijutsu, dir, false);
+                });
+            }
+            else
+            {
+                var target = LockedTarget ?? FindBestTarget(active.actorObject.transform.position, kunaiRange);
+                if (target != null && target.IsAlive)
+                    HitTarget(active, target, active.attackPower * 0.72f, ChakraElement.Taijutsu, aimDir, false);
+            }
         }
 
         public bool ExecuteSignatureSkill(PartyMemberState active)
@@ -262,20 +359,31 @@ namespace NarutoGame.Combat
             _combatActiveTimer = 8.0f;
             _inRecoveryCancelWindow = false;
 
-            string anim = active.characterId == "Sakura" ? "Combo3" : "Rasengan";
-            active.heroController?.PlayAction(anim, 0.05f);
-            active.signatureVfx?.TriggerPrimarySkill();
+            bool thrust = active.characterId != "Sakura";
             FaceNearestTargetIfClose(active.actorObject.transform, 8.5f);
+            active.heroController?.PlayAction(thrust ? "Rasengan" : "ShadowClone", 0.05f,
+                skipDefaultVfx: active.characterId != "Naruto");
+            active.signatureVfx?.TriggerPrimarySkill();
+            // Rasengan charges cleanly for ~0.46s before lunging horizontally into the opponent!
+            NinjaPlayerController.Instance?.LockMovementForAction(
+                duration: thrust ? 0.72f : 0.48f,
+                moveSpeedScale: 0.08f,
+                lungeDir: active.actorObject.transform.forward,
+                lungeSpeed: thrust ? 0f : 4.4f,
+                lungeDuration: 0.20f,
+                wallClearance: thrust ? 0.76f : 0.64f);
+            if (thrust)
+                StartCoroutine(DelayedRasenganLunge(active, 0.42f));
 
             float radius = active.characterId == "Sakura" ? 5.8f : 4.4f;
             StartCoroutine(ResolveStrikePhases(
                 active,
-                anticipationSec: 0.14f,
+                anticipationSec: thrust ? HeroSignatureVFX.ThrustTime : HeroSignatureVFX.SlamTime,
                 damage: active.attackPower * 2.60f,
                 radius: radius,
                 elem: GetHeroElement(active.characterId),
                 heavyStagger: true,
-                slashRadius: active.characterId == "Sakura" ? 0f : 3.1f,
+                slashRadius: active.signatureVfx != null || !thrust ? 0f : 3.1f,
                 mirrorSlash: false,
                 hitstopSec: 0.085f,
                 shakeAmp: 0.25f
@@ -283,6 +391,23 @@ namespace NarutoGame.Combat
 
             OnSkillUsed?.Invoke($"Skill_{active.characterId}");
             return true;
+        }
+
+        IEnumerator DelayedRasenganLunge(PartyMemberState active, float delay)
+        {
+            int version = _travelVersion;
+            yield return new WaitForSeconds(delay);
+            if (version != _travelVersion) yield break;
+            if (active == null || active.actorObject == null || !active.IsAlive) yield break;
+            if (PartyManager.Instance != null && PartyManager.Instance.ActiveMember != active) yield break;
+            FaceNearestTargetIfClose(active.actorObject.transform, 9.5f);
+            NinjaPlayerController.Instance?.LockMovementForAction(
+                duration: 0.30f,
+                moveSpeedScale: 0.06f,
+                lungeDir: active.actorObject.transform.forward,
+                lungeSpeed: 6.2f,
+                lungeDuration: 0.22f,
+                wallClearance: 0.78f);
         }
 
         public bool ExecuteUltimateJutsu(PartyManager party, PartyMemberState active)
@@ -296,38 +421,54 @@ namespace NarutoGame.Combat
             _combatActiveTimer = 9.0f;
             _inRecoveryCancelWindow = false;
 
-            active.heroController?.PlayAction("ShadowClone", 0.06f);
+            if (!active.isHealer && active.characterId != "Sakura")
+                FaceNearestTargetIfClose(active.actorObject.transform, 10.0f);
+            active.heroController?.PlayAction("ShadowClone", 0.06f, skipDefaultVfx: active.characterId != "Naruto");
             active.signatureVfx?.TriggerSecondarySkill();
+            NinjaPlayerController.Instance?.LockMovementForAction(duration: 0.56f, moveSpeedScale: 0.0f, wallClearance: 0.54f);
 
             if (active.isHealer || active.characterId == "Sakura")
             {
                 party?.HealWholeParty(active.maxHp * 0.45f);
-                DealAreaDamage(active, active.attackPower * 1.45f, 6.0f, ChakraElement.Medical, heavyStagger: true);
+                StartCoroutine(ResolveDelayedAreaBurst(active, HeroSignatureVFX.HealTime, active.attackPower * 1.45f, 6.0f, ChakraElement.Medical));
             }
             else
             {
-                FaceNearestTargetIfClose(active.actorObject.transform, 10.0f);
-                DealAreaDamage(active, active.attackPower * 3.85f, 7.2f, GetHeroElement(active.characterId), heavyStagger: true);
+                // Sync shockwave damage & screen punch with cross-finger Kage Bunshin hand seal burst (0.24s)!
+                StartCoroutine(ResolveDelayedAreaBurst(active, HeroSignatureVFX.SealTime, active.attackPower * 3.85f, 7.2f, GetHeroElement(active.characterId)));
             }
 
-            NinjaThirdPersonCamera.Instance?.TriggerShake(0.32f, 0.30f);
-            NinjaThirdPersonCamera.Instance?.PulseFov(+5.0f, 0.38f);
             OnSkillUsed?.Invoke($"Ultimate_{active.characterId}");
             return true;
+        }
+
+        IEnumerator ResolveDelayedAreaBurst(PartyMemberState active, float delaySec, float dmg, float radius, ChakraElement elem)
+        {
+            int version = _travelVersion;
+            yield return new WaitForSeconds(delaySec);
+            if (version != _travelVersion) yield break;
+            if (active == null || active.actorObject == null || !active.IsAlive) yield break;
+            DealAreaDamage(active, dmg, radius, elem, heavyStagger: true);
+            NinjaThirdPersonCamera.Instance?.TriggerShake(0.28f, 0.26f);
+            NinjaThirdPersonCamera.Instance?.PulseFov(+4.6f, 0.34f);
         }
 
         IEnumerator ResolveStrikePhases(PartyMemberState active, float anticipationSec, float damage, float radius,
             ChakraElement elem, bool heavyStagger, float slashRadius, bool mirrorSlash, float hitstopSec, float shakeAmp)
         {
             // Phase 1: Anticipation (clean readable wind-up!)
+            int version = _travelVersion;
+            bool tracked = slashRadius > .1f && HasActionPass(active);
+            int serial = tracked ? active.heroController.ActionSerial : -1;
             if (anticipationSec > 0f)
                 yield return new WaitForSeconds(anticipationSec);
 
-            if (active == null || active.actorObject == null) yield break;
+            if (version != _travelVersion || active == null || active.actorObject == null || !active.IsAlive) yield break;
 
             // Phase 2: Active Strike — crisp anime slash ribbon arc!
+            if (tracked && (active.heroController == null || serial != active.heroController.ActionSerial)) yield break;
             var theme = AnimeVFXLibrary.FromElement(elem);
-            if (slashRadius > 0.1f && AnimeVFXLibrary.Instance != null)
+            if (!tracked && slashRadius > 0.1f && AnimeVFXLibrary.Instance != null)
             {
                 Transform tf = active.actorObject.transform;
                 Vector3 slashPos = tf.position + Vector3.up * 1.05f + tf.forward * 0.65f;
@@ -350,6 +491,7 @@ namespace NarutoGame.Combat
             // Phase 4: Recovery Cancel Window (player can smoothly dodge-cancel out!)
             _inRecoveryCancelWindow = true;
             yield return new WaitForSeconds(0.18f);
+            if (version != _travelVersion || (tracked && (active.heroController == null || serial != active.heroController.ActionSerial))) yield break;
             _inRecoveryCancelWindow = false;
         }
 
@@ -376,7 +518,9 @@ namespace NarutoGame.Combat
             float prevScale = Time.timeScale;
             Time.timeScale = 0.06f;
             yield return new WaitForSecondsRealtime(realSeconds);
-            if (Time.timeScale < 0.2f) Time.timeScale = prevScale;
+            bool menuPaused = VerticalSliceAnimeHUD.Instance != null && VerticalSliceAnimeHUD.Instance.IsMenuActive;
+            if (!menuPaused && Time.timeScale > 0.001f && Time.timeScale < 0.2f)
+                Time.timeScale = prevScale;
             _hitstopActive = false;
         }
 
@@ -392,7 +536,9 @@ namespace NarutoGame.Combat
             float prev = Time.timeScale;
             Time.timeScale = slowScale;
             yield return new WaitForSecondsRealtime(realSeconds);
-            if (Time.timeScale < 0.6f) Time.timeScale = prev;
+            bool menuPaused = VerticalSliceAnimeHUD.Instance != null && VerticalSliceAnimeHUD.Instance.IsMenuActive;
+            if (!menuPaused && Time.timeScale > 0.001f && Time.timeScale < 0.6f)
+                Time.timeScale = prev;
             _perfectSlowMoActive = false;
         }
 

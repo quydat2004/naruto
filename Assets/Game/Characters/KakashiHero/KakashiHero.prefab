@@ -89,12 +89,20 @@ PrefabInstance:
       value: KakashiHero
       objectReference: {fileID: 0}
     - target: {fileID: 2205858083332802747, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.982218
+      objectReference: {fileID: 0}
+    - target: {fileID: 2205858083332802747, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.1837769
+      value: -0.18371475
+      objectReference: {fileID: 0}
+    - target: {fileID: 2205858083332802747, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.00444419
       objectReference: {fileID: 0}
     - target: {fileID: 2205858083332802747, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.03844139
+      value: 0.03842839
       objectReference: {fileID: 0}
     - target: {fileID: 2305908379898636046, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_Materials.Array.data[0]
@@ -105,12 +113,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: c38b5060c9c49394992cb0d75ba3dc44, type: 2}
     - target: {fileID: 3839951009354949521, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.982218
+      objectReference: {fileID: 0}
+    - target: {fileID: 3839951009354949521, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.1837769
+      value: -0.18371475
+      objectReference: {fileID: 0}
+    - target: {fileID: 3839951009354949521, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.0044441856
       objectReference: {fileID: 0}
     - target: {fileID: 3839951009354949521, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.03844139
+      value: -0.03842839
       objectReference: {fileID: 0}
     - target: {fileID: 4580983352624425817, guid: eef4f95476af29145a658d7df55b80c4, type: 3}
       propertyPath: m_Materials.Array.data[0]
@@ -276,10 +292,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   walkNativeSpeed: 2.65
+  jogNativeSpeed: 4.5
   runNativeSpeed: 6.4
   enableFootIK: 1
   enableLookAtIK: 1
   footSoleOffset: 0.025
+  minAnkleSoleHeight: 0.088
   maxTurnBankDeg: 12.5
   maxBrakePitchDeg: 7.5
 --- !u!114 &2023891671813277034

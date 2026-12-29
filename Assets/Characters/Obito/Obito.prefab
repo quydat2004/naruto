@@ -2866,6 +2866,7 @@ GameObject:
   - component: {fileID: 7765292603472940447}
   - component: {fileID: 5419600115598234863}
   - component: {fileID: 3925200634830032728}
+  - component: {fileID: 934670325280181479}
   m_Layer: 0
   m_Name: Obito
   m_TagString: Untagged
@@ -2924,7 +2925,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: d7cdfafc2005e4541b917b8991d37bd1, type: 3}
   m_Controller: {fileID: 9100000, guid: a8f58482b8dbd8c48bcdb667bb45ec4d, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -3052,6 +3053,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &934670325280181479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3718593571586544069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &3722610891438652319
 GameObject:
   m_ObjectHideFlags: 0

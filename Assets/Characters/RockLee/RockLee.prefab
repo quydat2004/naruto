@@ -1843,6 +1843,7 @@ GameObject:
   - component: {fileID: 5103786124331934087}
   - component: {fileID: 2688153454888214752}
   - component: {fileID: 8108037090673142653}
+  - component: {fileID: 9042129136716443453}
   m_Layer: 0
   m_Name: RockLee
   m_TagString: Untagged
@@ -1892,7 +1893,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 431775a4a76bcff4c9e0140c462f5b2c, type: 3}
   m_Controller: {fileID: 9100000, guid: 21f2b8ab66d0dbf45be837ccd33e973c, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -2001,6 +2002,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &9042129136716443453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2263003631267816435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &2373736341901927477
 GameObject:
   m_ObjectHideFlags: 0

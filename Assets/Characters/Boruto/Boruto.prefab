@@ -477,6 +477,7 @@ GameObject:
   - component: {fileID: 6178518487863431743}
   - component: {fileID: 5001707103020133183}
   - component: {fileID: 2550596202249769904}
+  - component: {fileID: 4694941260271900908}
   m_Layer: 0
   m_Name: Boruto
   m_TagString: Untagged
@@ -529,7 +530,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 4cf439b1d8c473e42ad304a852058662, type: 3}
   m_Controller: {fileID: 9100000, guid: 1058fb7d90348fb499f2f07d6695eefb, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -644,6 +645,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &4694941260271900908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121266597716688458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &1156312948155378051
 GameObject:
   m_ObjectHideFlags: 0

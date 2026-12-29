@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using NarutoGame.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -115,10 +116,30 @@ namespace NarutoGame.World
             InitializeIfNeeded();
         }
 
+        bool _largeShadows = true;
+
+        void SetChunkQuality(GraphicsQualityTier tier)
+        {
+            _largeShadows = tier != GraphicsQualityTier.Low;
+            foreach (var chunk in _loaded.Values) chunk.SetLargeShadows(_largeShadows);
+        }
+
+        void OnDestroy()
+        {
+            if (GraphicsQualityManager.Instance != null)
+                GraphicsQualityManager.Instance.OnQualityTierChanged -= SetChunkQuality;
+        }
+
         public void InitializeIfNeeded()
         {
             if (_initialized) return;
             _initialized = true;
+            var graphics = GraphicsQualityManager.Instance;
+            if (graphics != null)
+            {
+                graphics.OnQualityTierChanged += SetChunkQuality;
+                SetChunkQuality(graphics.CurrentTier);
+            }
 
             _chunksRoot = Path.Combine(Application.streamingAssetsPath, "WorldChunks");
             _dataRoot   = Path.Combine(Application.streamingAssetsPath, "WorldData");
@@ -316,6 +337,7 @@ namespace NarutoGame.World
                 if (handle != null)
                 {
                     _loaded[e.file] = handle;
+                    handle.SetLargeShadows(_largeShadows);
                     LoadedTriangles += handle.triangleCount;
                     loadedThisStep++;
                 }
@@ -338,6 +360,12 @@ namespace NarutoGame.World
                 go.transform.rotation = Quaternion.Euler(0f, c.rotY, 0f);
                 var bc = go.AddComponent<BoxCollider>();
                 bc.size = new Vector3(Mathf.Max(0.5f, c.sx), Mathf.Max(0.5f, c.sy), Mathf.Max(0.5f, c.sz));
+                // The original house proxy covered the customer side of the ramen bar.
+                if (c.name == "House_Hero_Ichiraku")
+                {
+                    bc.center = Vector3.forward * .86f;
+                    bc.size -= Vector3.forward * 1.72f;
+                }
             }
         }
 
@@ -354,9 +382,12 @@ namespace NarutoGame.World
 
                 var pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 pillar.name = "BeaconCrystal";
-                Destroy(pillar.GetComponent<Collider>());
+                var beaconCollider = pillar.GetComponent<Collider>();
+                beaconCollider.enabled = false;
+                Destroy(beaconCollider);
                 pillar.transform.SetParent(shrine.transform, false);
-                pillar.transform.localPosition = new Vector3(0f, 2.2f, 0f);
+                // Keep the glowing marker beside the arrival point, clear of the player and camera.
+                pillar.transform.localPosition = new Vector3(-3.2f, 2.2f, 0f);
                 pillar.transform.localScale = new Vector3(0.55f, 2.2f, 0.55f);
                 var mr = pillar.GetComponent<MeshRenderer>();
                 mr.shadowCastingMode = ShadowCastingMode.Off;

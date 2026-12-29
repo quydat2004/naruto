@@ -2860,6 +2860,7 @@ GameObject:
   - component: {fileID: 687538908676359878}
   - component: {fileID: 1031969132591039448}
   - component: {fileID: 3403068480910700395}
+  - component: {fileID: 5813570063427914292}
   m_Layer: 0
   m_Name: Shino
   m_TagString: Untagged
@@ -2915,7 +2916,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: bb1192e25b2db2a4687c970c32815e45, type: 3}
   m_Controller: {fileID: 9100000, guid: 817b2f7bb0f0ae245807793be20a63d1, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -3036,6 +3037,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &5813570063427914292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4015252909211039590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &4055485373171967997
 GameObject:
   m_ObjectHideFlags: 0

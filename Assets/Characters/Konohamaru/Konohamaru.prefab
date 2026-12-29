@@ -3764,6 +3764,7 @@ GameObject:
   - component: {fileID: 3468867557196685915}
   - component: {fileID: 2473376274297033029}
   - component: {fileID: 5554401987337609572}
+  - component: {fileID: 3483207838499132698}
   m_Layer: 0
   m_Name: Konohamaru
   m_TagString: Untagged
@@ -3816,7 +3817,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 8a67582b37e9ae045a5a18641e183e9d, type: 3}
   m_Controller: {fileID: 9100000, guid: 0d8c565db97a1a843920e352615ba124, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -3931,6 +3932,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &3483207838499132698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7888842676549733760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &8031629556421268370
 GameObject:
   m_ObjectHideFlags: 0

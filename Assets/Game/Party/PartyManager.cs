@@ -26,6 +26,26 @@ namespace NarutoGame.Party
         public float skillCooldown;
         public float ultimateCooldown;
         public bool IsAlive => currentHp > 0.5f;
+
+        float _staminaResumeAt, _chakraResumeAt;
+
+        public void SpendStamina(float amount)
+        {
+            currentStamina = Mathf.Max(0f, currentStamina - amount);
+            _staminaResumeAt = Time.time + 0.45f;
+        }
+
+        public void SpendTraversalChakra(float amount)
+        {
+            currentChakra = Mathf.Max(0f, currentChakra - amount);
+            _chakraResumeAt = Time.time + 0.35f;
+        }
+
+        public void Recover(float dt)
+        {
+            if (Time.time >= _chakraResumeAt) currentChakra = Mathf.Min(maxChakra, currentChakra + 8f * dt);
+            if (Time.time >= _staminaResumeAt) currentStamina = Mathf.Min(maxStamina, currentStamina + 22f * dt);
+        }
     }
 
     /// <summary>
@@ -58,6 +78,33 @@ namespace NarutoGame.Party
                 return;
             }
             Instance = this;
+            // Keep the serialized roster intact for the dedicated four-hero showcases.
+            // A story session only exposes Naruto to saving, combat, AI and the HUD.
+            if (gameObject.scene.name == "OpenWorld_Shinobi" && !IsTeamShowcase())
+            {
+                var naruto = members.Find(m => m != null && m.characterId == "Naruto");
+                if (naruto == null) return;
+                foreach (var m in members)
+                {
+                    if (m?.companionAi != null) m.companionAi.enabled = false;
+                    if (m != naruto && m?.actorObject != null) m.actorObject.SetActive(false);
+                }
+                members.Clear();
+                members.Add(naruto);
+                activeIndex = 0;
+                allowKeyboardSwitch = false;
+            }
+        }
+
+        static bool IsTeamShowcase()
+        {
+            foreach (string arg in Environment.GetCommandLineArgs())
+                switch (arg.ToLowerInvariant())
+                {
+                    case "-skillqa": case "-animvfxcompare": case "-vsdiag": case "-gate5verify":
+                        return true;
+                }
+            return false;
         }
 
         void Start()
@@ -75,11 +122,7 @@ namespace NarutoGame.Party
                 if (m.skillCooldown > 0f) m.skillCooldown = Mathf.Max(0f, m.skillCooldown - dt);
                 if (m.ultimateCooldown > 0f) m.ultimateCooldown = Mathf.Max(0f, m.ultimateCooldown - dt);
                 // Passive chakra & stamina recovery
-                if (m.IsAlive)
-                {
-                    m.currentChakra = Mathf.Min(m.maxChakra, m.currentChakra + 8f * dt);
-                    m.currentStamina = Mathf.Min(m.maxStamina, m.currentStamina + 22f * dt);
-                }
+                if (m.IsAlive) m.Recover(dt);
             }
 
             if (!allowKeyboardSwitch || members.Count <= 1) return;
@@ -141,13 +184,18 @@ namespace NarutoGame.Party
             OnPartyStatsChanged?.Invoke();
         }
 
-        public void ApplyDamageToActive(float rawDamage)
+        public void ApplyDamageToActive(float rawDamage, bool guarded = false)
         {
             var m = ActiveMember;
             if (m == null || !m.IsAlive) return;
             float mitigated = Mathf.Max(5f, rawDamage - m.defense * 0.35f);
             m.currentHp = Mathf.Max(0f, m.currentHp - mitigated);
-            m.heroController?.PlayAction(m.currentHp <= 0.5f ? "Knockdown" : "Hit", 0.05f);
+            if (m.currentHp <= 0.5f)
+                m.heroController?.PlayAction("Knockdown", 0.05f);
+            else if (guarded && m.heroController != null && m.heroController.Motion != null)
+                m.heroController.Motion.Brace(false);
+            else
+                m.heroController?.PlayAction("Hit", 0.05f);
             OnPartyStatsChanged?.Invoke();
 
             if (!m.IsAlive)

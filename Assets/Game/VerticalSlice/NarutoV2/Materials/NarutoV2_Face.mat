@@ -29,6 +29,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: bad537aeb40a6e640aa948118930b606, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _FaceSDFMap:
         m_Texture: {fileID: 2800000, guid: 3c88d77fad1218446b31eaf651d37b30, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -39,31 +43,33 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BumpScale: 0.8
     - _Cull: 2
-    - _FaceSDFSmooth: 0.055
+    - _FaceSDFSmooth: 0.052
     - _GlowIntensity: 0
     - _HairSheenIntensity: 0.42
     - _IsFace: 1
     - _IsHair: 0
-    - _OutlineWidth: 0.85
-    - _RimIntensity: 0.14
+    - _OutlineWidth: 0.68
+    - _RimIntensity: 0.2
     - _RimSmooth: 0.18
     - _RimThreshold: 0.64
     - _ShadowCull: 2
     - _ShadowSmooth: 0.045
     - _ShadowStrength: 0.85
     - _ShadowThreshold: 0.08
-    - _SpecIntensity: 0.18
+    - _SpecIntensity: 0.12
     - _SpecPower: 32
     - _UseBakedNormals: 1
+    - _UseNormalMap: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _DeepShadowColor: {r: 0.75, g: 0.59, b: 0.6, a: 1}
+    - _DeepShadowColor: {r: 0.74, g: 0.54, b: 0.52, a: 1}
     - _FaceForward: {r: 0, g: 0, b: 1, a: 0}
     - _FaceRight: {r: 1, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 1, g: 0.54999995, b: 0.14999998, a: 1}
-    - _OutlineColor: {r: 0.32, g: 0.18, b: 0.18, a: 1}
+    - _OutlineColor: {r: 0.36, g: 0.18, b: 0.14, a: 1}
     - _RimColor: {r: 1, g: 0.94, b: 0.86, a: 1}
-    - _ShadowColor: {r: 0.86, g: 0.72, b: 0.7, a: 1}
+    - _ShadowColor: {r: 0.87, g: 0.69, b: 0.65, a: 1}
     - _SpecColor: {r: 1, g: 0.95, b: 0.8399999, a: 1}
   m_BuildTextureStacks: []

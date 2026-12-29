@@ -897,6 +897,7 @@ GameObject:
   - component: {fileID: 1786258810921400930}
   - component: {fileID: 5739622592064187803}
   - component: {fileID: 9170646181504071299}
+  - component: {fileID: 3247492327273559861}
   m_Layer: 0
   m_Name: Tsunade
   m_TagString: Untagged
@@ -952,7 +953,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 16754c99c0e1d5840a5c87a4bd39ce84, type: 3}
   m_Controller: {fileID: 9100000, guid: 473db89c2d170304993b924ef251f784, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1073,6 +1074,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &3247492327273559861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2190956400109043066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &2277711935220309348
 GameObject:
   m_ObjectHideFlags: 0

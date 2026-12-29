@@ -27,11 +27,19 @@ namespace NarutoGame.Animation
         float _phaseOffset;
         float _smoothedSpeed;
         float _smoothedHeadYaw;
+        ShinobiAnimationRigController _rigController;
 
         void Awake()
         {
             _phaseOffset = (GetInstanceID() & 255) * 0.073f;
             _prevPos = transform.position;
+            _rigController = GetComponent<ShinobiAnimationRigController>() ?? GetComponentInChildren<ShinobiAnimationRigController>();
+            if (_rigController != null)
+            {
+                // Yield full spine/head/Foot-IK control cleanly to ShinobiAnimationRigController (prevents double-twisting Spine!)
+                enabled = false;
+                return;
+            }
 
             var anim = GetComponentInChildren<Animator>();
             if (anim != null && anim.isHuman)
@@ -48,6 +56,7 @@ namespace NarutoGame.Animation
 
         void LateUpdate()
         {
+            if (Time.deltaTime <= 0f) return;
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > cullDistance * cullDistance)
                 return;
@@ -68,7 +77,11 @@ namespace NarutoGame.Animation
                 float walkLean = Mathf.Clamp(_smoothedSpeed * 1.8f, 0f, 8.5f);
                 float strideRoll = _smoothedSpeed > 0.35f ? Mathf.Sin(t * 9.5f) * 2.8f : 0f;
 
-                _spine.localRotation = _baseSpineRot * Quaternion.Euler(breath + walkLean, 0f, sway + strideRoll);
+                // World-axis-safe additive rotation: preserves Animator spine/head clips cleanly without overwriting localRotation!
+                Quaternion spineDelta =
+                    Quaternion.AngleAxis(breath + walkLean, transform.right) *
+                    Quaternion.AngleAxis(sway + strideRoll, transform.forward);
+                _spine.rotation = spineDelta * _spine.rotation;
 
                 if (_head != null)
                 {
@@ -86,7 +99,10 @@ namespace NarutoGame.Animation
                         }
                     }
                     _smoothedHeadYaw = Mathf.Lerp(_smoothedHeadYaw, targetYaw, Mathf.Clamp01(dt * 5.5f));
-                    _head.localRotation = _baseHeadRot * Quaternion.Euler(Mathf.Sin(t * 1.4f) * 1.5f, _smoothedHeadYaw, 0f);
+                    Quaternion headDelta =
+                        Quaternion.AngleAxis(_smoothedHeadYaw, transform.up) *
+                        Quaternion.AngleAxis(Mathf.Sin(t * 1.4f) * 1.5f, transform.right);
+                    _head.rotation = headDelta * _head.rotation;
                 }
             }
             else

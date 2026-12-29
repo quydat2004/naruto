@@ -12,47 +12,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abbb64889a3d01d4faaf670b39c897b2, type: 3}
   m_Name: GraphicsQualityConfig
   m_EditorClassIdentifier: 
-  defaultTier: 0
+  defaultTier: 1
   presets:
   - tier: 0
     displayNameVi: "Th\u1EA5p"
-    descriptionVi: "T\u1ED1i \u01B0u cho Intel UHD / GPU t\xEDch h\u1EE3p: MSAA T\u1EAFt,
-      Render Scale 100% (b\u1ECF FinalBlit), b\xF3ng 1 m\u1EB7t 50m (1 cascade, 1024px)."
+    descriptionVi: "M\u01B0\u1EE3t 50-58 FPS Intel UHD: Render Scale 75%, b\xF3ng 42m (1024px)."
     pipelineAsset: {fileID: 11400000, guid: a1b5ff67cd12ada4c8e20fe138cb7284, type: 2}
-    defaultRenderScale: 1
+    defaultRenderScale: 0.75
     msaaSamples: 1
-    shadowDistance: 50
+    shadowDistance: 42
     shadowCascades: 1
     shadowMapResolution: 1024
     softShadows: 0
     enableCharacterOutline: 1
     defaultVSync: 0
-    lodBias: 0.85
+    lodBias: 1.0
   - tier: 1
     displayNameVi: "Trung b\xECnh"
-    descriptionVi: "C\xE2n b\u1EB1ng h\xECnh \u1EA3nh & FPS: MSAA 2x, Render Scale
-      100%, b\xF3ng 70m (2 cascade, 2048px, b\xF3ng m\u1EC1m v\u1EEBa)."
+    descriptionVi: "S\u1EAFc n\xE9t HD 86% + SMAA + B\xF3ng m\u1EC1m 2048px 2 cascade (40-45 FPS Intel UHD)."
     pipelineAsset: {fileID: 11400000, guid: 8eb620dc9aa2f72458e21c8ab4a884e2, type: 2}
-    defaultRenderScale: 1
-    msaaSamples: 2
-    shadowDistance: 70
+    defaultRenderScale: 0.86
+    msaaSamples: 1
+    shadowDistance: 64
     shadowCascades: 2
     shadowMapResolution: 2048
     softShadows: 1
     enableCharacterOutline: 1
-    defaultVSync: 1
-    lodBias: 1
+    defaultVSync: 0
+    lodBias: 1.25
   - tier: 2
     displayNameVi: Cao
-    descriptionVi: "\u0110\u1ED3 h\u1ECDa s\u1EAFc n\xE9t cho GPU r\u1EDDi: MSAA
-      4x, Render Scale 100%, b\xF3ng 110m (4 cascade, 2048px, b\xF3ng m\u1EC1m cao)."
+    descriptionVi: "\u0110\u1ED3 h\u1ECDa Si\xEAu S\u1EAFc N\xE9t: MSAA 4x + SMAA High, 100% Native, b\xF3ng 120m (4 cascade, 4096px)."
     pipelineAsset: {fileID: 11400000, guid: c24ac679148d94f4abaa02ec793d0aab, type: 2}
     defaultRenderScale: 1
     msaaSamples: 4
-    shadowDistance: 110
+    shadowDistance: 120
     shadowCascades: 4
-    shadowMapResolution: 2048
+    shadowMapResolution: 4096
     softShadows: 1
     enableCharacterOutline: 1
     defaultVSync: 1
-    lodBias: 1.5
+    lodBias: 2.0

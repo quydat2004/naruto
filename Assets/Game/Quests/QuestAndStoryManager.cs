@@ -383,7 +383,8 @@ namespace NarutoGame.Quests
         public EnemyAIController SpawnEnemy(string castId, string nameVi, EnemyTier tier, ChakraElement elem, int lvl, float hp, float atk, Vector3 pos, string tag, int ryo, int xp)
         {
             GameObject go = InstantiateCastModel(castId, $"Enemy_{castId}_{tag}", pos);
-            var col = go.GetComponent<CapsuleCollider>() ?? go.AddComponent<CapsuleCollider>();
+            if (!go.TryGetComponent<CapsuleCollider>(out var col))
+                col = go.AddComponent<CapsuleCollider>();
             col.height = 1.75f; col.radius = 0.45f; col.center = new Vector3(0f, 0.88f, 0f);
             var ai = go.AddComponent<EnemyAIController>();
             ai.enemyId = castId;

@@ -1056,6 +1056,7 @@ GameObject:
   - component: {fileID: 503848735585140867}
   - component: {fileID: 4563258278014783292}
   - component: {fileID: 8167348426938800047}
+  - component: {fileID: 505176199802236929}
   m_Layer: 0
   m_Name: Kakashi
   m_TagString: Untagged
@@ -1111,7 +1112,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: a1cd2fd1cac5e184388e5698fc18e6e9, type: 3}
   m_Controller: {fileID: 9100000, guid: b558547a3d1e8584dab7c1fe8748468a, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1218,6 +1219,27 @@ LODGroup:
     - renderer: {fileID: 3317000569892723170}
     - renderer: {fileID: 15345228471284308}
   m_Enabled: 1
+--- !u!114 &505176199802236929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265512923570926366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &1298769413083204685
 GameObject:
   m_ObjectHideFlags: 0

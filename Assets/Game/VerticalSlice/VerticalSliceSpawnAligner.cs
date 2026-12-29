@@ -3,34 +3,46 @@ using UnityEngine;
 namespace NarutoGame.VerticalSlice
 {
     /// <summary>
-    /// Grounds Hero Naruto V2 and the Konoha Plaza Rival cleanly onto the exact Konoha cobblestone surface
-    /// on frame 1 using multi-hit upward-normal floor filtering (NEVER snaps onto overhead wires, lanterns, or arch roofs!).
+    /// Grounds Hero Naruto V2, Rivals & Fast-Travel destinations cleanly across ALL 6 Shinobi Villages
+    /// (Konoha Y=0..3m, Suna Y=2.5m, Kiri Y=1.4m, Ame Y=2.0m, Iwa Y=8.0m, Kumo Y=14.0m) + Highways!
+    /// Uses multi-hit upward-normal floor filtering so actors NEVER snap onto overhead wires, lanterns, or arch roofs.
     /// </summary>
     [DefaultExecutionOrder(-40)]
     public sealed class VerticalSliceSpawnAligner : MonoBehaviour
     {
-        public static float SampleKonohaFloorY(float x, float z, float fallback = 1.0f)
+        public static float SampleKonohaFloorY(float x, float z, float fallback = 1.0f, float refY = -999f)
         {
-            var hits = Physics.RaycastAll(new Vector3(x, 12f, z), Vector3.down, 22f, ~0, QueryTriggerInteraction.Ignore);
+            float castTop = refY > -500f ? Mathf.Max(26f, refY + 14f) : 34f;
+            var hits = Physics.RaycastAll(new Vector3(x, castTop, z), Vector3.down, castTop + 20f, ~0, QueryTriggerInteraction.Ignore);
+
+            // Determine whether point is in Konoha core vs elevated outer villages (Iwa Y~8, Kumo Y~14)
+            // Keep maxAllowedY <= refY + 1.80f so outer-village actors NEVER snap onto +2.8m..+4.4m doorway awnings/roofs!
+            bool inKonohaCore = Mathf.Abs(x) < 165f && z > -175f && z < 110f;
+            float maxAllowedY = inKonohaCore ? 5.5f : (refY > -500f ? refY + 1.80f : 26f);
+
             float bestY = float.MaxValue;
             bool found = false;
             for (int i = 0; i < hits.Length; i++)
             {
                 var h = hits[i];
                 if (h.normal.y < 0.65f) continue;
-                if (h.point.y < -3.2f || h.point.y > 5.5f) continue;
+                if (h.point.y < -3.5f || h.point.y > maxAllowedY) continue;
                 string n = h.collider != null ? h.collider.name : "";
-                // Strictly prefer cobblestone road / terrain / arched bridge deck over roof eaves or street lamps!
-                bool isWalkable = n.Contains("Terrain") || n.Contains("Road") || n.Contains("ArchSouth") || n.Contains("ArchNorth");
+                bool isWalkable = n.Contains("Terrain") || n.Contains("Road") || n.Contains("Arch")
+                               || n.Contains("Landmark") || n.Contains("District")
+                               || n.Contains("Highway") || n.Contains("Village_");
                 if (!isWalkable) continue;
-                // On the river bridge (-58 <= z <= -36, |x| < 4.5), take highest bridge deck; elsewhere take lowest ground surface!
-                bool onBridge = (z >= -58.5f && z <= -36.0f && Mathf.Abs(x) < 4.8f);
+
+                // On Konoha's 3 river bridges or outer village elevated bridges/plateaus, prefer highest surface below roof cap!
+                bool onKonohaBridge = inKonohaCore && (z >= -59.0f && z <= -35.5f && (Mathf.Abs(x) < 4.8f || Mathf.Abs(x + 64f) < 4.0f || Mathf.Abs(x - 66f) < 4.0f));
+                bool takeHighest = onKonohaBridge || !inKonohaCore;
+
                 if (!found)
                 {
                     bestY = h.point.y;
                     found = true;
                 }
-                else if (onBridge ? (h.point.y > bestY) : (h.point.y < bestY))
+                else if (takeHighest ? (h.point.y > bestY) : (h.point.y < bestY))
                 {
                     bestY = h.point.y;
                 }

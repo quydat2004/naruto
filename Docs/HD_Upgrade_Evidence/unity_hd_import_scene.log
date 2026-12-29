@@ -1,0 +1,2375 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT" at "2026-12-25T06:52:47.0762488Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 9324, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              90e27228254a4ce0a7f3d2185a9f7f10
+  Correlation Id:          b8bf379ab25dd24fe4d530b275c951cb
+  External correlation Id: 8105167727522621069
+  Machine Id:              F/EvvX2PHIxsuYHsZv0IDKi7e00=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-QUY DAT" (connect: 0.00s, validation: 0.03s, handshake: 1.60s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT-notifications" at "2026-12-25T06:52:48.7084401Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/respin/2022.3.62f2-4af31df585-v2' branch; Version is '2022.3.62f3 (96770f904ca7) revision 9860879'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit CoreSingleLanguage' Language: 'en' Physical Memory: 7876 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "18968370749958-UnityPersXXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Unity.exe
+-batchmode
+-quit
+-nographics
+-projectPath
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+-executeMethod
+NarutoGame.EditorTools.VerticalSliceSceneBuilder.ImportAndBuildVerticalSliceScene
+-logFile
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Docs\HD_Upgrade_Evidence\unity_hd_import_scene.log
+Successfully changed project path to: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [14016]  Target information:
+
+Player connection [14016]  * "[IP] 192.168.1.52 [Port] 55504 [Flags] 2 [Guid] 2597212997 [EditorId] 2597212997 [Version] 1048832 [Id] WindowsEditor(7,DELL) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [14016] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [14016] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-15852" after 2.7 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.collab-proxy@2.12.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.textmeshpro@3.0.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.mathematics@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.ide.visualstudio@2.0.22 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.rider@3.0.36 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.vscode@1.2.5 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.editorcoroutines@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.editorcoroutines@1.0.0)
+    com.unity.performance.profile-analyzer@1.2.3 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.performance.profile-analyzer@1.2.3)
+    com.unity.test-framework@1.1.33 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.testtools.codecoverage@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.testtools.codecoverage@1.2.6)
+    com.unity.nuget.newtonsoft-json@3.2.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.nuget.newtonsoft-json@3.2.1)
+    com.unity.searcher@4.9.2 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.searcher@4.9.2)
+    com.unity.settings-manager@2.1.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.settings-manager@2.1.0)
+    com.unity.ext.nunit@1.0.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+  Built-in packages:
+    com.unity.feature.development@1.0.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.feature.development@1.0.1)
+    com.unity.render-pipelines.universal@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+  Git packages:
+    com.coplaydev.unity-mcp@https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.coplaydev.unity-mcp@aa5fc638d6)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 4.00 seconds
+Refreshing native plugins compatible for Editor in 29044.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3 (96770f904ca7)
+[Subsystems] Discovering subsystems at path D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Managed'
+Mono path[1] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56852
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 1.268191 seconds.
+- Loaded All Assemblies, in 64.939 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.081 seconds
+Domain Reload Profiling: 68030ms
+	BeginReloadAssembly (45880ms)
+		ExecutionOrderSort (3ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (2ms)
+		CreateAndSetChildDomain (23ms)
+	RebuildCommonClasses (5331ms)
+	RebuildNativeTypeToScriptingClass (34ms)
+	initialDomainReloadingComplete (1788ms)
+	LoadAllAssembliesAndSetupDomain (11903ms)
+		LoadAssemblies (45876ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (11840ms)
+			TypeCache.Refresh (11820ms)
+				TypeCache.ScanAssembly (8690ms)
+			ScanForSourceGeneratedMonoScriptInfo (6ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (3094ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2636ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (105ms)
+			SetLoadedEditorAssemblies (96ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (41ms)
+			ProcessInitializeOnLoadAttributes (1666ms)
+			ProcessInitializeOnLoadMethodAttributes (724ms)
+			AfterProcessingInitializeOnLoad (1ms)
+			EditorAssembliesLoaded (4ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Connectivity with IL Post Processor runner cannot be established yet. Retrying.Starting: D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 1m:27s
+[350/642    0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+[504/642    6s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[BUSY      11s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[BUSY      21s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[BUSY      31s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[BUSY      41s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[BUSY      51s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[634/642   56s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[BUSY       6s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[635/642    8s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 119 defines and 251 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[636/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[637/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[BUSY      18s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[638/642   25s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[639/642    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 117 defines and 271 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[640/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[641/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (86.18 seconds - 0:01:26), 10 items updated, 642 evaluated
+AssetDatabase: script compilation time: 117.677173s
+Begin MonoManager ReloadAssembly
+[Licensing::Client] Successfully resolved entitlement details
+- Loaded All Assemblies, in 19.751 seconds
+Refreshing native plugins compatible for Editor in 5.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Game/Benchmark/VerticalSliceShowcaseRunner.cs using Guid(93112a1d090847c47bbebf4736d1e114) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd1e3e3b2654f7ff23f87c2f7c379e0e7') in 0.050003 seconds
+Start importing Assets/Editor/VerticalSliceSceneBuilder.cs using Guid(173e965f1d262a14087191818de5b641) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '63d8356dfbbd3bc250bd63aaa9f1fd7c') in 0.020193 seconds
+Refreshing native plugins compatible for Editor in 3.30 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+[Licensing::Client] Successfully resolved entitlement details
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  6.327 seconds
+Domain Reload Profiling: 26079ms
+	BeginReloadAssembly (270ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (8ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (69ms)
+	RebuildCommonClasses (37ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (52ms)
+	LoadAllAssembliesAndSetupDomain (19381ms)
+		LoadAssemblies (19108ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (398ms)
+			TypeCache.Refresh (359ms)
+				TypeCache.ScanAssembly (333ms)
+			ScanForSourceGeneratedMonoScriptInfo (25ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (6329ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (5688ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (7ms)
+			SetLoadedEditorAssemblies (4ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (70ms)
+			ProcessInitializeOnLoadAttributes (5515ms)
+			ProcessInitializeOnLoadMethodAttributes (86ms)
+			AfterProcessingInitializeOnLoad (5ms)
+			EditorAssembliesLoaded (1ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (17ms)
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_Normal.png using Guid(70a13c187ead50242828d20f4937b670) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '17129ff168832b86d520cd81b8983909') in 0.116855 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_AO.png using Guid(81569c3681be5ce4cb64330d142c930b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3a397bdd17e843e0410d450867d148ca') in 0.064850 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_AO.png using Guid(81d9bd4dbd37dc4448174e8c66ad4bf3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '11dbd479cf5082e2a90f713eec678224') in 0.059025 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_Albedo.png using Guid(228daadceb96272458ea60aba53dd5ce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '579077ad1b63eefa913249b9385f26ce') in 0.235400 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_Normal.png using Guid(4261ac08a96b3d34c80d533731ba6098) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f7e70a960cf1d466799902ccddf17ff8') in 0.089895 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Face_ILM.png using Guid(62f3cd06276242e4ebf1b0cad040b59c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b4dbc5bbd9eaa76de528a28bcdd7c0d0') in 0.182542 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_AO.png using Guid(f2207c6039b1f3b4fb07153829617cd8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e4478597ff6e4d66d7c5538fc2b31fa6') in 0.080388 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_Albedo.png using Guid(f2eb4b94b12ba9843ba660f9469e64ea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7bee21c234fb7fcc1fb8d5d57637047e') in 0.098051 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_AO.png using Guid(d373ed8b4315aa84b919fa8612974d7d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8aafe83af838e0d7211ca5cdb2b86ae2') in 0.085824 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_Normal.png using Guid(145f772838bc90e4fb92964b3af77285) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6c1a0c468aeb99eafb6f7a1a74bb98b4') in 0.100184 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_BaseColor.png using Guid(4483d3191ceb7764085a0a1e83b25f1c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b15eaa4cd79c90a11a300efb69fdfd3e') in 0.541887 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_AO.png using Guid(7426ef26bc10dfb4dbce68a60818c52b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b4f212599e7a97751eec925542e8dbed') in 0.099398 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_Albedo.png using Guid(b493650e4bfbbea46a86937536392945) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '42bc5967cf6c855687496dda4473d76e') in 0.114145 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_Normal.png using Guid(c44efc97a124bf84eb0c4eea7f6e0610) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '27eb636b4982db278206247ffe46dbb9') in 0.112806 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_Albedo.png using Guid(d59d91878a7672b46ab88f8d381f5271) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7ccc86605e2be5f0a46edb6649c1aa04') in 0.087409 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_Normal.png using Guid(261b14166d4b8af43ba3ee128bde8e27) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '637671cb98b7224340d4dd6bc15fda28') in 0.078948 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_AO.png using Guid(b67823bb150977c4589383a62e3e55b3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'acd327d73dc3acebb7f7338fb3ddb2ca') in 0.079252 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_Normal.png using Guid(d6faf26c4e08d8847bb2f7288fdf2fce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cb045b759fa49aa8395fb9a3017f9ab8') in 0.077069 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_Normal.png using Guid(d65b513bc3d5a1144b3d19f1f9dc99af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'db4c12bdc8fd4103a1cd21b0feab0936') in 0.087785 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_Normal.png using Guid(07c855c3a1eeae54c83442ab71d978d1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '176acce62269796755f54e0cf43b93ae') in 0.101479 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_Albedo.png using Guid(e77ee2b8871f1d845bd3d012553f01be) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cde13bd204b6a22e0a8fc0cea174742b') in 0.087924 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_AO.png using Guid(28cb0a75311ee97478c280f9a8ab4594) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '56b60d45e99c0e71e7a5ab28f3aa9b23') in 0.073051 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_ILM.png using Guid(3889c5a32e205ca46a8db3960104525e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8b1d053495c010a7ff407318e3bc4da4') in 0.291519 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_AO.png using Guid(398113da99083674fb00f990870dbab3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b70badb9c44204bc9dde3a24518bebab') in 0.074837 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_ILM.png using Guid(7991f24c2a26f7d429c211e85d46e461) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '08227bbf36709e90d851111a2102da61') in 1.560078 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_Albedo.png using Guid(99fcbf7416a645741b85e6e8d64bd7f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a9b87b2ca13a2cd68be26a5622688d2e') in 0.119286 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_BaseColor.png using Guid(5a668f86c3218c141aa56c9beacdfe9f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e776d809e72e1682585f4cd05254ab35') in 0.231557 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_Albedo.png using Guid(aa126e7011fd8bd43b38630144e9ef0e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'dbdf118769eb455cf1763c50e4504278') in 0.126861 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Face_BaseColor.png using Guid(bad537aeb40a6e640aa948118930b606) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '639d57393b3c5798294c79c32197be4c') in 0.337425 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_Normal.png using Guid(ea0e3a72072b3f143a78520b9e214ce5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '86af341054c731fcc7078a5e9489f10a') in 0.117458 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_AO.png using Guid(fa9ce1000c6ab9a4c825fb6532b0513a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b554196093e7131a43f5ce5022d90460') in 0.078797 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_Albedo.png using Guid(ebd978f3aa403a74db9963e721799872) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f35ebbdc16ac001bca30f0d47cf8fcdc') in 0.122694 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_AO.png using Guid(4cb8a630e5a802d45940d1c91bfaedaf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '88baa029759c17a8f362fe4bb02944ae') in 0.097277 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_Normal.png using Guid(5d1624e82ee1bc14399edf49bf342d2f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3b836b162b20548a2a811215989b0db8') in 0.114008 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_Albedo.png using Guid(8e81db52f9b8b5c4cae6e0ea096bc215) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a3f1d3353389b77168a6d509e5fb768a') in 0.244153 seconds
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_Albedo.png using Guid(8e6eeb72e3243bf419f4fe353b01af03) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9344d37dcb7eba1052e2fe9d8f83dff2') in 0.106099 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_Normal.png using Guid(9ea9a8382d0939c4e99a90d34ffbc057) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '610ef6d117c903b8e521d31eb48dcf7d') in 0.196949 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_Normal.png using Guid(efd0a0e692facd34f874535749a6e2ab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6408a45654bd7e37976588c22b1f5509') in 0.228542 seconds
+Start importing Assets/Game/Rendering/Shaders/NarutoAnimeCel.shader using Guid(39c40b4fe88f0fd4b8bb4c9c7190aebf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.20 seconds
+ -> (artifact id: '7447fcc2f2edfe3e15ae7dba71c04630') in 1.687042 seconds
+Start importing Assets/Game/VerticalSlice/Shaders/NarutoAnimeTriplanarCel.shader using Guid(c9d81983f4fde1f4f99549e43b570b7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b9b86a2db8d6a8c775b4bfe8080394cc') in 0.063215 seconds
+Start importing Assets/Game/VerticalSlice/Shaders/NarutoAnimeFoliageCard.shader using Guid(4bdee9702dc3cb7499370f9f982674c5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '24987fe94dc172822c1877a33036060b') in 0.029361 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Naruto_Hero_V2.fbx using Guid(a05fee6c93d11be49aed4528a49cb0b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Keyframe reduction: Ratio: 17.935019%;
+Keyframe reduction: Ratio: 21.578602%;
+Keyframe reduction: Ratio: 15.787282%;
+Keyframe reduction: Ratio: 22.643404%;
+Keyframe reduction: Ratio: 21.967508%;
+Keyframe reduction: Ratio: 22.643404%;
+Keyframe reduction: Ratio: 12.895307%;
+Keyframe reduction: Ratio: 19.990974%;
+Keyframe reduction: Ratio: 14.845204%;
+Keyframe reduction: Ratio: 18.933016%;
+Keyframe reduction: Ratio: 8.882767%;
+Keyframe reduction: Ratio: 4.235860%;
+Keyframe reduction: Ratio: 18.664261%;
+Keyframe reduction: Ratio: 22.314981%;
+Keyframe reduction: Ratio: 15.013803%;
+Keyframe reduction: Ratio: 21.832558%;
+Keyframe reduction: Ratio: 16.245485%;
+Keyframe reduction: Ratio: 10.133198%;
+ -> (artifact id: '323972e6b4bf2d9119b5fcb43c970dea') in 1.610617 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_TerrainRoads.fbx using Guid(1c5df818f78351c44ba1460196712060) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e6fe69a8bc41182ce4d9f6e02d63d87f') in 0.842683 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_HeroProps.fbx using Guid(2c533988f13c0d046887f8f376076aff) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2def9a8e047e15f461ad6b6dde305bea') in 0.068859 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_HokageCliff.fbx using Guid(8f165af9edb26af49a029f5ab77683b6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b7ffa46cbebc710e8a9be27328f7190f') in 0.400967 seconds
+Start importing Assets/Game/Rendering/Presets/URP_Low.asset using Guid(a1b5ff67cd12ada4c8e20fe138cb7284) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd49bf89b24324d33c6e256630972985c') in 0.021174 seconds
+Start importing Assets/Game/Rendering/Presets/URP_High.asset using Guid(c24ac679148d94f4abaa02ec793d0aab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '11dbc41fc24fda257a9dddf26269e8b7') in 0.013525 seconds
+Start importing Assets/Game/Rendering/Presets/URP_Medium.asset using Guid(8eb620dc9aa2f72458e21c8ab4a884e2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a6d925b07c8ca246ce4a8c8acd057ec4') in 0.017743 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/NarutoHeroV2.prefab using Guid(109ad8084cd76274c99054bc207ee4a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b4b8a3be43042f422dbe9302aafa575f') in 0.057818 seconds
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+Shader error in '': Parse error: syntax error, unexpected $undefined, expecting TVAL_ID or TVAL_VARREF at line 14
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.12 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.13 seconds
+Refreshing native plugins compatible for Editor in 16.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=75aa43118459cd04ba47458e23661256): Total: 231.091 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=313 (actual=13, local cache=300, cache server=0)
+		Asset DB Process Time: managed=82 ms, native=86196 ms
+		Asset DB Callback time: managed=324 ms, native=248 ms
+		Scripting: domain reloads=1, domain reload time=26250 ms, compile time=117686 ms, other=301 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=30, changed=50, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 6.352ms
+	ApplyChangesToAssetFolders: 1.621ms
+	Scan: 7189.263ms
+	OnSourceAssetsModified: 126.542ms
+	GetAllGuidsForCategorization: 3.761ms
+	CategorizeAssets: 383.695ms
+	ImportOutOfDateAssets: 18310.053ms (-111247.058ms without children)
+		ImportManagerImport: 11802.178ms (110.008ms without children)
+			ImportInProcess: 11691.627ms
+			UpdateCategorizedAssets: 0.542ms
+		CompileScripts: 117685.513ms
+		ReloadNativeAssets: 4.000ms
+		UnloadImportedAssets: 41.288ms
+		ReloadImportedAssets: 14.990ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 5.502ms
+		InitializingProgressBar: 1.058ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.003ms
+		OnDemandSchedulerStart: 2.578ms
+	PostProcessAllAssets: 393.922ms
+	Hotreload: 47.166ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.017ms
+	UnloadStreamsBegin: 60.361ms
+	PersistCurrentRevisions: 0.740ms
+	UnloadStreamsEnd: 0.120ms
+	GenerateScriptTypeHashes: 6.127ms
+	Untracked: 204567.480ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.21 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.16 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.16 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.18 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.17 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.17 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.15 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.20 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.17 seconds
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 11.589ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Naruto Open World
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 49 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 289 unused Assets / (0.6 MB). Loaded Objects now: 6313.
+Memory consumption went from 197.9 MB to 197.3 MB.
+Total: 34.761300 ms (FindLiveObjects: 0.974400 ms CreateObjectMapping: 1.285900 ms MarkObjects: 29.575600 ms  DeleteObjects: 2.923500 ms)
+
+[VS_BUILDER] === Building High-Craft Naruto + Konoha Vertical Slice ===
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:75)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 75)
+
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_BaseColor.png using Guid(4483d3191ceb7764085a0a1e83b25f1c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1e36da6e0e6cf1361f141eaf06db4e2e') in 0.490444 seconds
+Refreshing native plugins compatible for Editor in 8.13 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9ec1b8dc820e02c44aedc0e4295ea013): Total: 0.702 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=648 ms
+		Asset DB Callback time: managed=6 ms, native=44 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.067ms
+	ApplyChangesToAssetFolders: 0.382ms
+	Scan: 25.265ms
+	OnSourceAssetsModified: 0.156ms
+	GetAllGuidsForCategorization: 2.686ms
+	CategorizeAssets: 41.361ms
+	ImportOutOfDateAssets: 526.617ms (-13.799ms without children)
+		ImportManagerImport: 512.297ms (20.893ms without children)
+			ImportInProcess: 491.284ms
+			UpdateCategorizedAssets: 0.120ms
+		ReloadNativeAssets: 0.215ms
+		UnloadImportedAssets: 0.423ms
+		ReloadImportedAssets: 16.575ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.912ms
+		InitializingProgressBar: 0.011ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 6.981ms
+	PostProcessAllAssets: 41.303ms
+	Hotreload: 9.391ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.779ms
+	UnloadStreamsBegin: 0.485ms
+	PersistCurrentRevisions: 0.649ms
+	UnloadStreamsEnd: 0.284ms
+	Untracked: 51.442ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_ILM.png using Guid(7991f24c2a26f7d429c211e85d46e461) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fccf8d7705bcc818f9f9a41f161fc173') in 1.637822 seconds
+Refreshing native plugins compatible for Editor in 7.02 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=252e46e087dbe2d469f60fe95c009cb6): Total: 1.792 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1774 ms
+		Asset DB Callback time: managed=6 ms, native=10 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.112ms
+	Scan: 27.318ms
+	OnSourceAssetsModified: 0.086ms
+	GetAllGuidsForCategorization: 1.002ms
+	CategorizeAssets: 38.131ms
+	ImportOutOfDateAssets: 1680.238ms (-27.963ms without children)
+		ImportManagerImport: 1671.603ms (32.285ms without children)
+			ImportInProcess: 1639.251ms
+			UpdateCategorizedAssets: 0.066ms
+		ReloadNativeAssets: 0.041ms
+		UnloadImportedAssets: 0.440ms
+		ReloadImportedAssets: 29.647ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.650ms
+		InitializingProgressBar: 0.016ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.802ms
+	PostProcessAllAssets: 9.112ms
+	Hotreload: 7.763ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.172ms
+	UnloadStreamsBegin: 0.659ms
+	PersistCurrentRevisions: 1.933ms
+	UnloadStreamsEnd: 0.305ms
+	Untracked: 24.335ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Cloth_Normal.png using Guid(efd0a0e692facd34f874535749a6e2ab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bdd4d05a08682f0b50895f172704bd3a') in 1.202000 seconds
+Refreshing native plugins compatible for Editor in 4.16 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ff3f9c5bddf34ad44aa89de0929a9437): Total: 1.333 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1323 ms
+		Asset DB Callback time: managed=3 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.097ms
+	Scan: 22.733ms
+	OnSourceAssetsModified: 0.084ms
+	GetAllGuidsForCategorization: 1.977ms
+	CategorizeAssets: 31.933ms
+	ImportOutOfDateAssets: 1233.422ms (-15.558ms without children)
+		ImportManagerImport: 1222.028ms (19.131ms without children)
+			ImportInProcess: 1202.838ms
+			UpdateCategorizedAssets: 0.060ms
+		ReloadNativeAssets: 0.035ms
+		UnloadImportedAssets: 0.477ms
+		ReloadImportedAssets: 17.315ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.551ms
+		InitializingProgressBar: 0.017ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 6.555ms
+	PostProcessAllAssets: 4.420ms
+	Hotreload: 4.909ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.633ms
+	UnloadStreamsBegin: 0.236ms
+	PersistCurrentRevisions: 0.685ms
+	UnloadStreamsEnd: 0.152ms
+	Untracked: 32.012ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Face_BaseColor.png using Guid(bad537aeb40a6e640aa948118930b606) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '10b1e7bdfcd1471563fe59fdb18dc117') in 0.234566 seconds
+Refreshing native plugins compatible for Editor in 4.96 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e7c0cccc29434ed479951aee6799aa3f): Total: 0.349 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=336 ms
+		Asset DB Callback time: managed=5 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.103ms
+	Scan: 29.730ms
+	OnSourceAssetsModified: 0.082ms
+	GetAllGuidsForCategorization: 1.089ms
+	CategorizeAssets: 24.129ms
+	ImportOutOfDateAssets: 260.824ms (-13.510ms without children)
+		ImportManagerImport: 253.392ms (17.886ms without children)
+			ImportInProcess: 235.460ms
+			UpdateCategorizedAssets: 0.046ms
+		ReloadNativeAssets: 0.036ms
+		UnloadImportedAssets: 0.351ms
+		ReloadImportedAssets: 16.348ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.958ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.240ms
+	PostProcessAllAssets: 5.422ms
+	Hotreload: 6.646ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.565ms
+	UnloadStreamsBegin: 0.210ms
+	PersistCurrentRevisions: 0.551ms
+	UnloadStreamsEnd: 0.120ms
+	Untracked: 19.832ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Face_ILM.png using Guid(62f3cd06276242e4ebf1b0cad040b59c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c06920032788a475098d9b77e51c448e') in 0.116451 seconds
+Refreshing native plugins compatible for Editor in 5.35 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=47c5170792b8746458ee7f744f561ec5): Total: 0.201 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Face_SDF.png using Guid(3c88d77fad1218446b31eaf651d37b30) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'dfc3f64e094fbcc5a902b1a339e444b5') in 0.060440 seconds
+Refreshing native plugins compatible for Editor in 4.80 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0ce01d485e20b1b48870a11be5b71ed9): Total: 0.193 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_BaseColor.png using Guid(5a668f86c3218c141aa56c9beacdfe9f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ae107763db90a6daa05811b72c272025') in 0.402235 seconds
+Refreshing native plugins compatible for Editor in 4.92 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5146aa940324bf24ba74b54ccf936b38): Total: 0.486 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=475 ms
+		Asset DB Callback time: managed=3 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.093ms
+	Scan: 16.848ms
+	OnSourceAssetsModified: 0.068ms
+	GetAllGuidsForCategorization: 0.932ms
+	CategorizeAssets: 15.542ms
+	ImportOutOfDateAssets: 428.246ms (-18.381ms without children)
+		ImportManagerImport: 423.443ms (20.606ms without children)
+			ImportInProcess: 402.789ms
+			UpdateCategorizedAssets: 0.048ms
+		ReloadNativeAssets: 0.017ms
+		UnloadImportedAssets: 0.231ms
+		ReloadImportedAssets: 19.238ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.367ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.321ms
+	PostProcessAllAssets: 3.802ms
+	Hotreload: 5.683ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.662ms
+	UnloadStreamsBegin: 0.337ms
+	PersistCurrentRevisions: 0.608ms
+	UnloadStreamsEnd: 0.144ms
+	Untracked: 12.554ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_ILM.png using Guid(3889c5a32e205ca46a8db3960104525e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'df13c06d3fe7f9d8b60bc1383af96ea0') in 0.734020 seconds
+Refreshing native plugins compatible for Editor in 6.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a9dd58d311803d44bae4d25b15331704): Total: 0.841 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=825 ms
+		Asset DB Callback time: managed=5 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.002ms
+	ApplyChangesToAssetFolders: 0.213ms
+	Scan: 25.185ms
+	OnSourceAssetsModified: 0.064ms
+	GetAllGuidsForCategorization: 1.092ms
+	CategorizeAssets: 17.616ms
+	ImportOutOfDateAssets: 760.074ms (-5.039ms without children)
+		ImportManagerImport: 751.029ms (13.178ms without children)
+			ImportInProcess: 737.755ms
+			UpdateCategorizedAssets: 0.096ms
+		ReloadNativeAssets: 0.080ms
+		UnloadImportedAssets: 0.662ms
+		ReloadImportedAssets: 6.776ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.443ms
+		InitializingProgressBar: 0.024ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.097ms
+	PostProcessAllAssets: 6.103ms
+	Hotreload: 8.146ms
+	GatherAllCurrentPrimaryArtifactRevisions: 1.626ms
+	UnloadStreamsBegin: 1.051ms
+	PersistCurrentRevisions: 0.754ms
+	UnloadStreamsEnd: 0.281ms
+	Untracked: 18.309ms
+Start importing Assets/Game/VerticalSlice/NarutoV2/Textures/NarutoV2_Hair_Normal.png using Guid(9ea9a8382d0939c4e99a90d34ffbc057) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5b8689769e0720805334e76b6f5dc2fa') in 1.128005 seconds
+Refreshing native plugins compatible for Editor in 3.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e82aa51be3fda204ab764c72a980c785): Total: 1.236 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1223 ms
+		Asset DB Callback time: managed=5 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.141ms
+	Scan: 22.088ms
+	OnSourceAssetsModified: 0.068ms
+	GetAllGuidsForCategorization: 1.595ms
+	CategorizeAssets: 27.247ms
+	ImportOutOfDateAssets: 1146.185ms (-5.340ms without children)
+		ImportManagerImport: 1138.220ms (8.853ms without children)
+			ImportInProcess: 1129.279ms
+			UpdateCategorizedAssets: 0.089ms
+		ReloadNativeAssets: 0.020ms
+		UnloadImportedAssets: 0.285ms
+		ReloadImportedAssets: 6.552ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.701ms
+		InitializingProgressBar: 0.011ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 4.734ms
+	PostProcessAllAssets: 7.193ms
+	Hotreload: 4.617ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.937ms
+	UnloadStreamsBegin: 0.291ms
+	PersistCurrentRevisions: 0.663ms
+	UnloadStreamsEnd: 0.169ms
+	Untracked: 24.825ms
+Start importing Assets/Game/VerticalSlice/Textures/Icon_Kunai.png using Guid(1c6863932b8b1b943b1ad6164b8bebec) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f984ad914a617333b3ad42a7ab2b4edd') in 0.017770 seconds
+Refreshing native plugins compatible for Editor in 4.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=426a411ff5548a740ac687fab53425bd): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/Icon_Rasengan.png using Guid(5976dbbf39ddcac44a4e3b0ad8aba887) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1f8c3c0a0edebfe08826633920fefe93') in 0.018703 seconds
+Refreshing native plugins compatible for Editor in 3.66 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ced4ddb1d766cd44e8dcc506509dc751): Total: 0.061 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/Icon_ShadowClone.png using Guid(9fe50846c8a0264449bb0eac68b1e25a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ada663cc3d319b3f7dccbc93f0c57ce8') in 0.014637 seconds
+Refreshing native plugins compatible for Editor in 3.00 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b8cf3afe221efe44e9d63e0dc78d410c): Total: 0.056 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/Portrait_Naruto_HUD.png using Guid(e7e18e3edfe7979429a10d5995ad47db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '814738f024c925ddbcc48ca7201c3363') in 0.031450 seconds
+Refreshing native plugins compatible for Editor in 2.91 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4e6c5b905d7d3b14ba2f6d2a006888a5): Total: 0.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/Sky_KonohaGoldenAfternoon.png using Guid(4aec3b8e82598894b9b35b4edc4f2be9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '638e1dc0b4156f4ebf7a9ccd4669c223') in 0.178911 seconds
+Refreshing native plugins compatible for Editor in 3.33 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9124b5b2d297efa4393b4cf665bd5025): Total: 0.255 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_Albedo.png using Guid(f2eb4b94b12ba9843ba660f9469e64ea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8c8bd4b68fd4c8eea8b2859ccf1ff8b5') in 0.162982 seconds
+Refreshing native plugins compatible for Editor in 4.36 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=214f8c20a09be1c4183ce2fe38109f43): Total: 0.248 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_AO.png using Guid(4cb8a630e5a802d45940d1c91bfaedaf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1590951b3af65077104f9b0f376b0f92') in 0.286776 seconds
+Refreshing native plugins compatible for Editor in 4.05 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ef8468d9474012a438656e4cfbd777a1): Total: 0.379 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=370 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.086ms
+	Scan: 19.854ms
+	OnSourceAssetsModified: 0.099ms
+	GetAllGuidsForCategorization: 3.235ms
+	CategorizeAssets: 16.449ms
+	ImportOutOfDateAssets: 310.815ms (-8.635ms without children)
+		ImportManagerImport: 302.528ms (14.105ms without children)
+			ImportInProcess: 288.324ms
+			UpdateCategorizedAssets: 0.099ms
+		ReloadNativeAssets: 0.055ms
+		UnloadImportedAssets: 0.440ms
+		ReloadImportedAssets: 11.170ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.348ms
+		InitializingProgressBar: 0.016ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.891ms
+	PostProcessAllAssets: 2.713ms
+	Hotreload: 4.736ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.577ms
+	UnloadStreamsBegin: 0.195ms
+	PersistCurrentRevisions: 0.634ms
+	UnloadStreamsEnd: 0.138ms
+	Untracked: 19.040ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_CedarWood_Normal.png using Guid(ea0e3a72072b3f143a78520b9e214ce5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5b38cdd39c1a8eabbe67d79aa1897b94') in 0.258881 seconds
+Refreshing native plugins compatible for Editor in 5.22 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=14995c65c9a9abf48ac45cf2ab6eff32): Total: 0.381 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=371 ms
+		Asset DB Callback time: managed=1 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.091ms
+	Scan: 26.161ms
+	OnSourceAssetsModified: 0.067ms
+	GetAllGuidsForCategorization: 0.971ms
+	CategorizeAssets: 26.174ms
+	ImportOutOfDateAssets: 297.124ms (-29.167ms without children)
+		ImportManagerImport: 291.237ms (31.818ms without children)
+			ImportInProcess: 259.369ms
+			UpdateCategorizedAssets: 0.050ms
+		ReloadNativeAssets: 0.021ms
+		UnloadImportedAssets: 0.221ms
+		ReloadImportedAssets: 30.357ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.568ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.880ms
+	PostProcessAllAssets: 2.549ms
+	Hotreload: 5.884ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.536ms
+	UnloadStreamsBegin: 0.189ms
+	PersistCurrentRevisions: 0.671ms
+	UnloadStreamsEnd: 0.146ms
+	Untracked: 20.052ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_Albedo.png using Guid(228daadceb96272458ea60aba53dd5ce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f36da2c25a3a7d61509e379bc0411f6a') in 0.190955 seconds
+Refreshing native plugins compatible for Editor in 3.46 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d8949b041f21f804783a16ddeda76684): Total: 0.290 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_AO.png using Guid(7426ef26bc10dfb4dbce68a60818c52b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '59ee66998b56c1ccf751c3940d42b0d0') in 0.331995 seconds
+Refreshing native plugins compatible for Editor in 7.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=24c91edf63760494f9b741d4ad2ff837): Total: 0.450 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=434 ms
+		Asset DB Callback time: managed=5 ms, native=9 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.086ms
+	Scan: 25.764ms
+	OnSourceAssetsModified: 0.060ms
+	GetAllGuidsForCategorization: 0.750ms
+	CategorizeAssets: 22.628ms
+	ImportOutOfDateAssets: 367.505ms (-20.384ms without children)
+		ImportManagerImport: 361.257ms (27.405ms without children)
+			ImportInProcess: 333.767ms
+			UpdateCategorizedAssets: 0.086ms
+		ReloadNativeAssets: 0.023ms
+		UnloadImportedAssets: 0.260ms
+		ReloadImportedAssets: 21.336ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.806ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.197ms
+	PostProcessAllAssets: 5.182ms
+	Hotreload: 10.304ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.525ms
+	UnloadStreamsBegin: 0.180ms
+	PersistCurrentRevisions: 0.676ms
+	UnloadStreamsEnd: 0.157ms
+	Untracked: 16.670ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_CliffRockMoss_Normal.png using Guid(d65b513bc3d5a1144b3d19f1f9dc99af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8806c9a420f224819ece8fafa4d435a5') in 0.307931 seconds
+Refreshing native plugins compatible for Editor in 3.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=24cfa10fb210a9e4095b960d47a1b498): Total: 0.446 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=435 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.128ms
+	Scan: 23.485ms
+	OnSourceAssetsModified: 0.148ms
+	GetAllGuidsForCategorization: 2.322ms
+	CategorizeAssets: 35.528ms
+	ImportOutOfDateAssets: 349.278ms (-24.903ms without children)
+		ImportManagerImport: 338.815ms (29.875ms without children)
+			ImportInProcess: 308.860ms
+			UpdateCategorizedAssets: 0.080ms
+		ReloadNativeAssets: 0.040ms
+		UnloadImportedAssets: 0.865ms
+		ReloadImportedAssets: 26.837ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.936ms
+		InitializingProgressBar: 0.030ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.004ms
+		OnDemandSchedulerStart: 3.655ms
+	PostProcessAllAssets: 5.409ms
+	Hotreload: 4.506ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.727ms
+	UnloadStreamsBegin: 0.275ms
+	PersistCurrentRevisions: 0.708ms
+	UnloadStreamsEnd: 0.226ms
+	Untracked: 23.523ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_Albedo.png using Guid(aa126e7011fd8bd43b38630144e9ef0e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8700646b70dc3266b9018fcd7b69f29d') in 0.204581 seconds
+Refreshing native plugins compatible for Editor in 3.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=66d5d141da39f2a448c4ae45189d7919): Total: 0.301 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=293 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.099ms
+	Scan: 19.827ms
+	OnSourceAssetsModified: 0.112ms
+	GetAllGuidsForCategorization: 0.876ms
+	CategorizeAssets: 23.020ms
+	ImportOutOfDateAssets: 229.988ms (-15.253ms without children)
+		ImportManagerImport: 224.223ms (18.346ms without children)
+			ImportInProcess: 205.821ms
+			UpdateCategorizedAssets: 0.056ms
+		ReloadNativeAssets: 0.020ms
+		UnloadImportedAssets: 0.271ms
+		ReloadImportedAssets: 16.590ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.612ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.513ms
+	PostProcessAllAssets: 2.540ms
+	Hotreload: 4.703ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.565ms
+	UnloadStreamsBegin: 0.189ms
+	PersistCurrentRevisions: 0.582ms
+	UnloadStreamsEnd: 0.141ms
+	Untracked: 18.250ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_AO.png using Guid(81d9bd4dbd37dc4448174e8c66ad4bf3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b2d8898f302705b8e126dafa1297c27f') in 0.349904 seconds
+Refreshing native plugins compatible for Editor in 6.69 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0f3ed90200fd5df429e2a6361a2052a0): Total: 0.461 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=450 ms
+		Asset DB Callback time: managed=2 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.085ms
+	Scan: 24.475ms
+	OnSourceAssetsModified: 0.075ms
+	GetAllGuidsForCategorization: 1.269ms
+	CategorizeAssets: 23.162ms
+	ImportOutOfDateAssets: 380.082ms (-20.373ms without children)
+		ImportManagerImport: 374.320ms (22.905ms without children)
+			ImportInProcess: 351.361ms
+			UpdateCategorizedAssets: 0.054ms
+		ReloadNativeAssets: 0.019ms
+		UnloadImportedAssets: 0.225ms
+		ReloadImportedAssets: 21.328ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.506ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.048ms
+	PostProcessAllAssets: 3.628ms
+	Hotreload: 7.395ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.522ms
+	UnloadStreamsBegin: 0.177ms
+	PersistCurrentRevisions: 0.686ms
+	UnloadStreamsEnd: 0.462ms
+	Untracked: 19.364ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_Cobblestone_Normal.png using Guid(4261ac08a96b3d34c80d533731ba6098) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '043fccd88bcb5f2f5c599bc4d84b3757') in 0.264767 seconds
+Refreshing native plugins compatible for Editor in 6.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3dc2e8973a2905e418ee3d738aa61baf): Total: 0.364 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=351 ms
+		Asset DB Callback time: managed=4 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.093ms
+	Scan: 27.616ms
+	OnSourceAssetsModified: 0.124ms
+	GetAllGuidsForCategorization: 1.759ms
+	CategorizeAssets: 23.872ms
+	ImportOutOfDateAssets: 279.319ms (-5.071ms without children)
+		ImportManagerImport: 273.853ms (7.557ms without children)
+			ImportInProcess: 266.240ms
+			UpdateCategorizedAssets: 0.056ms
+		ReloadNativeAssets: 0.021ms
+		UnloadImportedAssets: 0.221ms
+		ReloadImportedAssets: 5.984ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.589ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.712ms
+	PostProcessAllAssets: 5.354ms
+	Hotreload: 6.896ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.603ms
+	UnloadStreamsBegin: 0.198ms
+	PersistCurrentRevisions: 0.688ms
+	UnloadStreamsEnd: 0.191ms
+	Untracked: 16.928ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_Albedo.png using Guid(8e6eeb72e3243bf419f4fe353b01af03) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'aaccc6d7f597f1df076e288df1edb7e2') in 0.189030 seconds
+Refreshing native plugins compatible for Editor in 3.97 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6cc1e4d66132bbd4096e2294da41dfde): Total: 0.271 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_AO.png using Guid(28cb0a75311ee97478c280f9a8ab4594) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '81bbe53a6a703fe0885acdf11a9e3449') in 0.300456 seconds
+Refreshing native plugins compatible for Editor in 4.00 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=486aabf2d8536f84f98642c56696e65b): Total: 0.404 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=395 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.090ms
+	Scan: 23.131ms
+	OnSourceAssetsModified: 0.071ms
+	GetAllGuidsForCategorization: 1.038ms
+	CategorizeAssets: 22.775ms
+	ImportOutOfDateAssets: 326.395ms (-13.610ms without children)
+		ImportManagerImport: 318.841ms (16.878ms without children)
+			ImportInProcess: 301.892ms
+			UpdateCategorizedAssets: 0.071ms
+		ReloadNativeAssets: 0.024ms
+		UnloadImportedAssets: 0.261ms
+		ReloadImportedAssets: 14.995ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.817ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 4.057ms
+	PostProcessAllAssets: 3.392ms
+	Hotreload: 4.750ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.548ms
+	UnloadStreamsBegin: 0.191ms
+	PersistCurrentRevisions: 1.378ms
+	UnloadStreamsEnd: 0.189ms
+	Untracked: 19.984ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_HokageSandstone_Normal.png using Guid(5d1624e82ee1bc14399edf49bf342d2f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '49d82b45070fec82e8a6208acad0f67b') in 0.262648 seconds
+Refreshing native plugins compatible for Editor in 3.63 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=232c64c8fd8464548bab2c016c0b9651): Total: 0.377 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=369 ms
+		Asset DB Callback time: managed=1 ms, native=4 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.000ms
+	ApplyChangesToAssetFolders: 0.109ms
+	Scan: 30.866ms
+	OnSourceAssetsModified: 0.065ms
+	GetAllGuidsForCategorization: 1.097ms
+	CategorizeAssets: 21.674ms
+	ImportOutOfDateAssets: 292.974ms (-20.073ms without children)
+		ImportManagerImport: 286.706ms (23.502ms without children)
+			ImportInProcess: 263.154ms
+			UpdateCategorizedAssets: 0.051ms
+		ReloadNativeAssets: 0.023ms
+		UnloadImportedAssets: 0.338ms
+		ReloadImportedAssets: 21.308ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.091ms
+		InitializingProgressBar: 0.029ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.549ms
+	PostProcessAllAssets: 2.402ms
+	Hotreload: 4.311ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.776ms
+	UnloadStreamsBegin: 0.271ms
+	PersistCurrentRevisions: 0.669ms
+	UnloadStreamsEnd: 0.142ms
+	Untracked: 21.568ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_Albedo.png using Guid(ebd978f3aa403a74db9963e721799872) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2f60af6fdee40688c988175e1da7047c') in 0.189492 seconds
+Refreshing native plugins compatible for Editor in 3.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=294607f2b0e3dc14296d4051ab83df25): Total: 0.290 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_AO.png using Guid(81569c3681be5ce4cb64330d142c930b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ff59d9666ddcfc912b01c874e1478a33') in 0.289785 seconds
+Refreshing native plugins compatible for Editor in 3.87 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7040dde6a06ca88408e398d97ff4f499): Total: 0.401 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=393 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.105ms
+	Scan: 20.961ms
+	OnSourceAssetsModified: 0.070ms
+	GetAllGuidsForCategorization: 0.922ms
+	CategorizeAssets: 21.713ms
+	ImportOutOfDateAssets: 326.965ms (-26.603ms without children)
+		ImportManagerImport: 321.104ms (29.776ms without children)
+			ImportInProcess: 291.278ms
+			UpdateCategorizedAssets: 0.050ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 0.247ms
+		ReloadImportedAssets: 27.909ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.462ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.813ms
+	PostProcessAllAssets: 2.574ms
+	Hotreload: 4.969ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.981ms
+	UnloadStreamsBegin: 0.227ms
+	PersistCurrentRevisions: 0.618ms
+	UnloadStreamsEnd: 0.130ms
+	Untracked: 20.887ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_LinenNoren_Normal.png using Guid(d6faf26c4e08d8847bb2f7288fdf2fce) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1699d8ae9e3bc0f86ab7a6f513d5bfb1') in 0.256561 seconds
+Refreshing native plugins compatible for Editor in 3.97 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e52fc2d7b1475064ba9e07fa7bcd873d): Total: 0.366 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=358 ms
+		Asset DB Callback time: managed=1 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.094ms
+	Scan: 16.674ms
+	OnSourceAssetsModified: 0.087ms
+	GetAllGuidsForCategorization: 1.188ms
+	CategorizeAssets: 24.305ms
+	ImportOutOfDateAssets: 295.387ms (-29.450ms without children)
+		ImportManagerImport: 289.921ms (31.795ms without children)
+			ImportInProcess: 258.076ms
+			UpdateCategorizedAssets: 0.050ms
+		ReloadNativeAssets: 0.019ms
+		UnloadImportedAssets: 0.214ms
+		ReloadImportedAssets: 30.395ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.471ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.808ms
+	PostProcessAllAssets: 2.476ms
+	Hotreload: 4.665ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.556ms
+	UnloadStreamsBegin: 0.192ms
+	PersistCurrentRevisions: 0.654ms
+	UnloadStreamsEnd: 0.139ms
+	Untracked: 19.433ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_Albedo.png using Guid(b493650e4bfbbea46a86937536392945) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b32bee2b0ec9560e522d0045dae487af') in 0.182178 seconds
+Refreshing native plugins compatible for Editor in 3.61 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5c35909eae67c4a479c713d3dba5e3cf): Total: 0.285 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_AO.png using Guid(fa9ce1000c6ab9a4c825fb6532b0513a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5466219911ebbe6ac11bc479930af9ca') in 0.308698 seconds
+Refreshing native plugins compatible for Editor in 3.88 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=42e88dea82f990d4aa44550239e2236e): Total: 0.407 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=399 ms
+		Asset DB Callback time: managed=1 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.088ms
+	Scan: 22.733ms
+	OnSourceAssetsModified: 0.064ms
+	GetAllGuidsForCategorization: 1.064ms
+	CategorizeAssets: 19.365ms
+	ImportOutOfDateAssets: 336.703ms (-16.530ms without children)
+		ImportManagerImport: 328.604ms (19.371ms without children)
+			ImportInProcess: 309.145ms
+			UpdateCategorizedAssets: 0.088ms
+		ReloadNativeAssets: 0.021ms
+		UnloadImportedAssets: 0.758ms
+		ReloadImportedAssets: 17.523ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.155ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.004ms
+		OnDemandSchedulerStart: 4.160ms
+	PostProcessAllAssets: 2.455ms
+	Hotreload: 4.537ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.521ms
+	UnloadStreamsBegin: 0.177ms
+	PersistCurrentRevisions: 1.164ms
+	UnloadStreamsEnd: 0.975ms
+	Untracked: 17.167ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_MeadowGrass_Normal.png using Guid(70a13c187ead50242828d20f4937b670) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '71123ee0dd61069d96d038ea45a2cc0c') in 0.263173 seconds
+Refreshing native plugins compatible for Editor in 3.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c550aee2f9596c7489743cfceac118df): Total: 0.364 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=354 ms
+		Asset DB Callback time: managed=2 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.095ms
+	Scan: 21.521ms
+	OnSourceAssetsModified: 0.063ms
+	GetAllGuidsForCategorization: 0.821ms
+	CategorizeAssets: 23.196ms
+	ImportOutOfDateAssets: 288.379ms (-14.471ms without children)
+		ImportManagerImport: 281.512ms (17.712ms without children)
+			ImportInProcess: 263.742ms
+			UpdateCategorizedAssets: 0.058ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 0.279ms
+		ReloadImportedAssets: 15.814ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.608ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.003ms
+		OnDemandSchedulerStart: 3.604ms
+	PostProcessAllAssets: 5.151ms
+	Hotreload: 4.182ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.569ms
+	UnloadStreamsBegin: 0.184ms
+	PersistCurrentRevisions: 0.642ms
+	UnloadStreamsEnd: 0.176ms
+	Untracked: 19.355ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_Albedo.png using Guid(d59d91878a7672b46ab88f8d381f5271) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c3ea41d531a93b9593dae09ec6ae1451') in 0.168924 seconds
+Refreshing native plugins compatible for Editor in 4.04 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6bd1a67e5fa44f84faf4b7cb298dd893): Total: 0.267 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_AO.png using Guid(398113da99083674fb00f990870dbab3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '57abb5f5052dc70f9f2aeabc166cb60a') in 0.303027 seconds
+Refreshing native plugins compatible for Editor in 3.96 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b9dc4e3b33bf168428e4ea037ebaae93): Total: 0.403 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=395 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.089ms
+	Scan: 25.291ms
+	OnSourceAssetsModified: 0.067ms
+	GetAllGuidsForCategorization: 0.835ms
+	CategorizeAssets: 22.978ms
+	ImportOutOfDateAssets: 328.632ms (-13.657ms without children)
+		ImportManagerImport: 319.970ms (16.310ms without children)
+			ImportInProcess: 303.609ms
+			UpdateCategorizedAssets: 0.051ms
+		ReloadNativeAssets: 0.021ms
+		UnloadImportedAssets: 0.247ms
+		ReloadImportedAssets: 14.631ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.529ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 5.883ms
+	PostProcessAllAssets: 2.677ms
+	Hotreload: 4.640ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.561ms
+	UnloadStreamsBegin: 0.186ms
+	PersistCurrentRevisions: 0.630ms
+	UnloadStreamsEnd: 0.214ms
+	Untracked: 16.462ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_PlasterWall_Normal.png using Guid(261b14166d4b8af43ba3ee128bde8e27) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '99510337e142667fa3a7910ee61b6dfb') in 0.264775 seconds
+Refreshing native plugins compatible for Editor in 5.92 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cf01f07b7e4cda648bf5669f5ec64d8d): Total: 0.357 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=345 ms
+		Asset DB Callback time: managed=3 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.094ms
+	Scan: 10.236ms
+	OnSourceAssetsModified: 0.068ms
+	GetAllGuidsForCategorization: 1.000ms
+	CategorizeAssets: 25.491ms
+	ImportOutOfDateAssets: 286.188ms (-12.078ms without children)
+		ImportManagerImport: 280.457ms (14.817ms without children)
+			ImportInProcess: 265.570ms
+			UpdateCategorizedAssets: 0.069ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 0.240ms
+		ReloadImportedAssets: 13.043ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.619ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 2.876ms
+	PostProcessAllAssets: 4.733ms
+	Hotreload: 6.577ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.736ms
+	UnloadStreamsBegin: 0.229ms
+	PersistCurrentRevisions: 0.702ms
+	UnloadStreamsEnd: 0.198ms
+	Untracked: 20.292ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_Albedo.png using Guid(8e81db52f9b8b5c4cae6e0ea096bc215) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1bd33b72118a6676a989095b5a19e27a') in 0.195629 seconds
+Refreshing native plugins compatible for Editor in 3.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4d92bde6ce120714b9d5059c0bb58bd0): Total: 0.306 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=297 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.094ms
+	Scan: 29.784ms
+	OnSourceAssetsModified: 0.065ms
+	GetAllGuidsForCategorization: 0.850ms
+	CategorizeAssets: 23.832ms
+	ImportOutOfDateAssets: 223.094ms (-15.729ms without children)
+		ImportManagerImport: 215.676ms (19.438ms without children)
+			ImportInProcess: 196.154ms
+			UpdateCategorizedAssets: 0.084ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 0.238ms
+		ReloadImportedAssets: 17.427ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.856ms
+		InitializingProgressBar: 0.009ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.003ms
+		OnDemandSchedulerStart: 3.592ms
+	PostProcessAllAssets: 2.594ms
+	Hotreload: 4.454ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.608ms
+	UnloadStreamsBegin: 0.286ms
+	PersistCurrentRevisions: 1.446ms
+	UnloadStreamsEnd: 1.085ms
+	Untracked: 17.401ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_AO.png using Guid(d373ed8b4315aa84b919fa8612974d7d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8197b042589e875dd16848e20127d523') in 0.361756 seconds
+Refreshing native plugins compatible for Editor in 6.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4a757b8ba9019b045a363aa7070926f1): Total: 0.461 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=449 ms
+		Asset DB Callback time: managed=2 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.096ms
+	Scan: 21.639ms
+	OnSourceAssetsModified: 0.063ms
+	GetAllGuidsForCategorization: 0.894ms
+	CategorizeAssets: 25.290ms
+	ImportOutOfDateAssets: 381.354ms (-9.080ms without children)
+		ImportManagerImport: 374.860ms (12.549ms without children)
+			ImportInProcess: 362.250ms
+			UpdateCategorizedAssets: 0.060ms
+		ReloadNativeAssets: 0.023ms
+		UnloadImportedAssets: 0.324ms
+		ReloadImportedAssets: 10.233ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.790ms
+		InitializingProgressBar: 0.011ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.192ms
+	PostProcessAllAssets: 3.488ms
+	Hotreload: 7.330ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.565ms
+	UnloadStreamsBegin: 0.178ms
+	PersistCurrentRevisions: 0.788ms
+	UnloadStreamsEnd: 0.314ms
+	Untracked: 19.173ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_RoofTile_Normal.png using Guid(145f772838bc90e4fb92964b3af77285) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fe96f62fe5b39990c104cc595baff6f5') in 0.297109 seconds
+Refreshing native plugins compatible for Editor in 3.73 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=154305e5707c1d745a701727dc073105): Total: 0.408 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=400 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.115ms
+	Scan: 20.367ms
+	OnSourceAssetsModified: 0.070ms
+	GetAllGuidsForCategorization: 1.460ms
+	CategorizeAssets: 26.124ms
+	ImportOutOfDateAssets: 330.315ms (-20.459ms without children)
+		ImportManagerImport: 320.909ms (23.248ms without children)
+			ImportInProcess: 297.606ms
+			UpdateCategorizedAssets: 0.056ms
+		ReloadNativeAssets: 0.026ms
+		UnloadImportedAssets: 0.306ms
+		ReloadImportedAssets: 21.562ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.830ms
+		InitializingProgressBar: 0.016ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 6.122ms
+	PostProcessAllAssets: 2.978ms
+	Hotreload: 4.471ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.743ms
+	UnloadStreamsBegin: 0.243ms
+	PersistCurrentRevisions: 0.626ms
+	UnloadStreamsEnd: 0.232ms
+	Untracked: 20.132ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_Albedo.png using Guid(e77ee2b8871f1d845bd3d012553f01be) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c3941e2f84678a40b4fc1fffd9b08533') in 0.193292 seconds
+Refreshing native plugins compatible for Editor in 3.55 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6f965e0db6a862e48b21810d64014f68): Total: 0.299 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_AO.png using Guid(f2207c6039b1f3b4fb07153829617cd8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f253e4fb1851e6af636d4805fe89c53e') in 0.319107 seconds
+Refreshing native plugins compatible for Editor in 3.86 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9fb1363350b1dfc47a8c61e85ed107fa): Total: 0.429 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=421 ms
+		Asset DB Callback time: managed=1 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.108ms
+	Scan: 23.656ms
+	OnSourceAssetsModified: 0.064ms
+	GetAllGuidsForCategorization: 1.155ms
+	CategorizeAssets: 24.297ms
+	ImportOutOfDateAssets: 346.916ms (-16.408ms without children)
+		ImportManagerImport: 339.809ms (19.284ms without children)
+			ImportInProcess: 320.421ms
+			UpdateCategorizedAssets: 0.104ms
+		ReloadNativeAssets: 0.027ms
+		UnloadImportedAssets: 0.335ms
+		ReloadImportedAssets: 17.383ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.896ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.865ms
+	PostProcessAllAssets: 2.457ms
+	Hotreload: 4.518ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.697ms
+	UnloadStreamsBegin: 0.266ms
+	PersistCurrentRevisions: 1.218ms
+	UnloadStreamsEnd: 0.975ms
+	Untracked: 22.194ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_StoneMasonry_Normal.png using Guid(c44efc97a124bf84eb0c4eea7f6e0610) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b0351a23b56768c9378bbd00a16b422a') in 0.310518 seconds
+Refreshing native plugins compatible for Editor in 5.81 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9146583c4c9a21e48bb845eca96f0745): Total: 0.423 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=412 ms
+		Asset DB Callback time: managed=3 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.100ms
+	Scan: 21.821ms
+	OnSourceAssetsModified: 0.066ms
+	GetAllGuidsForCategorization: 0.839ms
+	CategorizeAssets: 23.940ms
+	ImportOutOfDateAssets: 346.678ms (-25.931ms without children)
+		ImportManagerImport: 340.649ms (29.064ms without children)
+			ImportInProcess: 311.534ms
+			UpdateCategorizedAssets: 0.050ms
+		ReloadNativeAssets: 0.025ms
+		UnloadImportedAssets: 0.262ms
+		ReloadImportedAssets: 27.015ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.673ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.976ms
+	PostProcessAllAssets: 3.261ms
+	Hotreload: 7.463ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.580ms
+	UnloadStreamsBegin: 0.182ms
+	PersistCurrentRevisions: 0.657ms
+	UnloadStreamsEnd: 0.210ms
+	Untracked: 17.593ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_Albedo.png using Guid(99fcbf7416a645741b85e6e8d64bd7f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2b18f76bb5fec825d06e15bb9f9978e5') in 0.227721 seconds
+Refreshing native plugins compatible for Editor in 4.42 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=27b7718e9f9a7b246a87b5b42e7ada48): Total: 0.342 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=333 ms
+		Asset DB Callback time: managed=2 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.098ms
+	Scan: 28.581ms
+	OnSourceAssetsModified: 0.218ms
+	GetAllGuidsForCategorization: 0.828ms
+	CategorizeAssets: 25.611ms
+	ImportOutOfDateAssets: 255.311ms (-16.710ms without children)
+		ImportManagerImport: 248.122ms (19.766ms without children)
+			ImportInProcess: 228.286ms
+			UpdateCategorizedAssets: 0.069ms
+		ReloadNativeAssets: 0.023ms
+		UnloadImportedAssets: 0.246ms
+		ReloadImportedAssets: 17.903ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.745ms
+		InitializingProgressBar: 0.010ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.970ms
+	PostProcessAllAssets: 2.730ms
+	Hotreload: 5.202ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.567ms
+	UnloadStreamsBegin: 0.204ms
+	PersistCurrentRevisions: 2.442ms
+	UnloadStreamsEnd: 0.125ms
+	Untracked: 20.017ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_AO.png using Guid(b67823bb150977c4589383a62e3e55b3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b2faeb91f98c45f28456eb3d97e1a974') in 0.399523 seconds
+Refreshing native plugins compatible for Editor in 6.64 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=55212a12bc28fcb4c9491289f237703f): Total: 0.524 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=511 ms
+		Asset DB Callback time: managed=3 ms, native=8 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.090ms
+	Scan: 22.463ms
+	OnSourceAssetsModified: 0.088ms
+	GetAllGuidsForCategorization: 1.064ms
+	CategorizeAssets: 25.701ms
+	ImportOutOfDateAssets: 436.102ms (-26.777ms without children)
+		ImportManagerImport: 429.623ms (29.568ms without children)
+			ImportInProcess: 400.006ms
+			UpdateCategorizedAssets: 0.050ms
+		ReloadNativeAssets: 0.026ms
+		UnloadImportedAssets: 0.299ms
+		ReloadImportedAssets: 27.876ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.976ms
+		InitializingProgressBar: 0.011ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.066ms
+	PostProcessAllAssets: 3.803ms
+	Hotreload: 8.712ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.542ms
+	UnloadStreamsBegin: 0.211ms
+	PersistCurrentRevisions: 0.706ms
+	UnloadStreamsEnd: 0.212ms
+	Untracked: 24.420ms
+Start importing Assets/Game/VerticalSlice/Textures/VS_TreeBark_Normal.png using Guid(07c855c3a1eeae54c83442ab71d978d1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e1686d0b37a0f36b03df71a28d7fddd9') in 0.266841 seconds
+Refreshing native plugins compatible for Editor in 3.80 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=16c9b4adcd8ace848a5a0954563352dd): Total: 0.372 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=361 ms
+		Asset DB Callback time: managed=2 ms, native=7 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.093ms
+	Scan: 23.463ms
+	OnSourceAssetsModified: 0.076ms
+	GetAllGuidsForCategorization: 1.088ms
+	CategorizeAssets: 20.443ms
+	ImportOutOfDateAssets: 298.384ms (-18.588ms without children)
+		ImportManagerImport: 289.758ms (22.310ms without children)
+			ImportInProcess: 267.388ms
+			UpdateCategorizedAssets: 0.059ms
+		ReloadNativeAssets: 0.024ms
+		UnloadImportedAssets: 1.318ms
+		ReloadImportedAssets: 19.896ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.031ms
+		InitializingProgressBar: 0.055ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.005ms
+		OnDemandSchedulerStart: 2.884ms
+	PostProcessAllAssets: 5.386ms
+	Hotreload: 4.447ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.531ms
+	UnloadStreamsBegin: 0.182ms
+	PersistCurrentRevisions: 0.640ms
+	UnloadStreamsEnd: 0.201ms
+	Untracked: 16.802ms
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/autumn0.png using Guid(469acb1bb0e3f99458ed4ba3ba902bfb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bb2cd798a397dc1b46ecfffb2a50d002') in 0.078140 seconds
+Refreshing native plugins compatible for Editor in 3.69 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ba4df9187eb0d9c4382e3becac77308e): Total: 0.127 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/autumn1.png using Guid(0c623b75bd88aff47b42aaf94baf818f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '271507684b3280ff070aaf738706255f') in 0.072952 seconds
+Refreshing native plugins compatible for Editor in 3.44 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=629b6a3a51b40b947ab5668d27374148): Total: 0.121 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/bamboo0.png using Guid(6d08bf0f67d5d484289319fcb6972707) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2d0937b5ae858a22c7a3576e6436bd65') in 0.080614 seconds
+Refreshing native plugins compatible for Editor in 3.34 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6997d312ca928314695844cfbf8c174f): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/bamboo1.png using Guid(0682ce91e12c22245a04186d3e02b750) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ec19fbed83fbf84f6c663a93569de045') in 0.077099 seconds
+Refreshing native plugins compatible for Editor in 3.20 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1141ebee2111dd645885c3c46568b5c5): Total: 0.120 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/bark_base.png using Guid(aeb584e532c4c67448241225a36753e8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bfe2cf211453104ecf609fb5c855d7fe') in 0.044146 seconds
+Refreshing native plugins compatible for Editor in 3.10 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2d4ec7668b2441343b4f97c2334dea81): Total: 0.090 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/bark_hr.png using Guid(d4e899d17eec2e847bc07febc4cc8695) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '801a7c8c3cd461dec0214b58589b0395') in 0.083132 seconds
+Refreshing native plugins compatible for Editor in 3.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e7ef153551b6e84184617343603009a): Total: 0.139 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/bark_normal.png using Guid(51a8aa819f3d9df42b4db39240f4e420) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f57707c2adb042cd220b4dd3b5a466ef') in 0.074216 seconds
+Refreshing native plugins compatible for Editor in 3.19 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=87cd605960a83534da4ba3d9d1b58065): Total: 0.111 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/cliff_base.png using Guid(9993f1656a1fe4143bf2bf79ceaf6749) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cacde65f185af4807138a7f2ef2b5250') in 0.039696 seconds
+Refreshing native plugins compatible for Editor in 3.64 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e7eeae011a55fd7429e01399dcbc6bf2): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/cliff_hr.png using Guid(e3f4654cecc8de4498d505949fd8b4b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e4938f41ca97082ca9ab3a462319c3a8') in 0.085278 seconds
+Refreshing native plugins compatible for Editor in 3.82 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=80fb23ae70a140d41be047feaf846ef9): Total: 0.116 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/cliff_normal.png using Guid(9834a92f56b4a004e82a1b6499733d39) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bc065445cd173900e647e65ebe14153e') in 0.080710 seconds
+Refreshing native plugins compatible for Editor in 3.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8715376f1406e5d4b81447b7af2cedd1): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/grass0.png using Guid(125631319abfbe94b91ed2454b73613e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b2192a3b1c5f14e1833dba301a8f5672') in 0.075642 seconds
+Refreshing native plugins compatible for Editor in 3.90 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fd477a283fc2a9048b00dcbe54925380): Total: 0.116 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/grass1.png using Guid(ccc15c41e8ce84546818a1ea99bcb7ff) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b9fa26ba263dd4580bbfc407a95f6dfb') in 0.070867 seconds
+Refreshing native plugins compatible for Editor in 3.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5e3f3eec61b4fe54d8c0d83fc39fc8cb): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/loam_base.png using Guid(dc951d6ad71bfde468d39a4893ff401f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bd7f8c49fab9daa92be9bf361c5d2b36') in 0.040264 seconds
+Refreshing native plugins compatible for Editor in 5.12 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8d836cafe288dfd468b635bf3a280678): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/loam_hr.png using Guid(52843c78f9908c14e80772b5fc435949) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3d9c22e9cd3c184188f4a73638ab1290') in 0.093452 seconds
+Refreshing native plugins compatible for Editor in 3.09 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=eb7b12f88fe740049a460c8cc704cc66): Total: 0.136 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/loam_normal.png using Guid(0a38ac8e7fb58584c87917c7f562f5aa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0eede0fe0a7a1d9ba04052b4e48cab94') in 0.077460 seconds
+Refreshing native plugins compatible for Editor in 3.79 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a6338bb5a184f264482f35fb856e2d38): Total: 0.133 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/meadow_base.png using Guid(27b2b1574185cf04d9d912a643034fd1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '879b49f8b0d0bf05b08d9faed8d38621') in 0.040868 seconds
+Refreshing native plugins compatible for Editor in 3.14 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=86317b664842a0e499711d876b7b6543): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/meadow_hr.png using Guid(b9f5cf8de889e0449bfcd67dc668e46b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7a1552a05863fd7a63360a104b55b015') in 0.087114 seconds
+Refreshing native plugins compatible for Editor in 3.84 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18c9dfc04696ce042bfab937bb1aca2a): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/meadow_normal.png using Guid(9feec0021ac08f745a2b9cff60878c43) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '32f58dc913fa427e620a0bda14837540') in 0.075198 seconds
+Refreshing native plugins compatible for Editor in 4.59 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e57001c9f45f7444fbbf38ef902cc837): Total: 0.132 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/oak0.png using Guid(e414306673a84054ab5c300c52e97723) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '754eff2bbde408ccad99e39269282f06') in 0.074907 seconds
+Refreshing native plugins compatible for Editor in 3.13 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0bb8305fbaba95949a63414fa27284c5): Total: 0.106 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/oak1.png using Guid(6b63376e6b4c054459e7976e7b03700f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8acd40a6b8b305d73815bfa94185a2cc') in 0.073080 seconds
+Refreshing native plugins compatible for Editor in 3.19 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=461486653baa2974f83cc6929d343aba): Total: 0.118 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/path_base.png using Guid(7ad9383c7444e14429455c8d8426a086) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '44099516a43bf8abd5e9bf53dbdb9c15') in 0.039825 seconds
+Refreshing native plugins compatible for Editor in 4.04 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ec309e831675fd24db670045653ab116): Total: 0.084 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/path_hr.png using Guid(40d33e0d22e88f94b8ef21dc4f09e8b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '00f9a168541dbec40505d8d88d6c020d') in 0.082983 seconds
+Refreshing native plugins compatible for Editor in 4.44 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7cce114c8c9dfe845b6a85740f54138c): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/path_normal.png using Guid(90dd1330785daf84ea3edec8f53c37d9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5509da3eb1d4e6ee96f15fb7ff3432b1') in 0.073747 seconds
+Refreshing native plugins compatible for Editor in 3.33 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=99c580fc4fa22af419f69985e12490be): Total: 0.116 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/pine0.png using Guid(354d8a440284c764c9c185e2e2ea0414) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '76a0b539e18ac71dd672c2c666ea68d0') in 0.074546 seconds
+Refreshing native plugins compatible for Editor in 5.21 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ea793ad4dcb031b41aafdaa3d5cdba48): Total: 0.131 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/pine1.png using Guid(c345ee0b40d017e4a8d16cbd17bfbdba) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '25d82c5dab9c63532bc82253af6139e9') in 0.089951 seconds
+Refreshing native plugins compatible for Editor in 4.88 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=604546ce1a4cb6d4291335d1f673ec26): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/planks_base.png using Guid(acd92e379ff4a724d8ca95d9cfb908a4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '62f3d8ee28d6d5855dd8020b3ba50e20') in 0.044049 seconds
+Refreshing native plugins compatible for Editor in 4.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6556212f7b05e9d4a8f25ce41cd2910a): Total: 0.082 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/planks_hr.png using Guid(025231073622ade498ead26c11ecc119) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'de4651e4b60ededfd88fea94e9e51bea') in 0.083751 seconds
+Refreshing native plugins compatible for Editor in 5.85 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=744f2a999ab69234299db4e024b1b237): Total: 0.130 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/planks_normal.png using Guid(3830df5b35916974e9072faa784453d1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '40f2f75d24bc0145602ad0f8ade74f48') in 0.080207 seconds
+Refreshing native plugins compatible for Editor in 3.17 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d35861b6492fe0d4395d175d0266ed0e): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/plaster_base.png using Guid(0689e3539a3a0af4fb94742bab05eb98) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '60237f78bc8699917df5360b765a47e6') in 0.039691 seconds
+Refreshing native plugins compatible for Editor in 5.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d7241c4c9de78ce408feb28582d35469): Total: 0.086 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/plaster_hr.png using Guid(f8e1669b769a0a3489ac56b386e94780) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7446235a05ecc4d4db21f4e00f5784a2') in 0.083570 seconds
+Refreshing native plugins compatible for Editor in 3.13 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b57d334bfa362944b630948953f5ba0): Total: 0.120 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/plaster_normal.png using Guid(d6558220a787d164f86bdbf5503b122d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6984df1ce411b59d721734f22f9457c7') in 0.084967 seconds
+Refreshing native plugins compatible for Editor in 3.49 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cea7abe97acf28f4780fcd4480bff4f2): Total: 0.129 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/ripple_base.png using Guid(c4f3bf482e908c84d9d28e03a522d1d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '59cac1c009b42642661b22d5e22502d2') in 0.052339 seconds
+Refreshing native plugins compatible for Editor in 3.41 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=265ce9f738030c644850601653530108): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/ripple_hr.png using Guid(a52fa170bfde31340ab951be8876dd6c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '971af7a76a3fe25647a79834a2b0182a') in 0.081467 seconds
+Refreshing native plugins compatible for Editor in 3.37 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f84e10de3f75f8a4fb7ff7f61b527656): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/ripple_normal.png using Guid(cd2615f3acd1c594ca500fd6406f1990) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8383fecb3ef0df56555c7545a3f90694') in 0.072635 seconds
+Refreshing native plugins compatible for Editor in 3.43 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae03f09d98705664eb958ce27b3f0f90): Total: 0.118 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/sand_base.png using Guid(44a99ff86a2e41e44ad086f083498114) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1191680481a23dbfb087962a20ecb9d0') in 0.048111 seconds
+Refreshing native plugins compatible for Editor in 3.34 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d7eaa5de05ce4b242931a241d89427fe): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/sand_hr.png using Guid(0bba963bec582bd4e8a491f17e02a7a0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a359c0b51ea4bc616596622cd906fccd') in 0.087265 seconds
+Refreshing native plugins compatible for Editor in 3.37 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3518bde272632d84aa92f6529bf12e5d): Total: 0.116 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/sand_normal.png using Guid(8ab9266d0d679c942960892ea205a6af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '78563c4262fb2552af588b2c9222944e') in 0.083570 seconds
+Refreshing native plugins compatible for Editor in 4.19 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9c879144409c2bd4386b054cdb1d323e): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/shrub0.png using Guid(6103de9ab5b48ea4ba601db42373abf8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6c3ee06c9c0f49a2572cba47cd013390') in 0.070665 seconds
+Refreshing native plugins compatible for Editor in 3.72 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=46e0d2915f13bfa4c9c634c181e05a53): Total: 0.120 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/shrub1.png using Guid(21c97a8a98cd69d4caeaa3b43930c27f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '952bb8ac1354f97a0df90b6665de9187') in 0.073020 seconds
+Refreshing native plugins compatible for Editor in 3.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0b2c1bd3aa5c8c8428a73fa24b4022a7): Total: 0.113 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/snow0.png using Guid(adb631fe261f0084bb96f8a3baa2d34e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'da5d09f389eea1453992b245d2fd14aa') in 0.076926 seconds
+Refreshing native plugins compatible for Editor in 3.18 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae6764ae38d7fa243bc65f1c1cd6fec4): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/snow1.png using Guid(94852af7e6479994194f5d0bf4b2206b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5b5cd42bf6a54e8626389625956b8cba') in 0.082303 seconds
+Refreshing native plugins compatible for Editor in 3.31 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6b4554ad3d982c0488775cef51881b00): Total: 0.129 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/stone_base.png using Guid(a0e40eb4665afb34f93da1ad1113cec2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '803d49829323164b38a9ccede10c82d0') in 0.045925 seconds
+Refreshing native plugins compatible for Editor in 3.23 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6dbb2eb2c78352b498f58dbdc2e55d37): Total: 0.084 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/stone_hr.png using Guid(eb137667bb32b81408fe797ab90f14fd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '14fcc915886b84dbdbeb30dbca9f54a1') in 0.094491 seconds
+Refreshing native plugins compatible for Editor in 4.42 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8f28b9bdf9225c542aa6bcf41becf11a): Total: 0.142 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/stone_normal.png using Guid(3d33c4f49dbc29348995824ae2b428d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '66f1820475e12750b270466d99c3ed11') in 0.085671 seconds
+Refreshing native plugins compatible for Editor in 5.30 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a672585b0dc76b94ebd2a93d0d2f0153): Total: 0.162 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/tile_base.png using Guid(a65979913503dbd468ebd887eb4dc605) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '824f67071c5a7f82293decf8cd71ff84') in 0.052374 seconds
+Refreshing native plugins compatible for Editor in 3.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9281885853ba7354caf4c5a9a1e1aa62): Total: 0.109 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/tile_hr.png using Guid(c29153b70be87454da8bc3b2979358be) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c85b851b198cf97cbe8f394babd73c20') in 0.086970 seconds
+Refreshing native plugins compatible for Editor in 3.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d403c95403ea74e4cba0c8b8fe38d314): Total: 0.132 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/tile_normal.png using Guid(e5438853b6132424a81766a448ba85ae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f77803005bc9d2f17dd79e28eb8a2424') in 0.075707 seconds
+Refreshing native plugins compatible for Editor in 3.77 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ac0b7da915b94cf44bb1d23982586bf1): Total: 0.113 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/willow0.png using Guid(f1f9ac47be1dc044cbc6d2a937273dc1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '29bd2d7fe7563643bd66f55bc92befcd') in 0.075770 seconds
+Refreshing native plugins compatible for Editor in 3.58 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ba6709acece54cd4ea08dc8c67bccfef): Total: 0.134 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Textures/willow1.png using Guid(65974edd699fd674ca6389801ed9d96e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a9da4e20fa81ceb198bd004fafe5babc') in 0.071854 seconds
+Refreshing native plugins compatible for Editor in 3.27 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cc961c7e4a375144a8cf5552853693e5): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[VS_BUILDER] Configured all Vertical Slice BC7 textures.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureAllVerticalSliceTextures () (at Assets/Editor/VerticalSliceSceneBuilder.cs:221)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:81)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 221)
+
+Start importing Assets/Game/VerticalSlice/NarutoV2/Naruto_Hero_V2.fbx using Guid(a05fee6c93d11be49aed4528a49cb0b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Keyframe reduction: Ratio: 21.578602%;
+Keyframe reduction: Ratio: 15.787282%;
+Keyframe reduction: Ratio: 22.643404%;
+Keyframe reduction: Ratio: 17.935019%;
+Keyframe reduction: Ratio: 21.967508%;
+Keyframe reduction: Ratio: 22.643402%;
+Keyframe reduction: Ratio: 12.895307%;
+Keyframe reduction: Ratio: 19.990974%;
+Keyframe reduction: Ratio: 14.845204%;
+Keyframe reduction: Ratio: 18.933014%;
+Keyframe reduction: Ratio: 8.882767%;
+Keyframe reduction: Ratio: 4.235860%;
+Keyframe reduction: Ratio: 18.664261%;
+Keyframe reduction: Ratio: 22.314981%;
+Keyframe reduction: Ratio: 15.013804%;
+Keyframe reduction: Ratio: 21.832560%;
+Keyframe reduction: Ratio: 16.245489%;
+Keyframe reduction: Ratio: 10.133198%;
+ -> (artifact id: '44c7884994426d8b3b0371bba8137a36') in 1.008707 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/NarutoHeroV2.prefab using Guid(109ad8084cd76274c99054bc207ee4a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f111324e5a7e25336a5a7b45a96004fa') in 0.005385 seconds
+Refreshing native plugins compatible for Editor in 4.69 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8d26784710b5f794aac591f2962a5572): Total: 1.119 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=2 (actual=2, local cache=0, cache server=0)
+		Asset DB Process Time: managed=3 ms, native=1096 ms
+		Asset DB Callback time: managed=13 ms, native=5 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.083ms
+	Scan: 23.222ms
+	OnSourceAssetsModified: 0.159ms
+	GetAllGuidsForCategorization: 0.780ms
+	CategorizeAssets: 20.671ms
+	ImportOutOfDateAssets: 1033.307ms (-7.965ms without children)
+		ImportManagerImport: 1026.667ms (11.534ms without children)
+			ImportInProcess: 1015.086ms
+			UpdateCategorizedAssets: 0.047ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 0.759ms
+		ReloadImportedAssets: 9.170ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.609ms
+		InitializingProgressBar: 0.020ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 3.024ms
+	PostProcessAllAssets: 14.016ms
+	Hotreload: 5.281ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.559ms
+	UnloadStreamsBegin: 0.279ms
+	PersistCurrentRevisions: 0.596ms
+	UnloadStreamsEnd: 0.149ms
+	Untracked: 20.029ms
+Refreshing native plugins compatible for Editor in 2.56 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=69f5c2703b3a57545a6b811d3b31cd27): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/NarutoV2/NarutoHeroV2.controller using Guid(d834572288741a648b896fde684c0db7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '220fc3457a0fc9db3158a489fef98302') in 0.002126 seconds
+Refreshing native plugins compatible for Editor in 2.74 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c312325c66af8724db70b174ddbf9966): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/NarutoV2/NarutoHeroV2.prefab using Guid(109ad8084cd76274c99054bc207ee4a1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'dcde643095f6d89e37601a1f50e38d8b') in 0.006403 seconds
+Refreshing native plugins compatible for Editor in 4.22 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9b4fd0d67aa425a4e9af2057e312194b): Total: 0.086 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[VS_BUILDER] Created Assets/Game/VerticalSlice/NarutoV2/NarutoHeroV2.prefab (clips=18, blendshapeFaces=3).
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildNarutoV2Prefab () (at Assets/Editor/VerticalSliceSceneBuilder.cs:515)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:84)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 515)
+
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_TerrainRoads.fbx using Guid(1c5df818f78351c44ba1460196712060) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e6fe69a8bc41182ce4d9f6e02d63d87f') in 0.066209 seconds
+Refreshing native plugins compatible for Editor in 2.45 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2e994f354e2446f4db9282b55a7d4734): Total: 0.099 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx using Guid(e7b3455f764adca479dee66a9ca001c4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+A polygon of Mesh 'VS_Konoha_ArchNorth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+A polygon of Mesh 'VS_Konoha_ArchSouth' in Assets/Game/VerticalSlice/Konoha/VS_Konoha_Architecture.fbx is self-intersecting and has been discarded.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ConfigureKonohaFbx (string) (at Assets/Editor/VerticalSliceSceneBuilder.cs:533)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:ImportAndBuildVerticalSliceScene () (at Assets/Editor/VerticalSliceSceneBuilder.cs:97)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 533]
+
+ -> (artifact id: '0b0f57ebc3f7873b32ae1124b2a902f6') in 0.778072 seconds
+Refreshing native plugins compatible for Editor in 3.65 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d704866e74c31b540a342e8099be8d46): Total: 0.877 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=20 ms, native=790 ms
+		Asset DB Callback time: managed=46 ms, native=18 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.109ms
+	Scan: 1.084ms
+	OnSourceAssetsModified: 0.000ms
+	GetAllGuidsForCategorization: 0.419ms
+	CategorizeAssets: 4.336ms
+	ImportOutOfDateAssets: 786.602ms (0.444ms without children)
+		ImportManagerImport: 780.341ms (1.111ms without children)
+			ImportInProcess: 779.201ms
+			UpdateCategorizedAssets: 0.030ms
+		ReloadNativeAssets: 0.030ms
+		UnloadImportedAssets: 0.267ms
+		ReloadImportedAssets: 0.370ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.540ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 3.602ms
+	PostProcessAllAssets: 49.136ms
+	Hotreload: 16.157ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.628ms
+	UnloadStreamsBegin: 0.289ms
+	PersistCurrentRevisions: 0.725ms
+	UnloadStreamsEnd: 0.270ms
+	Untracked: 16.838ms
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_HokageCliff.fbx using Guid(8f165af9edb26af49a029f5ab77683b6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b7ffa46cbebc710e8a9be27328f7190f') in 0.396741 seconds
+Refreshing native plugins compatible for Editor in 6.27 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b9822536d44ed34459bd7324fab76186): Total: 0.448 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=5 ms, native=418 ms
+		Asset DB Callback time: managed=9 ms, native=13 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	InvokeBeforeRefreshCallbacks: 0.001ms
+	ApplyChangesToAssetFolders: 0.130ms
+	Scan: 2.178ms
+	OnSourceAssetsModified: 0.002ms
+	GetAllGuidsForCategorization: 0.362ms
+	CategorizeAssets: 4.082ms
+	ImportOutOfDateAssets: 403.190ms (0.061ms without children)
+		ImportManagerImport: 398.631ms (1.318ms without children)
+			ImportInProcess: 397.272ms
+			UpdateCategorizedAssets: 0.041ms
+		ReloadNativeAssets: 0.031ms
+		UnloadImportedAssets: 0.242ms
+		ReloadImportedAssets: 0.611ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.240ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 2.366ms
+	PostProcessAllAssets: 10.177ms
+	Hotreload: 12.911ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.917ms
+	UnloadStreamsBegin: 0.971ms
+	PersistCurrentRevisions: 0.420ms
+	UnloadStreamsEnd: 0.302ms
+	Untracked: 11.881ms
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_Foliage.fbx using Guid(ac154a768dc151d4d8b547a86ffb9162) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fecd54707ab9b145b919a979c6970100') in 0.164596 seconds
+Refreshing native plugins compatible for Editor in 9.29 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7add18c5eabd759468d9932e53b90a41): Total: 0.228 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_Water.fbx using Guid(77103422e4cc3ab4aa817ae1432312d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4c710921caccc6f1a81a058f8cd070c5') in 0.044418 seconds
+Refreshing native plugins compatible for Editor in 7.22 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=70c280f7f51b7fb46b02cb4f75e117cc): Total: 0.113 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/VS_Konoha_HeroProps.fbx using Guid(2c533988f13c0d046887f8f376076aff) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2def9a8e047e15f461ad6b6dde305bea') in 0.111278 seconds
+Refreshing native plugins compatible for Editor in 4.95 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=592ccfc0dbb210a42a05df4acfd1f223): Total: 0.163 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+InvalidOperationException: Missing shader: Naruto/VerticalSlice/TriplanarAnimeCel
+  at NarutoGame.EditorTools.VerticalSliceSceneBuilder.CreateOrUpdateMat (System.String path, System.String shaderName) [0x00048] in D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Assets\Editor\VerticalSliceSceneBuilder.cs:1093 
+  at NarutoGame.EditorTools.VerticalSliceSceneBuilder.BuildKonohaMaterialsFromManifest () [0x004b1] in D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Assets\Editor\VerticalSliceSceneBuilder.cs:606 
+  at NarutoGame.EditorTools.VerticalSliceSceneBuilder.ImportAndBuildVerticalSliceScene () [0x00083] in D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Assets\Editor\VerticalSliceSceneBuilder.cs:100 
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1093)
+
+executeMethod method NarutoGame.EditorTools.VerticalSliceSceneBuilder.ImportAndBuildVerticalSliceScene threw exception.
+Exiting without the bug reporter. Application will terminate with return code 1

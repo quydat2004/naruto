@@ -1441,7 +1441,19 @@ def set_fist(arm_obj, side, amount, frame):
         set_bone_rot(arm_obj, f"{side}{fn}Distal",       0, sgn * (55 * amount), 0, frame)
 
 
-def author_all_18_animations(arm_obj):
+def author_all_18_animations(arm_obj, scale_factor=1.0):
+    """Authors ALL 19 zero-snap biomechanical animations via shared shinobi_locomotion_lib!"""
+    import sys as _sys
+    _dir = os.path.dirname(os.path.abspath(__file__))
+    if _dir not in _sys.path:
+        _sys.path.insert(0, _dir)
+    from shinobi_locomotion_lib import author_complete_shinobi_animations
+    clips = author_complete_shinobi_animations(arm_obj, scale_factor=scale_factor)
+    arm_obj.animation_data.action = None
+    return clips
+
+
+def _legacy_unused_author_all_18_animations(arm_obj):
     """Authors all 18 required Gate 1 animations as clean NLA-stashed Blender Actions."""
     if not arm_obj.animation_data:
         arm_obj.animation_data_create()
@@ -1880,7 +1892,8 @@ def render_studio_previews(preview_dir, arm_obj, lod1_2_objs):
 
     # Re-enable NLA for FBX multi-clip export & clean up temporary camera/lights
     arm_obj.animation_data.use_nla = True
-    arm_obj.animation_data.action = bpy.data.actions["Idle"]
+    arm_obj.animation_data.action = None
+    reset_pose(arm_obj)
     scene.frame_set(1)
     for o in [cam_obj] + lights:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -1988,7 +2001,7 @@ def main():
         bake_anim_use_all_actions=False,
         bake_anim_force_startend_keying=True,
         bake_anim_step=1.0,
-        bake_anim_simplify_factor=0.25,
+        bake_anim_simplify_factor=0.0,
         path_mode='AUTO',
         axis_forward='-Z',
         axis_up='Y'

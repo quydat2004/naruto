@@ -24,6 +24,8 @@ Shader "Naruto/WaterStylized"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -35,6 +37,7 @@ Shader "Naruto/WaterStylized"
                 half _WaveSpeed;
                 half _WaveScale;
             CBUFFER_END
+            float4 _PlayerWorldPos;
 
             struct Attributes
             {
@@ -68,25 +71,36 @@ Shader "Naruto/WaterStylized"
 
             half4 frag(Varyings IN) : SV_Target
             {
-                float2 uv = IN.positionWS.xz * _WaveScale;
-                float r1 = sin(uv.x * 2.4 + _Time.y * _WaveSpeed * 1.4 + sin(uv.y * 1.8));
-                float r2 = cos(uv.y * 2.9 - _Time.y * _WaveSpeed * 1.1 + cos(uv.x * 1.5));
-                float caustic = saturate((r1 + r2) * 0.5);
+                float2 p = IN.positionWS.xz * (_WaveScale * 7.0);
+                float t = _Time.y * _WaveSpeed;
+                float swell = sin(p.x * 0.49 + t + cos(p.y * 0.72 - t * 0.35));
+                float crossWave = sin(p.y * 1.7 - t + swell * 1.25);
+                float phase = p.x * 9.2 - t * 2.3 + 1.8 * swell + sin(p.y * 3.8 + t) + 1.1 * crossWave;
+                float ripple = sin(phase);
+                float breakup = sin(p.x * 5.5 + p.y * 2.2 + t + crossWave * 3.5);
+                float aa = max(fwidth(phase), 0.02);
+                half detail = 1.0h - smoothstep(0.5, 2.2, aa);
+                half crest = (1.0h - smoothstep(0.045, 0.14 + aa * 0.38, abs(ripple))) * detail;
+                half fleck = smoothstep(0.66, 0.99, breakup) * smoothstep(-0.4, 0.85, crossWave);
+                half3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
+                half3 N = normalize(half3(0.058 * swell, 1, 0.066 * crossWave + 0.032 * ripple * detail));
+                half grazing = 1.0h - saturate(abs(dot(V, N)));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(IN.positionWS));
+                half shade = lerp(1.0h, sun.shadowAttenuation, 1.0h - GetMainLightShadowFade(IN.positionWS));
+                half glint = smoothstep(0.982h, 0.999h, dot(N, SafeNormalize(sun.direction + V)));
+                half depthTint = saturate(0.32h + 0.16h * swell + 0.085h * crossWave + 0.4h * grazing);
+                half3 water = lerp(_DeepColor.rgb, _ShallowColor.rgb, depthTint);
+                water *= lerp(half3(0.35h,0.49h,0.64h), half3(1,1,1), shade);
+                water += half3(0.22h,0.34h,0.43h) * grazing * grazing * (0.2h + 0.8h * shade);
 
-                half3 V = normalize(GetWorldSpaceViewDir(IN.positionWS));
-                half3 N = normalize(IN.normalWS + half3(r1 * 0.08, 0, r2 * 0.08));
-                half fresnel = pow(1.0h - saturate(dot(N, V)), 2.5h);
-
-                Light mainLight = GetMainLight();
-                half3 H = normalize(normalize(mainLight.direction) + V);
-                half spec = smoothstep(0.96h, 0.99h, saturate(dot(N, H))) * 0.85h;
-
-                half3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, saturate(fresnel * 0.75h + caustic * 0.35h));
-                baseCol = lerp(baseCol, baseCol * IN.color.rgb * 1.35h, 0.35h);
-                half foam = smoothstep(0.76h, 0.90h, caustic) * 0.42h;
-                half3 finalCol = lerp(baseCol, _FoamColor.rgb, foam) + mainLight.color * spec;
-                finalCol = MixFog(finalCol, IN.fogFactor);
-                return half4(finalCol, lerp(_DeepColor.a, 0.95h, foam + fresnel * 0.3h));
+                float3 delta = IN.positionWS - _PlayerWorldPos.xyz;
+                float radius = length(delta.xz);
+                half contact = saturate(_PlayerWorldPos.w * 0.32) * saturate(1.0 - abs(delta.y) * 1.8);
+                float ring = abs(frac(radius * 1.6 - _Time.y * 1.9 + 0.045 * crossWave) - 0.5);
+                half wake = contact * (1.0 - smoothstep(0.025, 0.095, ring)) * saturate(1.55 - radius);
+                half highlights = crest * (0.02h + 0.76h * fleck + glint * fleck) * shade + 0.72h * wake;
+                half3 finalCol = MixFog(water + _FoamColor.rgb * highlights, IN.fogFactor);
+                return half4(finalCol, lerp(_DeepColor.a, _ShallowColor.a, depthTint));
             }
             ENDHLSL
         }

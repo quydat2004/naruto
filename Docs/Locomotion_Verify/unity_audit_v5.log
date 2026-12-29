@@ -1,0 +1,534 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT" at "2026-12-25T14:21:07.9808422Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 9324, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              6210aeb6d0544b8ca1c86ed97bd1e920
+  Correlation Id:          b8bf379ab25dd24fe4d530b275c951cb
+  External correlation Id: 3040774015034421106
+  Machine Id:              F/EvvX2PHIxsuYHsZv0IDKi7e00=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-QUY DAT" (connect: 0.00s, validation: 0.02s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT-notifications" at "2026-12-25T14:21:08.0894817Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/respin/2022.3.62f2-4af31df585-v2' branch; Version is '2022.3.62f3 (96770f904ca7) revision 9860879'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit CoreSingleLanguage' Language: 'en' Physical Memory: 7876 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "18968370749958-UnityPersXXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+-executeMethod
+NarutoGame.EditorTools.TempFullCharacterAudit.Run
+-logFile
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Docs\Locomotion_Verify\unity_audit_v5.log
+Successfully changed project path to: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [12204]  Target information:
+
+Player connection [12204]  * "[IP] 192.168.1.52 [Port] 55504 [Flags] 2 [Guid] 2686211519 [EditorId] 2686211519 [Version] 1048832 [Id] WindowsEditor(7,DELL) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [12204] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [12204] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-17976" after 0.6 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.collab-proxy@2.12.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.textmeshpro@3.0.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.mathematics@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.ide.visualstudio@2.0.22 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.rider@3.0.36 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.vscode@1.2.5 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.editorcoroutines@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.editorcoroutines@1.0.0)
+    com.unity.performance.profile-analyzer@1.2.3 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.performance.profile-analyzer@1.2.3)
+    com.unity.test-framework@1.1.33 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.testtools.codecoverage@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.testtools.codecoverage@1.2.6)
+    com.unity.nuget.newtonsoft-json@3.2.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.nuget.newtonsoft-json@3.2.1)
+    com.unity.searcher@4.9.2 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.searcher@4.9.2)
+    com.unity.settings-manager@2.1.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.settings-manager@2.1.0)
+    com.unity.ext.nunit@1.0.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+  Built-in packages:
+    com.unity.feature.development@1.0.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.feature.development@1.0.1)
+    com.unity.render-pipelines.universal@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+  Git packages:
+    com.coplaydev.unity-mcp@https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.coplaydev.unity-mcp@aa5fc638d6)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.21 seconds
+Artifact Garbage Collection - Removed 66 unused hashed content files
+Refreshing native plugins compatible for Editor in 27.50 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3 (96770f904ca7)
+[Subsystems] Discovering subsystems at path D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Managed'
+Mono path[1] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56976
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.004070 seconds.
+- Loaded All Assemblies, in  0.366 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.252 seconds
+Domain Reload Profiling: 618ms
+	BeginReloadAssembly (128ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (32ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (50ms)
+	LoadAllAssembliesAndSetupDomain (148ms)
+		LoadAssemblies (127ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (146ms)
+			TypeCache.Refresh (145ms)
+				TypeCache.ScanAssembly (131ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (253ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (197ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (7ms)
+			SetLoadedEditorAssemblies (7ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (2ms)
+			ProcessInitializeOnLoadAttributes (134ms)
+			ProcessInitializeOnLoadMethodAttributes (46ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+Starting: D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s458ms
+[506/642    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.38 seconds), 1 items updated, 642 evaluated
+AssetDatabase: script compilation time: 1.187466s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.953 seconds
+Refreshing native plugins compatible for Editor in 5.60 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Refreshing native plugins compatible for Editor in 2.78 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.572 seconds
+Domain Reload Profiling: 4525ms
+	BeginReloadAssembly (139ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (4ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (28ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (27ms)
+	LoadAllAssembliesAndSetupDomain (749ms)
+		LoadAssemblies (454ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (372ms)
+			TypeCache.Refresh (313ms)
+				TypeCache.ScanAssembly (289ms)
+			ScanForSourceGeneratedMonoScriptInfo (36ms)
+			ResolveRequiredComponents (17ms)
+	FinalizeReload (3572ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (3347ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (56ms)
+			ProcessInitializeOnLoadAttributes (3201ms)
+			ProcessInitializeOnLoadMethodAttributes (78ms)
+			AfterProcessingInitializeOnLoad (4ms)
+			EditorAssembliesLoaded (1ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (18ms)
+Asset Pipeline Refresh (id=23aa1397a0d02b340abb89567de2d428): Total: 8.273 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=300 (actual=0, local cache=300, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2433 ms
+		Asset DB Callback time: managed=19 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=4593 ms, compile time=1191 ms, other=35 ms
+		Project Asset Count: scripts=6927, non-scripts=3096
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.274ms
+	ApplyChangesToAssetFolders: 0.065ms
+	Scan: 109.618ms
+	OnSourceAssetsModified: 0.003ms
+	GetAllGuidsForCategorization: 2.227ms
+	CategorizeAssets: 267.127ms
+	ImportOutOfDateAssets: 3629.531ms (2404.722ms without children)
+		CompileScripts: 1191.386ms
+		ReloadNativeAssets: 0.022ms
+		UnloadImportedAssets: 27.243ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.330ms
+		InitializingProgressBar: 0.005ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
+		OnDemandSchedulerStart: 2.820ms
+	PostProcessAllAssets: 19.305ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.000ms
+	UnloadStreamsBegin: 0.830ms
+	PersistCurrentRevisions: 0.350ms
+	UnloadStreamsEnd: 0.117ms
+	GenerateScriptTypeHashes: 3.429ms
+	Untracked: 4243.627ms
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 5.895ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Naruto Open World
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 95 unused Assets / (0.5 MB). Loaded Objects now: 6315.
+Memory consumption went from 151.4 MB to 150.8 MB.
+Total: 13.754300 ms (FindLiveObjects: 0.754800 ms CreateObjectMapping: 1.462500 ms MarkObjects: 10.543600 ms  DeleteObjects: 0.991100 ms)
+
+[AUDIT] Wrote full character audit -> Docs/Locomotion_Verify/full_character_audit.txt
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.TempFullCharacterAudit:Run () (at Assets/Editor/TempFullCharacterAudit.cs:49)
+
+(Filename: Assets/Editor/TempFullCharacterAudit.cs Line: 49)
+
+Batchmode quit successfully invoked - shutting down!
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-QUY DAT-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-QUY DAT channel disconnected successfully.
+Cleanup mono
+[Performance] WinEditorMain                                                                                                        :        1 samples, Peak.   628 ms (1.0x), Avg.   628 ms, Total. 628.5 ms (3.8%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                                  :        1 samples, Peak.  40.7 us (1.0x), Avg.  40.7 us, Total. 40.70 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                                  :        1 samples, Peak.   857 us (1.0x), Avg.   857 us, Total. 856.7 us (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                           :        1 samples, Peak.   865 us (1.0x), Avg.   865 us, Total. 864.8 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                        :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                              :        1 samples, Peak.   605 ms (1.0x), Avg.   605 ms, Total. 605.4 ms (3.7%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                                 :        1 samples, Peak.  16.8 ms (1.0x), Avg.  16.8 ms, Total. 16.80 ms (0.1%)
+[Performance] WinEditorMain.CreateApplication                                                                                      :        1 samples, Peak.   303 us (1.0x), Avg.   303 us, Total. 303.2 us (0.0%)
+[Performance] Application.InitializeProject                                                                                        :        1 samples, Peak.  10.9 s (1.0x), Avg.  10.9 s, Total. 10.95 s (66.5%)
+[Performance] Application.PackageManager.StartServer                                                                               :        1 samples, Peak.  6.44 ms (1.0x), Avg.  6.44 ms, Total. 6.438 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                       :        1 samples, Peak.  7.53 ms (1.0x), Avg.  7.53 ms, Total. 7.529 ms (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                               :        1 samples, Peak.  92.1 ms (1.0x), Avg.  92.1 ms, Total. 92.10 ms (0.6%)
+[Performance] Application.PackageManager.Initialize                                                                                :        1 samples, Peak.   570 ms (1.0x), Avg.   570 ms, Total. 570.3 ms (3.5%)
+[Performance] Connecting to Package Manager                                                                                        :       58 samples, Peak.  93.4 us (19.7x), Avg.  4.74 us, Total. 275.1 us (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                                :        1 samples, Peak.   120 ms (1.0x), Avg.   120 ms, Total. 119.9 ms (0.7%)
+[Performance] Application.GI.Initialize                                                                                            :        1 samples, Peak.  4.33 ms (1.0x), Avg.  4.33 ms, Total. 4.328 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                        :        1 samples, Peak.  2.89 ms (1.0x), Avg.  2.89 ms, Total. 2.885 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                       :        1 samples, Peak.   631 ms (1.0x), Avg.   631 ms, Total. 630.6 ms (3.8%)
+[Performance] RestoreManagedReferences                                                                                             :        2 samples, Peak.  67.8 ms (2.0x), Avg.  33.9 ms, Total. 67.84 ms (0.4%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                             :        2 samples, Peak.   943 us (1.3x), Avg.   735 us, Total. 1.470 ms (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                         :        2 samples, Peak.   406 us (1.6x), Avg.   259 us, Total. 517.0 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                          :        2 samples, Peak.  10.3 us (1.4x), Avg.  7.35 us, Total. 14.70 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                         :        2 samples, Peak.  3.59 ms (1.3x), Avg.  2.86 ms, Total. 5.719 ms (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                       :        2 samples, Peak.   346 us (1.5x), Avg.   227 us, Total. 454.1 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                                     :        2 samples, Peak.  25.7 us (1.6x), Avg.  15.9 us, Total. 31.80 us (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                        :        2 samples, Peak.   766 us (1.1x), Avg.   724 us, Total. 1.448 ms (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                                   :        2 samples, Peak.  26.9 ms (1.1x), Avg.  24.7 ms, Total. 49.39 ms (0.3%)
+[Performance] InitializeOnLoad PoolManager                                                                                         :        2 samples, Peak.  1.23 ms (1.4x), Avg.   906 us, Total. 1.812 ms (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                       :        2 samples, Peak.  2.64 ms (1.2x), Avg.  2.23 ms, Total. 4.467 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                       :        2 samples, Peak.  68.9 us (1.1x), Avg.  60.7 us, Total. 121.3 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                       :        2 samples, Peak.  8.30 us (1.1x), Avg.  7.40 us, Total. 14.80 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                            :        2 samples, Peak.   387 us (1.0x), Avg.   371 us, Total. 741.2 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                        :        2 samples, Peak.   112 us (1.5x), Avg.  76.7 us, Total. 153.4 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                                     :        2 samples, Peak.   525 us (1.6x), Avg.   327 us, Total. 654.4 us (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                                 :        2 samples, Peak.  50.5 us (1.0x), Avg.  50.3 us, Total. 100.5 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                                  :        2 samples, Peak.  95.9 us (1.1x), Avg.  89.3 us, Total. 178.7 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                               :        2 samples, Peak.   102 us (1.0x), Avg.  99.9 us, Total. 199.7 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                                   :        2 samples, Peak.  8.30 us (1.2x), Avg.  6.65 us, Total. 13.30 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                                    :        2 samples, Peak.  6.59 ms (2.0x), Avg.  3.37 ms, Total. 6.749 ms (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                           :        2 samples, Peak.  95.8 us (1.1x), Avg.  85.5 us, Total. 170.9 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                       :        2 samples, Peak.   116 us (1.1x), Avg.   110 us, Total. 220.0 us (0.0%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                                :        2 samples, Peak.  82.4 us (1.5x), Avg.  56.3 us, Total. 112.7 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                       :        2 samples, Peak.   646 us (1.2x), Avg.   522 us, Total. 1.045 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                        :        2 samples, Peak.  2.03 ms (1.0x), Avg.  2.00 ms, Total. 3.994 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                                  :        2 samples, Peak.   600 us (1.0x), Avg.   574 us, Total. 1.149 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                          :        2 samples, Peak.   483 us (1.2x), Avg.   406 us, Total. 812.2 us (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                          :        2 samples, Peak.  60.8 us (1.0x), Avg.  59.5 us, Total. 119.0 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                            :        2 samples, Peak.   150 us (1.1x), Avg.   134 us, Total. 267.0 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                           :        2 samples, Peak.   558 us (1.1x), Avg.   509 us, Total. 1.018 ms (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                                 :        2 samples, Peak.  54.6 ms (1.1x), Avg.  51.6 ms, Total. 103.1 ms (0.6%)
+[Performance] InitializeOnLoad PurchasingService                                                                                   :        2 samples, Peak.  6.41 ms (1.0x), Avg.  6.26 ms, Total. 12.52 ms (0.1%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                                    :        2 samples, Peak.   104 us (1.0x), Avg.  99.0 us, Total. 198.1 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                         :        2 samples, Peak.  2.56 ms (1.7x), Avg.  1.47 ms, Total. 2.938 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                                    :        2 samples, Peak.   178 us (1.1x), Avg.   165 us, Total. 330.6 us (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                        :        2 samples, Peak.   475 us (1.6x), Avg.   299 us, Total. 597.4 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                          :        2 samples, Peak.   941 us (1.5x), Avg.   645 us, Total. 1.289 ms (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                          :        2 samples, Peak.   309 us (1.4x), Avg.   219 us, Total. 437.0 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                        :        2 samples, Peak.   163 us (1.2x), Avg.   139 us, Total. 278.2 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                                  :        2 samples, Peak.   400 ns (1.0x), Avg.   400 ns, Total. 800.0 ns (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                        :        2 samples, Peak.   134 us (1.0x), Avg.   130 us, Total. 259.2 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                      :        2 samples, Peak.  18.8 ms (1.2x), Avg.  15.9 ms, Total. 31.86 ms (0.2%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                       :        2 samples, Peak.  1.08 ms (1.2x), Avg.   937 us, Total. 1.875 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                           :        2 samples, Peak.  18.5 us (1.0x), Avg.  18.5 us, Total. 37.00 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                                 :        2 samples, Peak.  25.9 us (1.8x), Avg.  14.7 us, Total. 29.50 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                        :        2 samples, Peak.   727 us (1.6x), Avg.   463 us, Total. 925.0 us (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                              :        2 samples, Peak.   359 us (1.4x), Avg.   264 us, Total. 528.2 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                                     :        2 samples, Peak.  1.68 ms (1.3x), Avg.  1.33 ms, Total. 2.658 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                           :        2 samples, Peak.  1.80 ms (1.0x), Avg.  1.78 ms, Total. 3.570 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                               :        2 samples, Peak.  5.12 ms (1.6x), Avg.  3.15 ms, Total. 6.292 ms (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                                    :        2 samples, Peak.  25.4 ms (2.0x), Avg.  12.9 ms, Total. 25.71 ms (0.2%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                            :        2 samples, Peak.   210 us (1.3x), Avg.   167 us, Total. 334.9 us (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                                   :        2 samples, Peak.   117 us (1.1x), Avg.   108 us, Total. 216.4 us (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                               :        2 samples, Peak.  3.32 ms (1.2x), Avg.  2.80 ms, Total. 5.591 ms (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                           :        2 samples, Peak.   848 us (1.4x), Avg.   623 us, Total. 1.247 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                                 :        2 samples, Peak.  15.9 ms (2.0x), Avg.  7.99 ms, Total. 15.98 ms (0.1%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                                   :        2 samples, Peak.  6.28 ms (1.3x), Avg.  4.80 ms, Total. 9.601 ms (0.1%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                             :        2 samples, Peak.   911 us (1.4x), Avg.   675 us, Total. 1.349 ms (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload         :        2 samples, Peak.  5.03 ms (1.9x), Avg.  2.67 ms, Total. 5.341 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                          :        2 samples, Peak.   548 us (1.4x), Avg.   401 us, Total. 802.6 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                          :        1 samples, Peak.  24.4 ms (1.0x), Avg.  24.4 ms, Total. 24.42 ms (0.1%)
+[Performance] Application.InitialRefresh                                                                                           :        1 samples, Peak.  8.28 s (1.0x), Avg.  8.28 s, Total. 8.278 s (50.3%)
+[Performance] Compiling Scripts                                                                                                    :        1 samples, Peak.  1.19 s (1.0x), Avg.  1.19 s, Total. 1.188 s (7.2%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload       :        1 samples, Peak.   596 us (1.0x), Avg.   596 us, Total. 595.6 us (0.0%)
+[Performance] InitializeOnLoad BurstLoader                                                                                         :        1 samples, Peak.  2.31 s (1.0x), Avg.  2.31 s, Total. 2.305 s (14.0%)
+[Performance] InitializeOnLoad ShadowCasterGroup2DManager                                                                          :        1 samples, Peak.   214 us (1.0x), Avg.   214 us, Total. 214.0 us (0.0%)
+[Performance] InitializeOnLoad Gate0Verification                                                                                   :        1 samples, Peak.   589 us (1.0x), Avg.   589 us, Total. 589.2 us (0.0%)
+[Performance] InitializeOnLoad VSUsageUtility                                                                                      :        1 samples, Peak.   300 ms (1.0x), Avg.   300 ms, Total. 299.8 ms (1.8%)
+[Performance] InitializeOnLoad ProbeGIBaking                                                                                       :        1 samples, Peak.  3.34 ms (1.0x), Avg.  3.34 ms, Total. 3.345 ms (0.0%)
+[Performance] InitializeOnLoad FilterWindow                                                                                        :        1 samples, Peak.  43.8 us (1.0x), Avg.  43.8 us, Total. 43.80 us (0.0%)
+[Performance] InitializeOnLoad RealtimeProbeSubdivisionDebug                                                                       :        1 samples, Peak.   219 us (1.0x), Avg.   219 us, Total. 219.4 us (0.0%)
+[Performance] InitializeOnLoad NodeClassCache                                                                                      :        1 samples, Peak.  9.60 us (1.0x), Avg.  9.60 us, Total. 9.600 us (0.0%)
+[Performance] InitializeOnLoad ShaderGraphMaterialsUpdater                                                                         :        2 samples, Peak.   522 us (1.7x), Avg.   302 us, Total. 604.6 us (0.0%)
+[Performance] InitializeOnLoad BackgroundWatcher                                                                                   :        1 samples, Peak.   223 us (1.0x), Avg.   223 us, Total. 223.2 us (0.0%)
+[Performance] InitializeOnLoad UnityTestProtocolStarter                                                                            :        1 samples, Peak.   239 us (1.0x), Avg.   239 us, Total. 238.5 us (0.0%)
+[Performance] InitializeOnLoad TestStarter                                                                                         :        1 samples, Peak.   616 us (1.0x), Avg.   616 us, Total. 616.2 us (0.0%)
+[Performance] InitializeOnLoad RerunCallbackInitializer                                                                            :        1 samples, Peak.  5.32 ms (1.0x), Avg.  5.32 ms, Total. 5.324 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor                                                                                  :        1 samples, Peak.  13.9 ms (1.0x), Avg.  13.9 ms, Total. 13.90 ms (0.1%)
+[Performance] InitializeOnLoad TestRunnerApiListener                                                                               :        1 samples, Peak.  1.48 ms (1.0x), Avg.  1.48 ms, Total. 1.484 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioIntegration                                                                             :        1 samples, Peak.  1.99 ms (1.0x), Avg.  1.99 ms, Total. 1.991 ms (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                               :        1 samples, Peak.   266 us (1.0x), Avg.   266 us, Total. 265.5 us (0.0%)
+[Performance] InitializeOnLoad RiderScriptEditor                                                                                   :        1 samples, Peak.  7.52 ms (1.0x), Avg.  7.52 ms, Total. 7.518 ms (0.0%)
+[Performance] InitializeOnLoad CallbackInitializer                                                                                 :        1 samples, Peak.  1.94 ms (1.0x), Avg.  1.94 ms, Total. 1.938 ms (0.0%)
+[Performance] InitializeOnLoad PackageEntryPoint                                                                                   :        1 samples, Peak.   167 ms (1.0x), Avg.   167 ms, Total. 166.7 ms (1.0%)
+[Performance] InitializeOnLoad UnityInternalsInjector                                                                              :        1 samples, Peak.  2.38 ms (1.0x), Avg.  2.38 ms, Total. 2.380 ms (0.0%)
+[Performance] InitializeOnLoad UVCSToolbarBoostrap                                                                                 :        1 samples, Peak.   127 ms (1.0x), Avg.   127 ms, Total. 127.0 ms (0.8%)
+[Performance] InitializeOnLoad CoverageReporterStarter                                                                             :        1 samples, Peak.  4.40 ms (1.0x), Avg.  4.40 ms, Total. 4.403 ms (0.0%)
+[Performance] InitializeOnLoad LegacyServerSrcMigration                                                                            :        1 samples, Peak.   196 us (1.0x), Avg.   196 us, Total. 196.2 us (0.0%)
+[Performance] InitializeOnLoad TestRunnerNoThrottle                                                                                :        1 samples, Peak.   559 us (1.0x), Avg.   559 us, Total. 558.7 us (0.0%)
+[Performance] InitializeOnLoad TransportCommandDispatcher                                                                          :        1 samples, Peak.  6.72 ms (1.0x), Avg.  6.72 ms, Total. 6.719 ms (0.0%)
+[Performance] InitializeOnLoad TestJobManager                                                                                      :        1 samples, Peak.  1.59 ms (1.0x), Avg.  1.59 ms, Total. 1.591 ms (0.0%)
+[Performance] InitializeOnLoad ProjectIdentityUtility                                                                              :        1 samples, Peak.   135 us (1.0x), Avg.   135 us, Total. 134.6 us (0.0%)
+[Performance] InitializeOnLoad HttpAutoStartHandler                                                                                :        1 samples, Peak.   125 us (1.0x), Avg.   125 us, Total. 124.5 us (0.0%)
+[Performance] InitializeOnLoad HttpBridgeReloadHandler                                                                             :        1 samples, Peak.   419 us (1.0x), Avg.   419 us, Total. 419.0 us (0.0%)
+[Performance] InitializeOnLoad StartupConfigRewrite                                                                                :        1 samples, Peak.   148 us (1.0x), Avg.   148 us, Total. 148.4 us (0.0%)
+[Performance] InitializeOnLoad StdIoVersionMigration                                                                               :        1 samples, Peak.  51.8 us (1.0x), Avg.  51.8 us, Total. 51.80 us (0.0%)
+[Performance] InitializeOnLoad StdioBridgeReloadHandler                                                                            :        1 samples, Peak.   124 us (1.0x), Avg.   124 us, Total. 123.7 us (0.0%)
+[Performance] InitializeOnLoad AssetGenJobManager                                                                                  :        1 samples, Peak.   860 us (1.0x), Avg.   860 us, Total. 860.4 us (0.0%)
+[Performance] InitializeOnLoad PlayModeOptionsGuard                                                                                :        1 samples, Peak.   799 us (1.0x), Avg.   799 us, Total. 799.2 us (0.0%)
+[Performance] InitializeOnLoad EditorStateCache                                                                                    :        1 samples, Peak.   120 ms (1.0x), Avg.   120 ms, Total. 120.1 ms (0.7%)
+[Performance] InitializeOnLoad StdioBridgeHost                                                                                     :        1 samples, Peak.   776 us (1.0x), Avg.   776 us, Total. 776.4 us (0.0%)
+[Performance] InitializeOnLoad SetupWindowService                                                                                  :        1 samples, Peak.  62.1 us (1.0x), Avg.  62.1 us, Total. 62.10 us (0.0%)
+[Performance] InitializeOnLoad McpEditorShutdownCleanup                                                                            :        1 samples, Peak.   819 us (1.0x), Avg.   819 us, Total. 819.4 us (0.0%)
+[Performance] InitializeOnLoad VSCodeScriptEditor                                                                                  :        1 samples, Peak.  2.83 ms (1.0x), Avg.  2.83 ms, Total. 2.826 ms (0.0%)
+[Performance] InitializeOnLoad Renderer2DAnalytics                                                                                 :        1 samples, Peak.  99.5 us (1.0x), Avg.  99.5 us, Total. 99.50 us (0.0%)
+[Performance] InitializeOnLoad EditorToolManager                                                                                   :        1 samples, Peak.  1.95 ms (1.0x), Avg.  1.95 ms, Total. 1.952 ms (0.0%)
+[Performance] InitializeOnLoad MaterialReimporter.RegisterUpgraderReimport                                                         :        2 samples, Peak.   182 us (1.5x), Avg.   122 us, Total. 244.5 us (0.0%)
+[Performance] InitializeOnLoad ExecuteCode.OnDomainReload                                                                          :        1 samples, Peak.   597 us (1.0x), Avg.   597 us, Total. 597.5 us (0.0%)
+[Performance] InitializeOnLoad GetMenuItems.BuildCache                                                                             :        1 samples, Peak.  11.2 ms (1.0x), Avg.  11.2 ms, Total. 11.20 ms (0.1%)
+[Performance] InitializeOnLoad McpLogRecord.RefreshFromPrefs                                                                       :        1 samples, Peak.   559 us (1.0x), Avg.   559 us, Total. 558.7 us (0.0%)
+[Performance] InitializeOnLoad UnityReflect.OnLoad                                                                                 :        1 samples, Peak.   956 us (1.0x), Avg.   956 us, Total. 955.9 us (0.0%)
+[Performance] InitializeOnLoad TestJobDataHolder.ResumeRunningJobs                                                                 :        1 samples, Peak.  1.64 ms (1.0x), Avg.  1.64 ms, Total. 1.644 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsReporter.RegisterCallbacks                                                                 :        1 samples, Peak.   371 us (1.0x), Avg.   371 us, Total. 371.5 us (0.0%)
+[Performance] InitializeOnLoad DebugManagerWindowLifetimeAnalytic.SubscribeToDebugManagerOpenCloseWindows                          :        1 samples, Peak.   874 us (1.0x), Avg.   874 us, Total. 874.3 us (0.0%)
+[Performance] InitializeOnLoad CoreRenderPipelinePreferences.InitPreferenceProviders                                               :        1 samples, Peak.  21.0 ms (1.0x), Avg.  21.0 ms, Total. 21.01 ms (0.1%)
+[Performance] InitializeOnLoad VolumeGizmoDrawer.InitVolumeGizmoCallbacks                                                          :        1 samples, Peak.   576 us (1.0x), Avg.   576 us, Total. 575.7 us (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor.LegacyVisualStudioCodePackageDisabler                                            :        1 samples, Peak.  9.30 ms (1.0x), Avg.  9.30 ms, Total. 9.296 ms (0.1%)
+[Performance] DidReloadScriptsTestRunnerWindow.CompilationCallback                                                                 :        1 samples, Peak.   790 us (1.0x), Avg.   790 us, Total. 790.2 us (0.0%)
+[Performance] DidReloadScriptsTestListCache.ScriptReloaded                                                                         :        1 samples, Peak.  3.17 ms (1.0x), Avg.  3.17 ms, Total. 3.168 ms (0.0%)
+[Performance] DidReloadScriptsLookDev.OnEditorReload                                                                               :        1 samples, Peak.   519 us (1.0x), Avg.   519 us, Total. 518.7 us (0.0%)
+[Performance] DidReloadScriptsDebugWindow.OnEditorReload                                                                           :        1 samples, Peak.  23.2 ms (1.0x), Avg.  23.2 ms, Total. 23.18 ms (0.1%)
+[Performance] DidReloadScriptsVolumeComponentEditor.OnEditorReload                                                                 :        1 samples, Peak.  38.4 ms (1.0x), Avg.  38.4 ms, Total. 38.41 ms (0.2%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                                :        1 samples, Peak.   350 us (1.0x), Avg.   350 us, Total. 349.6 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Services.HttpBridgeReloadHandler.OnAfterAssemblyReload  :        1 samples, Peak.   369 us (1.0x), Avg.   369 us, Total. 368.8 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Services.StdioBridgeReloadHandler.OnAfterAssemblyReload :        1 samples, Peak.  1.41 ms (1.0x), Avg.  1.41 ms, Total. 1.413 ms (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: callback in MCPForUnity.Editor.Services.EditorStateCache                   :        1 samples, Peak.   491 us (1.0x), Avg.   491 us, Total. 491.3 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Tools.UnityReflect.InvalidateCache                      :        1 samples, Peak.   784 us (1.0x), Avg.   784 us, Total. 783.6 us (0.0%)
+[Performance] UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets                                            :        2 samples, Peak.  2.15 ms (1.0x), Avg.  2.07 ms, Total. 4.131 ms (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                        :        1 samples, Peak.  5.26 ms (1.0x), Avg.  5.26 ms, Total. 5.263 ms (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                          :        1 samples, Peak.  17.7 ms (1.0x), Avg.  17.7 ms, Total. 17.67 ms (0.1%)
+[Performance] Application.SyncCurrentColorSpace                                                                                    :        1 samples, Peak.  20.5 ms (1.0x), Avg.  20.5 ms, Total. 20.49 ms (0.1%)
+[Performance] Application.OnUsbDevicesChanged                                                                                      :        1 samples, Peak.  5.97 ms (1.0x), Avg.  5.97 ms, Total. 5.966 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                                 :        1 samples, Peak.   600 ns (1.0x), Avg.   600 ns, Total. 600.0 ns (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                               :        1 samples, Peak.  6.53 ms (1.0x), Avg.  6.53 ms, Total. 6.534 ms (0.0%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                              :        1 samples, Peak.   204 ms (1.0x), Avg.   204 ms, Total. 203.5 ms (1.2%)
+[Performance] Application.ExecuteStartups                                                                                          :        1 samples, Peak.  67.0 ms (1.0x), Avg.  67.0 ms, Total. 67.00 ms (0.4%)
+[Performance] Menu.RegisterMenuInterface                                                                                           :       26 samples, Peak.  2.90 us (8.2x), Avg.   354 ns, Total. 9.200 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                               :        1 samples, Peak.  65.3 ms (1.0x), Avg.  65.3 ms, Total. 65.28 ms (0.4%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                              :       89 samples, Peak.  1.38 ms (51.6x), Avg.  26.8 us, Total. 2.383 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                                :        1 samples, Peak.   233 ms (1.0x), Avg.   233 ms, Total. 232.5 ms (1.4%)
+[Performance] Application.InitializeMenu                                                                                           :        1 samples, Peak.   499 ms (1.0x), Avg.   499 ms, Total. 499.3 ms (3.0%)
+[Performance] Menu.RebuildAll                                                                                                      :        1 samples, Peak.   499 ms (1.0x), Avg.   499 ms, Total. 499.2 ms (3.0%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                                   :        1 samples, Peak.   491 ms (1.0x), Avg.   491 ms, Total. 491.4 ms (3.0%)
+[Performance] Menu.FilterMenuItem                                                                                                  :      729 samples, Peak.   126 ms (464.8x), Avg.   271 us, Total. 197.7 ms (1.2%)
+[Performance] UpdateAllMenus                                                                                                       :        1 samples, Peak.  1.17 ms (1.0x), Avg.  1.17 ms, Total. 1.172 ms (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                               :        1 samples, Peak.  6.03 ms (1.0x), Avg.  6.03 ms, Total. 6.032 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing                 :        1 samples, Peak.   616 us (1.0x), Avg.   616 us, Total. 616.5 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                              :        1 samples, Peak.  6.20 us (1.0x), Avg.  6.20 us, Total. 6.200 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated                 :        1 samples, Peak.   491 us (1.0x), Avg.   491 us, Total. 490.6 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated           :        1 samples, Peak.   390 us (1.0x), Avg.   390 us, Total. 389.6 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated             :        1 samples, Peak.   131 us (1.0x), Avg.   131 us, Total. 130.7 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                             :        1 samples, Peak.  33.6 ms (1.0x), Avg.  33.6 ms, Total. 33.61 ms (0.2%)
+[Performance] ProcessService.OnProjectLoaded                                                                                       :        1 samples, Peak.   137 us (1.0x), Avg.   137 us, Total. 136.7 us (0.0%)
+[Performance] VersionControl.Task.Wait                                                                                             :        1 samples, Peak.  84.8 us (1.0x), Avg.  84.8 us, Total. 84.80 us (0.0%)
+[Performance] EditorApplication.quitting: Unity.Burst.Editor.BurstLoader.OnEditorApplicationQuitting                               :        1 samples, Peak.  81.3 us (1.0x), Avg.  81.3 us, Total. 81.30 us (0.0%)
+[Performance] EditorApplication.quitting: UnityEditor.SettingsManagement.FileSettingsRepository.Save                               :        1 samples, Peak.  2.94 ms (1.0x), Avg.  2.94 ms, Total. 2.943 ms (0.0%)
+[Performance] EditorApplication.quitting: MCPForUnity.Editor.Services.StdioBridgeReloadHandler.CancelRetries                       :        1 samples, Peak.   136 us (1.0x), Avg.   136 us, Total. 136.2 us (0.0%)
+[Performance] EditorApplication.quitting: MCPForUnity.Editor.Services.McpEditorShutdownCleanup.OnEditorQuitting                    :        1 samples, Peak.   346 us (1.0x), Avg.   346 us, Total. 346.5 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                               :        1 samples, Peak.   108 ms (1.0x), Avg.   108 ms, Total. 108.3 ms (0.7%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                            :        1 samples, Peak.   424 us (1.0x), Avg.   424 us, Total. 424.5 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                         :        1 samples, Peak.  1.55 ms (1.0x), Avg.  1.55 ms, Total. 1.553 ms (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                      :        1 samples, Peak.  22.4 ms (1.0x), Avg.  22.4 ms, Total. 22.44 ms (0.1%)
+[Performance] StateMacroSavedEvent.OnWillSaveAssets                                                                                :        1 samples, Peak.   339 us (1.0x), Avg.   339 us, Total. 338.9 us (0.0%)
+[Performance] UnityCloudProjectLinkMonitor.OnWillSaveAssets                                                                        :        1 samples, Peak.   535 us (1.0x), Avg.   535 us, Total. 535.4 us (0.0%)
+[Performance] UVCSAssetModificationProcessor.OnWillSaveAssets                                                                      :        1 samples, Peak.   491 us (1.0x), Avg.   491 us, Total. 491.0 us (0.0%)
+[Performance] FlowMacroSavedEvent.OnWillSaveAssets                                                                                 :        1 samples, Peak.   867 us (1.0x), Avg.   867 us, Total. 867.1 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                                   :        1 samples, Peak.   603 us (1.0x), Avg.   603 us, Total. 603.4 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                        :        1 samples, Peak.   767 us (1.0x), Avg.   767 us, Total. 767.3 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                           :        2 samples, Peak.  13.8 us (2.0x), Avg.  6.95 us, Total. 13.90 us (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                           :        1 samples, Peak.  23.0 us (1.0x), Avg.  23.0 us, Total. 23.00 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                              :        1 samples, Peak.  9.64 ms (1.0x), Avg.  9.64 ms, Total. 9.644 ms (0.1%)
+[Performance] Application.Shutdown.DestroyWorld                                                                                    :        1 samples, Peak.  2.17 ms (1.0x), Avg.  2.17 ms, Total. 2.165 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                                :        1 samples, Peak.   308 ms (1.0x), Avg.   308 ms, Total. 307.7 ms (1.9%)
+[Performance] Application.Shutdown.Progress                                                                                        :        1 samples, Peak.   519 us (1.0x), Avg.   519 us, Total. 519.3 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                               :        1 samples, Peak.  5.99 ms (1.0x), Avg.  5.99 ms, Total. 5.985 ms (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                                :        1 samples, Peak.   414 us (1.0x), Avg.   414 us, Total. 414.1 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                      :        1 samples, Peak.  22.6 us (1.0x), Avg.  22.6 us, Total. 22.60 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                                  :        1 samples, Peak.  3.00 us (1.0x), Avg.  3.00 us, Total. 3.000 us (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                               :        1 samples, Peak.  21.6 us (1.0x), Avg.  21.6 us, Total. 21.60 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                                   :        1 samples, Peak.  3.20 us (1.0x), Avg.  3.20 us, Total. 3.200 us (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                             :        1 samples, Peak.  1.15 ms (1.0x), Avg.  1.15 ms, Total. 1.146 ms (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                                 :        1 samples, Peak.  1.19 ms (1.0x), Avg.  1.19 ms, Total. 1.188 ms (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                                   :        1 samples, Peak.  2.20 us (1.0x), Avg.  2.20 us, Total. 2.200 us (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                                   :        1 samples, Peak.   372 ms (1.0x), Avg.   372 ms, Total. 371.8 ms (2.3%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                            :        1 samples, Peak.  33.1 ms (1.0x), Avg.  33.1 ms, Total. 33.06 ms (0.2%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                        :        1 samples, Peak.  16.7 ms (1.0x), Avg.  16.7 ms, Total. 16.74 ms (0.1%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                                :        1 samples, Peak.  3.39 ms (1.0x), Avg.  3.39 ms, Total. 3.387 ms (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                        :        1 samples, Peak.  31.8 ms (1.0x), Avg.  31.8 ms, Total. 31.81 ms (0.2%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                         :        1 samples, Peak.  1.17 ms (1.0x), Avg.  1.17 ms, Total. 1.166 ms (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                              :        1 samples, Peak.  1.70 us (1.0x), Avg.  1.70 us, Total. 1.700 us (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                                     :        1 samples, Peak.   211 ms (1.0x), Avg.   211 ms, Total. 210.7 ms (1.3%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                            :        1 samples, Peak.  12.1 us (1.0x), Avg.  12.1 us, Total. 12.10 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                        :        1 samples, Peak.  1.20 us (1.0x), Avg.  1.20 us, Total. 1.200 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                         :        1 samples, Peak.   100 ns (1.0x), Avg.   100 ns, Total. 100.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                        :        1 samples, Peak.   856 us (1.0x), Avg.   856 us, Total. 855.9 us (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                        :        1 samples, Peak.  76.5 us (1.0x), Avg.  76.5 us, Total. 76.50 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                              :        1 samples, Peak.   200 ns (1.0x), Avg.   200 ns, Total. 200.0 ns (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                         :        1 samples, Peak.   700 ns (1.0x), Avg.   700 ns, Total. 700.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                                  :        1 samples, Peak.   200 us (1.0x), Avg.   200 us, Total. 200.0 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

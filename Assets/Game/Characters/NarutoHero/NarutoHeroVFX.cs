@@ -1,61 +1,164 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using NarutoGame.Animation;
 using NarutoGame.Audio;
+using NarutoGame.Combat;
+using NarutoGame.Enemies;
 using NarutoGame.Party;
 using NarutoGame.Player;
+using NarutoGame.VerticalSlice;
 using NarutoGame.VFX;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace NarutoGame.Characters
 {
-    /// <summary>
-    /// High-Craft Genshin-Inspired URP Anime VFX for Hero Naruto:
-    ///   - Rasengan: multi-layer luminous core + counter-rotating chakra shell + 8 helical ribbons
-    ///     + billboard wind-halo ring + dynamic cyan point light + ground shockwave reaction!
-    ///   - Kage Bunshin no Jutsu: cel-shaded anime cloud puffs + swirling Konoha leaves + crisp pop flash,
-    ///     cleanly stripped clones (ZERO copied Rasengan orbs!) with independent staggered poses!
-    ///   - Kunai Throw: spinning kunai with luminous cyan-white ribbon trail!
-    /// </summary>
+    /// <summary>Hand-bound wind sphere, guard, shadow clones and thrown weapons.</summary>
     public sealed class NarutoHeroVFX : MonoBehaviour
     {
         public Transform rightHandSocket;
         public Material chakraMaterial;
         public Material smokeMaterial;
 
+        readonly List<Material> _ownedMaterials = new List<Material>(8);
+        Material _kunaiMaterial;
+        Material _rasenganShellMat;
+        Material _weaponTrailMat;
         Transform _rasenganRoot;
         Transform _rasenganHalo;
+        Transform _rasenganOuterHalo;
+        Transform _rasenganGroundVortex;
+        Transform _guardBarrierRoot;
         Light _rasenganLight;
-        readonly List<Transform> _rasenganRings = new List<Transform>();
         readonly List<GameObject> _activeClones = new List<GameObject>();
-        bool _rasenganActive;
+        Coroutine _despawnClonesRoutine;
+        Coroutine _delayedBurstRoutine;
         bool _wasRasenganActive;
         float _rasenganSparkTimer;
+        static Mesh _kunaiMesh;
 
         void Awake()
         {
+            // Instantiate copies the already built children before the clone scripts are removed.
+            if (transform.Find("Rasengan_VFX") != null) return;
             if (rightHandSocket == null)
                 rightHandSocket = FindDeepChild(transform, "RightHandSocket");
             EnsureMaterials();
             BuildRasenganHierarchy();
+            BuildGuardBarrierHierarchy();
+        }
+
+        Material OwnMaterial(Shader shader)
+        {
+            var material = new Material(shader);
+            _ownedMaterials.Add(material);
+            return material;
+        }
+
+        void OnDestroy()
+        {
+            DropHeldKunai();
+            foreach (var material in _ownedMaterials) Destroy(material);
+        }
+
+        void BuildGuardBarrierHierarchy()
+        {
+            VFXProceduralTextures.EnsureBuilt();
+            var go = new GameObject("GuardBarrier_VFX");
+            _guardBarrierRoot = go.transform;
+            _guardBarrierRoot.SetParent(transform, false);
+
+            var alphaSh = Shader.Find("Naruto/AnimeVFXAlpha");
+            var addSh   = Shader.Find("Naruto/AnimeVFXAdditive");
+
+            var qBack = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(qBack.GetComponent<Collider>());
+            qBack.transform.SetParent(_guardBarrierRoot, false);
+            qBack.transform.localScale = Vector3.one * 1.18f;
+            var rb = qBack.GetComponent<MeshRenderer>();
+            rb.shadowCastingMode = ShadowCastingMode.Off; rb.receiveShadows = false;
+            if (alphaSh != null)
+            {
+                var m = OwnMaterial(alphaSh);
+                m.SetTexture("_BaseMap", VFXProceduralTextures.GuardSeal);
+                m.SetColor("_Color", new Color(0.08f, 0.42f, 0.82f, 0.56f));
+                rb.sharedMaterial = m;
+            }
+
+            var qAdd = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(qAdd.GetComponent<Collider>());
+            qAdd.transform.SetParent(_guardBarrierRoot, false);
+            qAdd.transform.localPosition = new Vector3(0f, 0f, -0.02f);
+            qAdd.transform.localScale = Vector3.one * 1.12f;
+            var ra = qAdd.GetComponent<MeshRenderer>();
+            ra.shadowCastingMode = ShadowCastingMode.Off; ra.receiveShadows = false;
+            if (addSh != null)
+            {
+                var m = OwnMaterial(addSh);
+                m.SetTexture("_BaseMap", VFXProceduralTextures.GuardSeal);
+                m.SetColor("_Color", new Color(0.28f, 0.88f, 1.0f, 0.85f));
+                m.SetFloat("_Intensity", 1.35f);
+                _guardLight = m;
+                ra.sharedMaterial = m;
+            }
+            _guardBarrierRoot.gameObject.SetActive(false);
+        }
+
+        Material _guardLight;
+        float _guardAmount, _guardContact = -10f;
+        bool _parryFlash;
+
+        public void PulseGuard(bool perfect)
+        {
+            _guardContact = Time.time;
+            _parryFlash = perfect;
+        }
+
+        public void SetGuardBarrierActive(bool active)
+        {
+            if (_guardBarrierRoot == null) return;
+            _guardAmount = Mathf.MoveTowards(_guardAmount, active ? 1f : 0f, Time.deltaTime * 10f);
+            bool visible = _guardAmount > .001f;
+            if (_guardBarrierRoot.gameObject.activeSelf != visible) _guardBarrierRoot.gameObject.SetActive(visible);
+            if (!visible)
+            {
+                _guardContact = -10f;
+                return;
+            }
+            float t = Time.time - _guardContact;
+            float flash = 1f - Mathf.SmoothStep(0f, 1f, t / .24f);
+            float recoil = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .132f));
+            float push = _parryFlash ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - .065f) / .22f)) : 0;
+            _guardBarrierRoot.position = transform.position + Vector3.up * 1.16f
+                + transform.forward * (.49f - .085f * recoil + .16f * push);
+            _guardBarrierRoot.rotation = transform.rotation * Quaternion.Euler(-6f * recoil, 0f, Time.time * 75f);
+            float pulse = 1f + .028f * Mathf.Sin(Time.time * 7f) - .09f * recoil + .13f * push;
+            _guardBarrierRoot.localScale = Vector3.one * (pulse * Mathf.SmoothStep(0f, .81f, _guardAmount));
+            if (_guardLight != null)
+            {
+                var accent = _parryFlash ? new Color(1f, .63f, .14f) : new Color(.65f, .95f, 1f);
+                _guardLight.SetColor("_Color", Color.Lerp(new Color(.28f, .88f, 1f, .85f), accent, flash));
+                _guardLight.SetFloat("_Intensity", 1.35f + 1.45f * flash);
+            }
         }
 
         void EnsureMaterials()
         {
-            if (chakraMaterial == null)
-            {
-                var shader = Shader.Find("Naruto/ChakraVFX");
-                if (shader != null)
-                {
-                    chakraMaterial = new Material(shader);
-                    chakraMaterial.SetColor("_CoreColor", new Color(0.88f, 0.99f, 1.0f, 1.0f));
-                    chakraMaterial.SetColor("_RimColor", new Color(0.14f, 0.74f, 1.0f, 1.0f));
-                    chakraMaterial.SetFloat("_SwirlFreq", 16f);
-                    chakraMaterial.SetFloat("_SwirlSpeed", 14f);
-                    chakraMaterial.SetFloat("_Alpha", 0.92f);
-                }
-            }
+            Shader shader = chakraMaterial != null ? chakraMaterial.shader : Shader.Find("Naruto/ChakraVFX");
+            if (shader == null) return;
+
+            var wind = Resources.Load<Shader>("WindCore");
+            _rasenganShellMat = OwnMaterial(wind != null && wind.isSupported ? wind : shader);
+            // The thrown blade still uses the original trail shader.
+            _weaponTrailMat = OwnMaterial(shader);
+            _weaponTrailMat.SetColor("_CoreColor", new Color(0.50f, 1.28f, 2.10f, 1.0f));
+            _weaponTrailMat.SetColor("_RimColor", new Color(0.04f, 0.52f, 1.90f, 1.0f));
+            _weaponTrailMat.SetFloat("_SwirlFreq", 10f);
+            _weaponTrailMat.SetFloat("_SwirlSpeed", 28f);
+            _weaponTrailMat.SetFloat("_Alpha", 0.88f);
+
+
         }
 
         void BuildRasenganHierarchy()
@@ -64,87 +167,79 @@ namespace NarutoGame.Characters
             _rasenganRoot = rootGo.transform;
             _rasenganRoot.SetParent(transform, false);
 
-            // Layer 1: Inner concentrated glowing chakra core
-            var core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            core.name = "Core";
-            Destroy(core.GetComponent<Collider>());
-            core.transform.SetParent(_rasenganRoot, false);
-            core.transform.localScale = Vector3.one * 0.15f;
-            var coreRend = core.GetComponent<Renderer>();
-            coreRend.shadowCastingMode = ShadowCastingMode.Off;
-            coreRend.receiveShadows = false;
-            if (chakraMaterial != null) coreRend.sharedMaterial = chakraMaterial;
-
-            // Layer 2: Outer swirling translucent wind-chakra shell
+            // A single sphere provides the tinted edge, white center and flowing filaments.
             var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             shell.name = "OuterShell";
             Destroy(shell.GetComponent<Collider>());
             shell.transform.SetParent(_rasenganRoot, false);
-            shell.transform.localScale = Vector3.one * 0.27f;
+            shell.transform.localScale = Vector3.one * 0.395f;
             var shellRend = shell.GetComponent<Renderer>();
             shellRend.shadowCastingMode = ShadowCastingMode.Off;
             shellRend.receiveShadows = false;
-            if (chakraMaterial != null) shellRend.sharedMaterial = chakraMaterial;
+            if (_rasenganShellMat != null) shellRend.sharedMaterial = _rasenganShellMat;
 
-            // Layer 3: Crisp luminous billboard wind halo ring (adds unmistakable anime depth!)
+            // Layer 3: Dual Counter-Rotating Crisp Electric-Blue Hurricane Halo Rings!
             VFXProceduralTextures.EnsureBuilt();
             var haloGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
             haloGo.name = "WindHalo";
             Destroy(haloGo.GetComponent<Collider>());
             haloGo.transform.SetParent(_rasenganRoot, false);
-            haloGo.transform.localScale = Vector3.one * 0.62f;
+            haloGo.transform.localScale = Vector3.one * 0.72f;
             var haloRend = haloGo.GetComponent<MeshRenderer>();
             haloRend.shadowCastingMode = ShadowCastingMode.Off;
             haloRend.receiveShadows = false;
-            var addSh = Shader.Find("Naruto/AnimeVFXAdditive");
+
+            var outerHaloGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            outerHaloGo.name = "WindHaloOuter";
+            Destroy(outerHaloGo.GetComponent<Collider>());
+            outerHaloGo.transform.SetParent(_rasenganRoot, false);
+            outerHaloGo.transform.localScale = Vector3.one * 1.05f;
+            var outerHaloRend = outerHaloGo.GetComponent<MeshRenderer>();
+            outerHaloRend.shadowCastingMode = ShadowCastingMode.Off;
+            outerHaloRend.receiveShadows = false;
+
+            var addSh   = Shader.Find("Naruto/AnimeVFXAdditive");
+            var alphaSh = Shader.Find("Naruto/AnimeVFXAlpha");
             if (addSh != null)
             {
-                var haloMat = new Material(addSh);
+                // Outer ring uses daylight-readable deep cobalt Alpha WindRing so Rasengan pops crisply against yellow cobblestones!
+                var outerMat = alphaSh != null ? OwnMaterial(alphaSh) : OwnMaterial(addSh);
+                outerMat.SetTexture("_BaseMap", VFXProceduralTextures.WindRing);
+                outerMat.SetColor("_Color", new Color(0.04f, 0.38f, 0.92f, 0.78f));
+                if (alphaSh == null) outerMat.SetFloat("_Intensity", 1.25f);
+                outerHaloRend.sharedMaterial = outerMat;
+
+                var haloMat = OwnMaterial(addSh);
                 haloMat.SetTexture("_BaseMap", VFXProceduralTextures.WindRing);
-                haloMat.SetColor("_Color", new Color(0.26f, 0.86f, 1.0f, 0.88f));
-                haloMat.SetFloat("_Intensity", 1.35f);
+                haloMat.SetColor("_Color", new Color(0.18f, 0.84f, 1.0f, 0.92f));
+                haloMat.SetFloat("_Intensity", 1.45f);
                 haloRend.sharedMaterial = haloMat;
+
+                // Layer 3b: Swirling Ground Wind-Vortex Aura under Naruto's feet during charge (daylight-readable deep cobalt!)
+                var gVort = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                gVort.name = "GroundWindVortex";
+                Destroy(gVort.GetComponent<Collider>());
+                gVort.transform.SetParent(_rasenganRoot, false);
+                gVort.transform.localScale = Vector3.one * 2.4f;
+                var gvRend = gVort.GetComponent<MeshRenderer>();
+                gvRend.shadowCastingMode = ShadowCastingMode.Off;
+                gvRend.receiveShadows = false;
+                var gvMat = alphaSh != null ? OwnMaterial(alphaSh) : OwnMaterial(addSh);
+                gvMat.SetTexture("_BaseMap", VFXProceduralTextures.WindRing);
+                gvMat.SetColor("_Color", new Color(0.08f, 0.52f, 0.96f, 0.72f));
+                gvRend.sharedMaterial = gvMat;
+                _rasenganGroundVortex = gVort.transform;
             }
             _rasenganHalo = haloGo.transform;
+            _rasenganOuterHalo = outerHaloGo.transform;
 
-            // Layer 4: 8 High-speed orbiting helical wind-chakra ribbons
-            _rasenganRings.Clear();
-            var widthCurve = new AnimationCurve(new Keyframe(0f, 0.003f), new Keyframe(0.35f, 0.022f), new Keyframe(1f, 0.002f));
-            for (int r = 0; r < 8; r++)
-            {
-                var lrGo = new GameObject($"ChakraRibbon_{r}");
-                lrGo.transform.SetParent(_rasenganRoot, false);
-                var lr = lrGo.AddComponent<LineRenderer>();
-                lr.useWorldSpace = false;
-                lr.loop = false;
-                lr.positionCount = 22;
-                lr.widthCurve = widthCurve;
-                lr.shadowCastingMode = ShadowCastingMode.Off;
-                lr.receiveShadows = false;
-                if (chakraMaterial != null) lr.sharedMaterial = chakraMaterial;
-
-                for (int i = 0; i < 22; i++)
-                {
-                    float u = i / 21f;
-                    float ang = u * Mathf.PI * 2.6f + r * 0.785f;
-                    float rad = 0.115f + 0.065f * Mathf.Sin(u * Mathf.PI);
-                    lr.SetPosition(i, new Vector3(
-                        Mathf.Cos(ang) * rad,
-                        Mathf.Sin(ang) * rad,
-                        0.068f * Mathf.Sin(ang * 2f)
-                    ));
-                }
-                _rasenganRings.Add(lrGo.transform);
-            }
-
-            // Layer 5: Dynamic Cyan Reflection Light illuminating Naruto's face & surroundings!
             var lightGo = new GameObject("RasenganLight");
             lightGo.transform.SetParent(_rasenganRoot, false);
             _rasenganLight = lightGo.AddComponent<Light>();
             _rasenganLight.type = LightType.Point;
-            _rasenganLight.color = new Color(0.24f, 0.84f, 1.0f, 1f);
-            _rasenganLight.range = 6.2f;
-            _rasenganLight.intensity = 3.2f;
+            _rasenganLight.color = new Color(0.14f, 0.72f, 1.0f, 1f);
+            _rasenganLight.range = 8.5f;
+            _rasenganLight.intensity = 4.2f;
             _rasenganLight.shadows = LightShadows.None;
 
             _rasenganRoot.gameObject.SetActive(false);
@@ -152,82 +247,124 @@ namespace NarutoGame.Characters
 
         public void SetRasenganActive(bool active, float normalizedTime = 0.5f)
         {
-            _rasenganActive = active;
             if (_rasenganRoot == null) return;
 
             if (active && !_wasRasenganActive)
             {
-                // Subtle anime camera zoom-in punch on Rasengan charge!
-                NinjaThirdPersonCamera.Instance?.PulseFov(-4.5f, 0.42f);
+                NinjaThirdPersonCamera.Instance?.PulseFov(-5.0f, 0.45f);
             }
             _wasRasenganActive = active;
 
-            _rasenganRoot.gameObject.SetActive(active);
+            if (_rasenganRoot.gameObject.activeSelf != active) _rasenganRoot.gameObject.SetActive(active);
             if (!active) return;
 
-            float scalePulse = Mathf.Sin(Mathf.Clamp01(normalizedTime) * Mathf.PI);
-            float s = Mathf.Lerp(0.45f, 1.26f, Mathf.Pow(Mathf.Max(0.18f, scalePulse), 0.50f));
+            float charge = Mathf.Clamp01((normalizedTime - 0.08f) / 0.34f);
+            float thrustBoost = Mathf.Sin(Mathf.Clamp01((normalizedTime - 0.44f) / 0.44f) * Mathf.PI);
+            float s = Mathf.Lerp(0.45f, 1.12f, Mathf.Pow(charge, 0.65f)) + thrustBoost * 0.24f;
             _rasenganRoot.localScale = Vector3.one * s;
 
-            if (rightHandSocket != null)
-                _rasenganRoot.position = rightHandSocket.position + rightHandSocket.forward * 0.09f + Vector3.up * 0.06f;
-            else
-                _rasenganRoot.position = transform.position + transform.forward * 0.58f + Vector3.up * 1.12f;
+            FollowRasenganHand();
 
-            float t = Time.time * 15f + normalizedTime * 10f;
-            for (int i = 0; i < _rasenganRings.Count; i++)
+            float t = Time.time * 22f + normalizedTime * 12f;
+            var cam = Camera.main;
+            if (cam != null)
             {
-                _rasenganRings[i].localRotation = Quaternion.Euler(
-                    i * 45f + t * (i % 2 == 0 ? 54f : -48f),
-                    t * (i % 2 == 0 ? 72f : -66f),
-                    i * 33f
-                );
+                Quaternion view = cam.transform.rotation;
+                if (_rasenganHalo != null)
+                    _rasenganHalo.rotation = view * Quaternion.Euler(0f, 0f, t * 18f);
+                if (_rasenganOuterHalo != null)
+                    _rasenganOuterHalo.rotation = view * Quaternion.Euler(0f, 0f, -t * 12f);
             }
 
-            if (_rasenganHalo != null && Camera.main != null)
+            if (_rasenganGroundVortex != null)
             {
-                _rasenganHalo.rotation = Camera.main.transform.rotation * Quaternion.Euler(0f, 0f, t * 28f);
+                _rasenganGroundVortex.position = transform.position + Vector3.up * 0.08f;
+                _rasenganGroundVortex.rotation = Quaternion.Euler(90f, t * 28f, 0f);
             }
 
             if (_rasenganLight != null)
-                _rasenganLight.intensity = 2.6f + 1.4f * Mathf.Sin(t * 2.5f);
+                _rasenganLight.intensity = 1.25f + 0.32f * Mathf.Sin(t * 1.1f);
 
-            // Emit fine spiral chakra sparks while Rasengan spins!
             _rasenganSparkTimer -= Time.deltaTime;
             if (_rasenganSparkTimer <= 0f && AnimeVFXLibrary.Instance != null)
             {
-                _rasenganSparkTimer = 0.08f;
+                _rasenganSparkTimer = 0.045f;
                 AnimeVFXLibrary.Instance.SpawnParticleBurst(
                     _rasenganRoot.position, VFXProceduralTextures.StarSpark,
-                    new Color(0.32f, 0.90f, 1.0f, 0.95f), additive: true,
-                    count: 3, speedMin: 1.4f, speedMax: 3.6f, sizeMin: 0.06f, sizeMax: 0.14f, life: 0.24f, gravity: -0.2f);
+                    new Color(0.38f, 0.94f, 1.0f, 0.98f), additive: true,
+                    count: 3, speedMin: 1.4f, speedMax: 3.6f, sizeMin: 0.075f, sizeMax: 0.14f, life: 0.28f, gravity: -0.35f);
             }
         }
 
-        public void TriggerShadowCloneBurst(float duration = 2.4f)
+        public void TriggerShadowCloneBurstDelayed(float delaySeconds, float duration = 3.6f)
+        {
+            if (_delayedBurstRoutine != null) StopCoroutine(_delayedBurstRoutine);
+            if (delaySeconds <= 0.01f || !gameObject.activeInHierarchy)
+            {
+                TriggerShadowCloneBurst(duration);
+                return;
+            }
+            _delayedBurstRoutine = StartCoroutine(DelayedCloneBurstRoutine(delaySeconds, duration));
+        }
+
+        public void CancelPendingSkills()
+        {
+            DropHeldKunai();
+            _guardAmount = 0;
+            if (_guardBarrierRoot != null) _guardBarrierRoot.gameObject.SetActive(false);
+            if (_delayedBurstRoutine != null) StopCoroutine(_delayedBurstRoutine);
+            _delayedBurstRoutine = null;
+            SetRasenganActive(false);
+            ClearClones();
+        }
+
+        IEnumerator DelayedCloneBurstRoutine(float delaySeconds, float duration)
+        {
+            yield return new WaitForSeconds(delaySeconds);
+            _delayedBurstRoutine = null;
+            TriggerShadowCloneBurst(duration);
+        }
+
+        public void TriggerShadowCloneBurst(float duration = 3.6f)
         {
             ClearClones();
-            // Ensure Rasengan is turned OFF before cloning so clones NEVER inherit an active Rasengan sphere!
             SetRasenganActive(false);
 
-            Vector3 leftPos  = transform.position - transform.right * 1.25f - transform.forward * 0.22f;
-            Vector3 rightPos = transform.position + transform.right * 1.25f - transform.forward * 0.22f;
-
-            // Layered anime cel smoke clouds + Konoha leaves + crisp pop SFX!
-            SpawnSmokeBurst(leftPos + Vector3.up * 0.90f);
-            SpawnSmokeBurst(rightPos + Vector3.up * 0.90f);
-            GameAudioManager.Instance?.PlaySfx("smoke_pop", 0.08f);
-
-            for (int side = -1; side <= 1; side += 2)
+            Vector3[] offsets =
             {
-                Vector3 pos = side < 0 ? leftPos : rightPos;
-                Quaternion rot = transform.rotation * Quaternion.Euler(0f, side * -12f, 0f);
-                var clone = Instantiate(gameObject, pos, rot);
-                clone.name = side < 0 ? "ShadowClone_Left" : "ShadowClone_Right";
+                -transform.right * 1.65f + transform.forward * 0.45f,
+                 transform.right * 1.65f + transform.forward * 0.45f,
+                 transform.right * 0.15f - transform.forward * 1.15f,
+            };
+            float[] yaws = { 16f, -16f, 4f };
+            string[] combos = { "Combo1", "Combo2", "Combo3" };
 
-                // Cleanly strip player/party/VFX scripts & any copied Rasengan child from clone!
+            GameAudioManager.Instance?.PlaySfx("smoke_pop", 0.07f);
+
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                Vector3 desiredOff = offsets[i];
+                // Full-body CapsuleCast spawn safety so clones NEVER spawn partially inside a Konoha wall or corner!
+                Vector3 p1 = transform.position + Vector3.up * 0.48f;
+                Vector3 p2 = transform.position + Vector3.up * 1.38f;
+                if (Physics.CapsuleCast(p1, p2, 0.42f, desiredOff.normalized, out RaycastHit wHit, desiredOff.magnitude + 0.16f, ~0, QueryTriggerInteraction.Ignore)
+                    && wHit.transform != transform && !wHit.transform.IsChildOf(transform) && Mathf.Abs(wHit.normal.y) < 0.45f)
+                {
+                    desiredOff = desiredOff.normalized * Mathf.Max(0.45f, wHit.distance - 0.12f);
+                }
+                Vector3 pos = transform.position + desiredOff;
+                pos.y = VerticalSliceSpawnAligner.SampleKonohaFloorY(pos.x, pos.z, transform.position.y, refY: transform.position.y) + 0.02f;
+                SpawnSmokeBurst(pos + Vector3.up * 0.95f);
+
+                Quaternion rot = transform.rotation * Quaternion.Euler(0f, yaws[i], 0f);
+                var clone = Instantiate(gameObject, pos, rot);
+                clone.name = $"ShadowClone_{i + 1}";
+
+                // Strip player/camera/VFX scripts cleanly from clone (KEEP ShinobiAnimationRigController so clones stride & plant feet naturally!)
                 var rasObj = clone.transform.Find("Rasengan_VFX");
                 if (rasObj != null) Destroy(rasObj.gameObject);
+                var guardObj = clone.transform.Find("GuardBarrier_VFX");
+                if (guardObj != null) Destroy(guardObj.gameObject);
                 var cvfx = clone.GetComponent<NarutoHeroVFX>();
                 if (cvfx != null) Destroy(cvfx);
                 var sigVfx = clone.GetComponent<HeroSignatureVFX>();
@@ -236,32 +373,42 @@ namespace NarutoGame.Characters
                 if (cc != null) Destroy(cc);
                 var compAi = clone.GetComponent<PartyMemberAI>();
                 if (compAi != null) Destroy(compAi);
-                var rigCtrl = clone.GetComponent<ShinobiAnimationRigController>();
-                if (rigCtrl != null) Destroy(rigCtrl);
 
-                // Independent staggered battle poses so clones never look like robotic duplicates!
                 var cctrl = clone.GetComponent<NarutoHeroController>();
                 if (cctrl != null)
                 {
                     cctrl.isClone = true;
-                    string pose = side < 0 ? "Combo1" : "Combo2";
-                    cctrl.PlayAction(pose, 0.04f);
-                    if (cctrl.Animator != null)
-                        cctrl.Animator.speed = side < 0 ? 0.92f : 1.08f;
+                    cctrl.PlayAction("Idle", 0.02f, skipDefaultVfx: true);
                 }
+
+                // Attach Tactical Shadow Clone AI -> sprints toward nearby enemy, flanks & deals bonus strikes!
+                var ai = clone.AddComponent<ShadowCloneTacticalAI>();
+                ai.owner = transform;
+                ai.assignedStrike = combos[i];
+                ai.flankAngleDeg = (i == 0 ? -42f : (i == 1 ? 42f : 155f));
+                ai.lifetime = duration;
+
                 _activeClones.Add(clone);
             }
 
             if (duration > 0f && gameObject.activeInHierarchy)
-                StartCoroutine(DespawnClonesAfter(duration));
+                _despawnClonesRoutine = StartCoroutine(DespawnClonesAfter(duration));
         }
 
         public void ClearClones()
         {
+            if (_despawnClonesRoutine != null)
+            {
+                StopCoroutine(_despawnClonesRoutine);
+                _despawnClonesRoutine = null;
+            }
             for (int i = 0; i < _activeClones.Count; i++)
             {
                 if (_activeClones[i] != null)
+                {
+                    SpawnSmokeBurst(_activeClones[i].transform.position + Vector3.up * 0.9f);
                     Destroy(_activeClones[i]);
+                }
             }
             _activeClones.Clear();
         }
@@ -269,99 +416,339 @@ namespace NarutoGame.Characters
         IEnumerator DespawnClonesAfter(float seconds)
         {
             yield return new WaitForSeconds(seconds);
-            bool anyDespawned = false;
-            for (int i = 0; i < _activeClones.Count; i++)
-            {
-                if (_activeClones[i] != null)
-                {
-                    SpawnSmokeBurst(_activeClones[i].transform.position + Vector3.up * 0.85f);
-                    Destroy(_activeClones[i]);
-                    anyDespawned = true;
-                }
-            }
-            if (anyDespawned) GameAudioManager.Instance?.PlaySfx("smoke_pop", 0.12f);
-            _activeClones.Clear();
+            _despawnClonesRoutine = null;
+            ClearClones();
         }
 
-        public void SpawnSmokeBurst(Vector3 worldPos)
+        public void SpawnSmokeBurst(Vector3 pos)
         {
             if (AnimeVFXLibrary.Instance != null)
             {
-                AnimeVFXLibrary.Instance.PlayKageBunshinSmoke(worldPos);
+                // Lush billowing bright anime white-cloud puff + vibrant Konoha leaves!
+                AnimeVFXLibrary.Instance.PlayKageBunshinSmoke(pos);
                 return;
             }
-            // Fallback only if AnimeVFXLibrary is not present in a minimal test scene
-            var puff = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(puff.GetComponent<Collider>());
-            puff.transform.position = worldPos;
-            puff.transform.localScale = Vector3.one * 0.55f;
-            Destroy(puff, 0.35f);
+        }
+
+        static Mesh GetOrBuildKunaiMesh()
+        {
+            if (_kunaiMesh != null) return _kunaiMesh;
+            // Hand-crafted faceted diamond-blade Shinobi Kunai (aligned along +Z forward!)
+            var m = new Mesh { name = "ShinobiKunaiMesh" };
+            m.vertices = new[]
+            {
+                new Vector3( 0.000f,  0.000f,  0.24f), // 0: razor tip
+                new Vector3( 0.038f,  0.000f,  0.05f), // 1: blade right
+                new Vector3( 0.000f,  0.016f,  0.05f), // 2: blade top ridge
+                new Vector3(-0.038f,  0.000f,  0.05f), // 3: blade left
+                new Vector3( 0.000f, -0.016f,  0.05f), // 4: blade bottom ridge
+                new Vector3( 0.012f,  0.012f, -0.04f), // 5: guard collar
+                new Vector3(-0.012f,  0.012f, -0.04f), // 6
+                new Vector3(-0.012f, -0.012f, -0.04f), // 7
+                new Vector3( 0.012f, -0.012f, -0.04f), // 8
+                new Vector3( 0.010f,  0.010f, -0.17f), // 9: pommel end
+                new Vector3(-0.010f,  0.010f, -0.17f), // 10
+                new Vector3(-0.010f, -0.010f, -0.17f), // 11
+                new Vector3( 0.010f, -0.010f, -0.17f), // 12
+                new Vector3( 0.000f,  0.000f, -0.22f), // 13: ring tail
+            };
+            m.triangles = new[]
+            {
+                0,2,1, 0,3,2, 0,4,3, 0,1,4,
+                1,2,5, 2,6,5, 2,3,6, 3,7,6, 3,4,7, 4,8,7, 4,1,8, 1,5,8,
+                5,6,10, 5,10,9, 6,7,11, 6,11,10, 7,8,12, 7,12,11, 8,5,9, 8,9,12,
+                9,10,13, 10,11,13, 11,12,13, 12,9,13
+            };
+            var shades = new Color[m.vertexCount];
+            for (int n = 0; n < shades.Length; n++)
+                shades[n] = n < 5 ? (n == 2 || n == 4 ? Color.white : new Color(.47f,.58f,.73f))
+                                  : new Color(.12f,.14f,.22f);
+            m.colors = shades;
+            m.RecalculateNormals();
+            _kunaiMesh = m;
+            return _kunaiMesh;
         }
 
         public void SpawnKunaiProjectile()
         {
-            Vector3 origin = rightHandSocket != null
-                ? rightHandSocket.position
-                : transform.position + Vector3.up * 1.25f + transform.forward * 0.45f;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.name = "ThrownKunai";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.position = origin;
-            go.transform.rotation = Quaternion.LookRotation(transform.forward) * Quaternion.Euler(90f, 0f, 0f);
-            go.transform.localScale = new Vector3(0.028f, 0.14f, 0.028f);
-            var mr = go.GetComponent<MeshRenderer>();
-            mr.shadowCastingMode = ShadowCastingMode.Off;
-            if (chakraMaterial != null) mr.sharedMaterial = chakraMaterial;
-
-            // Attach crisp luminous wind ribbon trail!
-            var tr = go.AddComponent<TrailRenderer>();
-            tr.time = 0.16f;
-            tr.startWidth = 0.085f;
-            tr.endWidth = 0.005f;
-            tr.shadowCastingMode = ShadowCastingMode.Off;
-            tr.receiveShadows = false;
-            var addSh = Shader.Find("Naruto/AnimeVFXAdditive");
-            if (addSh != null)
-            {
-                var tm = new Material(addSh);
-                tm.SetTexture("_BaseMap", VFXProceduralTextures.SoftGlow);
-                tm.SetColor("_Color", new Color(0.55f, 0.94f, 1.0f, 0.85f));
-                tr.sharedMaterial = tm;
-            }
-
-            if (gameObject.activeInHierarchy)
-                StartCoroutine(FlyKunai(go, transform.forward));
-            else
-                Destroy(go, 0.9f);
+            SpawnKunaiProjectile(transform.forward, 26f, null);
         }
 
-        IEnumerator FlyKunai(GameObject kunai, Vector3 dir)
+        GameObject _heldKunai;
+        Transform _wrist;
+        NarutoHeroController _owner;
+        Vector3 _aim;
+
+        GameObject CreateKunai()
         {
-            float t = 0f;
-            while (t < 0.75f && kunai != null)
+            var kunai = new GameObject("Naruto_Kunai");
+            kunai.AddComponent<MeshFilter>().sharedMesh = GetOrBuildKunaiMesh();
+            var rend = kunai.AddComponent<MeshRenderer>();
+            rend.shadowCastingMode = ShadowCastingMode.Off;
+            if (!_kunaiMaterial)
             {
-                t += Time.deltaTime;
-                kunai.transform.position += dir * (24f * Time.deltaTime);
-                kunai.transform.Rotate(0f, 840f * Time.deltaTime, 0f, Space.Self);
+                var shader = Shader.Find("Naruto/WorldCel") ?? Shader.Find("Universal Render Pipeline/Lit");
+                if (shader)
+                {
+                    _kunaiMaterial = OwnMaterial(shader);
+                    _kunaiMaterial.SetColor(_kunaiMaterial.HasProperty("_Tint") ? "_Tint" : "_BaseColor",
+                        new Color(.48f,.61f,.76f));
+                }
+            }
+            rend.sharedMaterial = _kunaiMaterial;
+            return kunai;
+        }
+
+        public void DrawKunai(Vector3 aim)
+        {
+            DropHeldKunai();
+            _owner = GetComponent<NarutoHeroController>();
+            _wrist = _owner.Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (!_wrist) return;
+            _aim = aim.normalized;
+            _heldKunai = CreateKunai();
+            PoseBlade(_heldKunai.transform, _wrist.position, _aim);
+        }
+
+        void DropHeldKunai()
+        {
+            if (_heldKunai) Destroy(_heldKunai);
+            _heldKunai = null;
+        }
+
+        void OnDisable() => DropHeldKunai();
+
+        internal void FollowRasenganHand()
+        {
+            if (!_rasenganRoot || !_rasenganRoot.gameObject.activeSelf) return;
+            _rasenganRoot.position = rightHandSocket
+                ? rightHandSocket.position + transform.forward * .14f + Vector3.up * .048f
+                : transform.position + transform.forward * .62f + Vector3.up * 1.16f;
+        }
+
+        void LateUpdate()
+        {
+            if (!_heldKunai) return;
+            if (!_owner || _owner.currentAction != "KunaiThrow") { DropHeldKunai(); return; }
+            float lift = 1f - Mathf.SmoothStep(0,1,_owner.actionElapsed / ActionMotion.Contact(2));
+            Vector3 dir = (_aim + Vector3.up * (1.1f*lift) + transform.right * (.5f*lift)).normalized;
+            PoseBlade(_heldKunai.transform,_wrist.position,dir);
+        }
+
+        static void PoseBlade(Transform blade, Vector3 wrist, Vector3 dir)
+        {
+            blade.SetPositionAndRotation(wrist + dir*.177f, Quaternion.LookRotation(dir)*Quaternion.Euler(0,0,55));
+        }
+
+        public void SpawnKunaiProjectile(Vector3 aimDir, float maxRange, Action<IDamageable, Vector3, Vector3> onHitTarget)
+        {
+            Vector3 dir = aimDir.sqrMagnitude > 0.001f ? aimDir.normalized : transform.forward;
+            var kunai = _heldKunai ? _heldKunai : CreateKunai();
+            _heldKunai = null;
+            Vector3 grip = _wrist ? _wrist.position : rightHandSocket ? rightHandSocket.position :
+                transform.position + transform.forward*.5f + Vector3.up*1.26f;
+            PoseBlade(kunai.transform,grip,dir);
+            Vector3 startPos = kunai.transform.position;
+            var tr = kunai.AddComponent<TrailRenderer>();
+            tr.time = 0.13f;
+            tr.startWidth = 0.055f;
+            tr.endWidth = 0.01f;
+            tr.shadowCastingMode = ShadowCastingMode.Off;
+            if (_weaponTrailMat != null) tr.sharedMaterial = _weaponTrailMat;
+
+            AnimeVFXLibrary.Instance?.SpawnParticleBurst(startPos, VFXProceduralTextures.StarSpark,
+                new Color(.57f,.91f,1f,.85f), true, 4, .6f, 2f, .04f, .11f, .14f, .12f);
+            StartCoroutine(FlyKunaiPhysical(kunai, dir, maxRange, onHitTarget));
+        }
+
+        IEnumerator FlyKunaiPhysical(GameObject kunai, Vector3 dir, float maxRange, Action<IDamageable, Vector3, Vector3> onHitTarget)
+        {
+            const float speed = 40f;
+            float traveled = 0f;
+            var hitBuf = new RaycastHit[12];
+            // Let the release pose render at the wrist before the first flight step.
+            yield return null;
+            while (traveled < maxRange && kunai != null)
+            {
+                float step = speed * Time.deltaTime;
+                Vector3 curPos = kunai.transform.position;
+                int cnt = Physics.SphereCastNonAlloc(curPos, 0.22f, dir, hitBuf, step + 0.15f, ~0, QueryTriggerInteraction.Ignore);
+                float bestDist = float.MaxValue;
+                RaycastHit bestHit = default;
+                IDamageable hitDmg = null;
+
+                for (int i = 0; i < cnt; i++)
+                {
+                    var h = hitBuf[i];
+                    if (h.collider == null) continue;
+                    if (h.transform == transform || h.transform.IsChildOf(transform)) continue;
+                    if (h.transform.GetComponentInParent<ShadowCloneTacticalAI>() != null) continue;
+                    var dmg = h.transform.GetComponentInParent<IDamageable>();
+                    if (dmg != null && !dmg.IsAlive) continue;
+                    if (h.distance < bestDist)
+                    {
+                        bestDist = h.distance;
+                        bestHit = h;
+                        hitDmg = dmg;
+                    }
+                }
+
+                if (bestDist < float.MaxValue)
+                {
+                    Vector3 impactPt = bestHit.point;
+                    if (hitDmg != null)
+                    {
+                        onHitTarget?.Invoke(hitDmg, impactPt, dir);
+                    }
+                    else
+                    {
+                        AnimeVFXLibrary.Instance?.PlayParrySpark(impactPt, perfect: false);
+                        GameAudioManager.Instance?.PlaySfx("hit_slash", 0.22f);
+                    }
+                    Destroy(kunai);
+                    yield break;
+                }
+
+                kunai.transform.position = curPos + dir * step;
+                kunai.transform.Rotate(0f, 0f, 1280f * Time.deltaTime, Space.Self);
+                traveled += step;
                 yield return null;
             }
             if (kunai != null) Destroy(kunai);
         }
 
-        void OnDestroy()
-        {
-            ClearClones();
-        }
-
-        static Transform FindDeepChild(Transform parent, string targetName)
+        static Transform FindDeepChild(Transform parent, string name)
         {
             foreach (Transform c in parent)
             {
-                if (c.name == targetName) return c;
-                var found = FindDeepChild(c, targetName);
+                if (c.name == name) return c;
+                var found = FindDeepChild(c, name);
                 if (found != null) return found;
             }
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Tactical AI for Naruto's Shadow Clones: actively sprints to flank nearby enemies,
+    /// performs staggered Taijutsu strikes with anime hit sparks & bonus damage!
+    /// </summary>
+    public sealed class ShadowCloneTacticalAI : MonoBehaviour
+    {
+        public Transform owner;
+        public string assignedStrike = "Combo1";
+        public float flankAngleDeg = 35f;
+        public float lifetime = 3.6f;
+
+        NarutoHeroController _hero;
+        ShinobiAnimationRigController _rig;
+        EnemyAIController _target;
+        float _attackTimer = 0.28f;
+        bool _isRunning;
+
+        void Start()
+        {
+            _hero = GetComponent<NarutoHeroController>();
+            _rig = GetComponent<ShinobiAnimationRigController>();
+            FindNearestEnemy();
+        }
+
+        void FindNearestEnemy()
+        {
+            var enemies = FindObjectsOfType<EnemyAIController>();
+            float best = 24f;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i] == null || !enemies[i].IsAlive) continue;
+                float d = Vector3.Distance(transform.position, enemies[i].transform.position);
+                if (d < best) { best = d; _target = enemies[i]; }
+            }
+        }
+
+        void Update()
+        {
+            if (_target == null || !_target.IsAlive)
+            {
+                if (_isRunning)
+                {
+                    _isRunning = false;
+                    _hero?.PlayAction("Idle", 0.08f, skipDefaultVfx: true);
+                }
+                _rig?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
+                return;
+            }
+
+            float dt = Time.deltaTime;
+            Vector3 toEnemy = _target.transform.position - transform.position;
+            toEnemy.y = 0f;
+            float dist = toEnemy.magnitude;
+
+            // Desired flanking slot around enemy
+            Vector3 dirToOwner = owner != null ? (owner.position - _target.transform.position) : -toEnemy;
+            dirToOwner.y = 0f;
+            if (dirToOwner.sqrMagnitude < 0.01f) dirToOwner = Vector3.back;
+            Vector3 flankOffset = Quaternion.Euler(0f, flankAngleDeg, 0f) * dirToOwner.normalized * 1.9f;
+            Vector3 dest = _target.transform.position + flankOffset;
+            Vector3 toDest = dest - transform.position;
+            toDest.y = 0f;
+
+            if (dist > 2.35f && toDest.magnitude > 0.65f)
+            {
+                Vector3 stepDir = toDest.normalized;
+                float step = 6.8f * dt;
+                float moved = 0f;
+                // Full-body CapsuleCast wall safety so Shadow Clones NEVER sink shoulders/arms into Konoha walls!
+                Vector3 cp1 = transform.position + Vector3.up * 0.48f;
+                Vector3 cp2 = transform.position + Vector3.up * 1.38f;
+                bool hitWall = Physics.CapsuleCast(cp1, cp2, 0.42f, stepDir, out RaycastHit cHit, step + 0.14f, ~0, QueryTriggerInteraction.Ignore)
+                            && cHit.transform != transform && !cHit.transform.IsChildOf(transform)
+                            && cHit.transform.GetComponentInParent<NarutoHeroController>() == null
+                            && Mathf.Abs(cHit.normal.y) < 0.45f;
+                if (!hitWall)
+                {
+                    Vector3 next = transform.position + stepDir * step;
+                    next.y = VerticalSliceSpawnAligner.SampleKonohaFloorY(next.x, next.z, transform.position.y, refY: transform.position.y) + 0.02f;
+                    transform.position = next;
+                    moved = step;
+                }
+                else
+                {
+                    Vector3 slide = Vector3.ProjectOnPlane(stepDir, new Vector3(cHit.normal.x, 0f, cHit.normal.z).normalized);
+                    if (slide.sqrMagnitude > 0.05f && !Physics.CapsuleCast(cp1, cp2, 0.42f, slide.normalized, step * 0.65f + 0.10f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        Vector3 next = transform.position + slide.normalized * (step * 0.65f);
+                        next.y = VerticalSliceSpawnAligner.SampleKonohaFloorY(next.x, next.z, transform.position.y, refY: transform.position.y) + 0.02f;
+                        transform.position = next;
+                        moved = step * 0.65f;
+                    }
+                }
+                float prevYaw = transform.eulerAngles.y;
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(stepDir), 1f - Mathf.Exp(-14f * dt));
+                float turnRate = Mathf.DeltaAngle(prevYaw, transform.eulerAngles.y) / Mathf.Max(0.0001f, dt);
+                _rig?.FeedLocomotionTelemetry(moved / Mathf.Max(0.0001f, dt), 0f, true, turnRate);
+                if (!_isRunning)
+                {
+                    _isRunning = true;
+                    _hero?.ReturnToLocomotionSmooth(0.06f);
+                }
+            }
+            else
+            {
+                if (_isRunning) _isRunning = false;
+                _rig?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
+                if (dist > 0.1f)
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toEnemy.normalized), 1f - Mathf.Exp(-16f * dt));
+
+                _attackTimer -= dt;
+                if (_attackTimer <= 0f)
+                {
+                    _attackTimer = 0.88f;
+                    _hero?.PlayAction(assignedStrike, 0.05f, skipDefaultVfx: true);
+                    _target.ApplyHit(48f, ChakraElement.Wind, toEnemy.normalized, heavyStagger: false);
+                    AnimeVFXLibrary.Instance?.PlayHitImpact(_target.transform.position + Vector3.up * 1.15f, AnimeVFXTheme.Wind, false);
+                    GameAudioManager.Instance?.PlaySfx("hit_slash", 0.14f);
+                }
+            }
         }
     }
 }

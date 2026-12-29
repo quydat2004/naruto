@@ -1,0 +1,30 @@
+[MOVETEST][PASS] T01_GROUND_FLOAT: cc.skinWidth=0.020, cc.centerY=0.850, rootFloat=+0.000m, LsoleErr=-0.007m, RsoleErr=+0.011m
+[MOVETEST][PASS] T02_BRIDGE_SPRINT: startZ=-66 -> endZ=-22.2 (maxY=2.81), minSpd=6.44, airFlickers=0, fallFlickers=0, climbHijacks=0, stuckFrames=0
+[MOVETEST][PASS] T03_REVERSAL_STOP: maxYawMismatchAfter180=0.7deg, stopSpeed=0.000, stopMoveParam=0.000, slowAnimFrames=0
+[MOVETEST][PASS] T04_JUMP_LAND_SPRINT: leftGround=True, landed=True, idleSnapOnLand=0, postLandStuckFall=0, endState=Locomotion
+[MOVETEST][PASS] T05_NO_WALLCLIMB_HIJACK: enemyClimbHijacks=0 (dy=0.02m), wallGlanceHijacks=0 (maxY=0.19m)
+[MOVETEST][PASS] T06_WATER_WALKING: waterFrames=55/55, groundFlickerInWater=0, waterY=[-2.78..-2.78] vs surface=-2.80
+[MOVETEST][PASS] T07_DASH_EXIT_SMOOTH: dashIdleSnaps=0, endMode=Grounded, endMoveSpeed=1.00
+[MOVETEST][PASS] T08_COMBAT_HANDOFF: maxSlideDuringSeal=0.46m/s, minActionAnimSpd=1.00, resumedSprintSpd=7.80m/s
+[MOVETEST][PASS] T09_AI_CLONE_GROUNDING: rivalFloorErr=0.020m, cloneMaxFloorErr=0.020m (clones=3)
+[MOVETEST][PASS] T10_RESPAWN_GROUNDING: respawnY=1.82m vs gateFloor=1.82m
+[MOVETEST][PASS] T11_POST_SPRINT_GROUND_FLUSH: cc.skinWidth=0.020, postRunFloat=+0.000m (posY=1.744 vs floor=1.744)
+[MOVETEST][PASS] T12_PLAZA_STEPS_NAV: maxPlazaZ=13.6m, maxPlazaY=1.22m, airFlickers=0, climbHijacks=0
+[MOVETEST][PASS] T13_HALF_STICK: half-stick speed=2.25 m/s
+[MOVETEST][PASS] T14_STAMINA: before=120.0, sprint=110.0, rest=118.1
+[MOVETEST][PASS] T15_DASH_30: distance=3.366m, expected=3.366m
+[MOVETEST][PASS] T15_DASH_60: distance=3.366m, expected=3.366m
+[MOVETEST][PASS] T16_TRAVEL_MID_DASH: arrival=(282.00, 14.14, 290.00), drift=0.040, mode=Grounded
+[MOVETEST][PASS] T17_VOID_RECOVERY: recovered=(282.00, 14.10, 290.00)
+[MOVETEST][PASS] T18_BUFFERED_LANDING: noTriple=True, queuedInAir=True, jumps=3
+[MOVETEST][PASS] T19_JUMP_20: peak=1.680m, expected=1.685m, grounded=True
+[MOVETEST][PASS] T19_JUMP_30: peak=1.684m, expected=1.685m, grounded=True
+[MOVETEST][PASS] T19_JUMP_60: peak=1.685m, expected=1.685m, grounded=True
+[MOVETEST][PASS] T20_WATER_DASH: minY=-2.780m, surface=-2.800m, mode=WaterWalking
+[MOVETEST][PASS] T21_CAMERA_CLOSED_DOOR: camera side=0.63m
+[MOVETEST][FAIL] T22_PIVOT_20: peak=2401.7 deg/s, finalError=0.2 deg, speed=3.53
+[MOVETEST][FAIL] T22_PIVOT_30: peak=2806.4 deg/s, finalError=0.2 deg, speed=3.82
+[MOVETEST][FAIL] T22_PIVOT_60: peak=3315.2 deg/s, finalError=0.2 deg, speed=3.53
+[MOVETEST][FAIL] T23_ANALOG_DASH_EXIT: exit=4.50, expected=0.98
+[MOVETEST][FAIL] T24_WATER_WALK: speed=4.50, mode=WaterWalking
+=== SUMMARY: 24/29 PASSED, 5 FAILED ===

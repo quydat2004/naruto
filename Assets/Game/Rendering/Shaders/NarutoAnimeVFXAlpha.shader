@@ -64,12 +64,8 @@ Shader "Naruto/AnimeVFXAlpha"
             {
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
                 half4 col = tex * _Color * IN.color;
-                // Crisp 2-step anime cel tone preserving dark charcoal cracks & pure white smoke clouds!
-                half luma = dot(col.rgb, half3(0.30h, 0.59h, 0.11h));
-                half3 celCol = luma > 0.45h
-                    ? lerp(col.rgb * _ShadowTint.rgb, col.rgb, smoothstep(0.32h, 0.65h, IN.uv.y))
-                    : col.rgb;
-                celCol = MixFog(celCol, IN.fogFactor);
+                // Preserve authored Storm-4 manga contour & rich daylight alpha slash hues directly!
+                half3 celCol = MixFog(col.rgb, IN.fogFactor);
                 return half4(celCol, col.a);
             }
             ENDHLSL

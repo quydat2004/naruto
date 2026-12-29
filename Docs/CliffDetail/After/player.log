@@ -1,0 +1,60 @@
+Mono path[0] = 'D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Builds/VerticalSlice_NarutoKonoha_Win64/Naruto_VerticalSlice_Data/Managed'
+Mono config path = 'D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Builds/VerticalSlice_NarutoKonoha_Win64/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Initialize engine version: 2022.3.62f3 (96770f904ca7)
+[Subsystems] Discovering subsystems at path D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Builds/VerticalSlice_NarutoKonoha_Win64/Naruto_VerticalSlice_Data/UnitySubsystems
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) UHD Graphics (ID=0x4628)
+    Vendor:   Intel
+    VRAM:     3938 MB
+    Driver:   32.0.101.7088
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.452 seconds
+- Finished resetting the current domain, in  0.004 seconds
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+UnloadTime: 1.987400 ms
+[VS_ALIGN] Grounded Hero_Naruto_V2 at (0.00, 1.86, -142.00)
+[VS_ALIGN] Grounded Rival_SoundJonin_Captain at (0.00, 0.90, 3.50)
+[VS_ALIGN] Floor samples: Gate(-142)=1.82, Street(-110)=1.54, Bridge(-47)=2.82, Ichiraku(11,-36)=0.44, Plaza(0,4)=0.88
+[SHINOBI_WORLD] Cached 5 distant village roots for seamless streaming.
+[KONOHA_DOORS] Spawned 337 GPU-instanced interactive doors across ALL 6 Shinobi Villages!
+[COLTEST][PASS] C01_PROP_TRUNK_MESHCOLLIDERS: HeroPropsSolid=True, TreeTrunks=True, FoliageCardsCol=False, NonSolidCol=False, cc.stepOffset=0.34
+[COLTEST][PASS] C02_CLOSED_DOORS_ANTI_DASH_TUNNEL: 5/5 closed doors blocked Sprint+19m/s Dash (Hokage_Building_Main=-0.69m, Konoha_Ninja_Academy=-0.69m, Narutos_Apartment=-0.69m, House_Hero_Ichiraku=-0.69m, House_015=-1.55m)
+[COLTEST][PASS] C03_EXTERIOR_WALLS_SOLID: 6/6 exterior building walls blocked Sprint+Dash (Konoha_Ninja_Academy=-8.77m, Konoha_Training_Dojo=-7.70m, House_101=-3.14m, House_140=-4.37m, House_145=-5.02m, House_191=-2.08m)
+[COLTEST][PASS] C04_INTERIOR_WALLS_CONTAINMENT: 3/3 interiors contained Sprint+Dash (Narutos_Apartment=-3.30m, Konoha_Weapon_Shop=-6.43m, House_015=-4.74m)
+[COLTEST][PASS] C05_STREET_PROPS_SOLID: 4/4 outdoor street props blocked Sprint+Dash (MarketStall_West=-1.68m, MarketStall_East=-1.68m, IchirakuCounter=-0.84m, PlazaStoneLantern=-0.68m)
+[COLTEST][PASS] C06_INTERIOR_FURNITURE_SOLID: WeaponShopCounter pen=-0.88m, maxY=2.04 vs floor=2.01
+[COLTEST][PASS] C07_COMBAT_ACTIONS_NO_WALL_CLIP: maxRootPen=-0.62m (must<-0.34m), maxLimbPen=-0.31m (must<0.08m)
+[COLTEST] Completed -> D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Docs\CliffDetail\After\collision_qa_report.txt (7/7 PASS, 0 FAIL)
+[WORLDTEST][PASS] W01_TOTAL_WORLD_DOORS: Total spawned interactive doors across 6 villages = 337
+[WORLDTEST][PASS] W02_WORLD_MAP_UI: Opened & captured Fullscreen 6-Village Shinobi World Map [M] and closed cleanly
+[SHINOBI_WORLD] Fast-traveled to Suna (Làng Cát • Sunagakure) at (-264.00, 2.65, -365.00).
+[WORLDTEST][PASS] W03_SUNA_FAST_TRAVEL: active=Suna, pos=(-264.00, 2.53, -365.00), floorY=2.53m
+[WORLDTEST][PASS] W03_SUNA_KAGE_DOOR: 'Dinh Kazekage (風影邸 • Làng Cát)' closedPen=-0.69m (blocked=True), openDepth=4.63m, y=3.09 vs 3.00, closedBack=True
+[WORLDTEST][PASS] W03_SUNA_HOUSE_DOOR: 'Xưởng Rối Kankuro • Làng Cát' closedPen=-0.69m (blocked=True), openDepth=4.65m, y=2.72 vs 2.66, closedBack=True
+[SHINOBI_WORLD] Fast-traveled to Kiri (Làng Sương Mù • Kirigakure) at (264.00, 1.55, -365.00).
+[WORLDTEST][PASS] W04_KIRI_FAST_TRAVEL: active=Kiri, pos=(264.00, 1.49, -365.00), floorY=1.49m
+[WORLDTEST][PASS] W04_KIRI_KAGE_DOOR: 'Dinh Mizukage (水影邸 • Làng Sương Mù)' closedPen=-0.69m (blocked=True), openDepth=4.63m, y=1.99 vs 1.90, closedBack=True
+[WORLDTEST][PASS] W04_KIRI_HOUSE_DOOR: 'Kho Thất Kiếm • Làng Sương Mù' closedPen=-0.69m (blocked=True), openDepth=4.65m, y=1.62 vs 1.56, closedBack=True
+[SHINOBI_WORLD] Fast-traveled to Kumo (Làng Mây • Kumogakure) at (282.00, 14.15, 290.00).
+[WORLDTEST][PASS] W05_KUMO_FAST_TRAVEL: active=Kumo, pos=(282.00, 14.10, 290.00), floorY=14.10m
+[WORLDTEST][PASS] W05_KUMO_KAGE_DOOR: 'Dinh Raikage (雷影邸 • Làng Mây)' closedPen=-0.69m (blocked=True), openDepth=4.63m, y=14.59 vs 14.50, closedBack=True
+[WORLDTEST][PASS] W05_KUMO_HOUSE_DOOR: 'Đấu Trường Lôi Quốc • Làng Mây' closedPen=-0.69m (blocked=True), openDepth=4.65m, y=14.22 vs 14.16, closedBack=True
+[SHINOBI_WORLD] Fast-traveled to Iwa (Làng Đá • Iwagakure) at (-282.00, 8.15, 290.00).
+[WORLDTEST][PASS] W06_IWA_FAST_TRAVEL: active=Iwa, pos=(-282.00, 8.10, 290.00), floorY=8.10m
+[WORLDTEST][PASS] W06_IWA_KAGE_DOOR: 'Dinh Tsuchikage (土影邸 • Làng Đá)' closedPen=-0.69m (blocked=True), openDepth=4.63m, y=8.59 vs 8.50, closedBack=True
+[WORLDTEST][PASS] W06_IWA_HOUSE_DOOR: 'Lò Rèn Thổ Quốc • Làng Đá' closedPen=-0.69m (blocked=True), openDepth=4.65m, y=8.21 vs 8.16, closedBack=True
+[SHINOBI_WORLD] Fast-traveled to Ame (Làng Mưa • Amegakure) at (-322.00, 2.15, -32.00).
+[WORLDTEST][PASS] W07_AME_FAST_TRAVEL: active=Ame, pos=(-322.00, 2.09, -32.00), floorY=2.09m
+[WORLDTEST][PASS] W07_AME_KAGE_DOOR: 'Tháp Amegakure • Dinh Pain (雨隠れの塔)' closedPen=-0.69m (blocked=True), openDepth=4.63m, y=2.59 vs 2.50, closedBack=True
+[WORLDTEST][PASS] W07_AME_HOUSE_DOOR: 'Tháp Tình Báo Vũ Quốc • Làng Mưa' closedPen=-0.69m (blocked=True), openDepth=4.65m, y=2.22 vs 2.16, closedBack=True
+[WORLDTEST][PASS] W08_CONTINENTAL_HIGHWAYS: 6/6 highways solid (SouthCrossroads=1.81m, SunaDesertRoad=2.20m, KiriCoastalRoad=1.60m, AmeRainViaduct=1.74m, IwaCanyonClimb=4.80m, KumoAlpinePass=8.20m)
+[SHINOBI_WORLD] Fast-traveled to Konoha (Làng Lá • Konohagakure) at (0.00, 1.85, -142.00).
+[WORLDTEST][PASS] W09_RUN_South: segments=1/1, pos=(0.00, 1.80, -223.82), mode=Grounded, airborne=0, firstAir=(0.00, 0.00, 0.00)
+[WORLDTEST][PASS] W10_RETURN_South: segments=1/1, pos=(0.00, 1.82, -143.24), mode=Grounded, airborne=0, firstAir=(0.00, 0.00, 0.00)
+[SHINOBI_WORLD] Fast-traveled to Konoha (Làng Lá • Konohagakure) at (0.00, 1.85, -142.00).
+[WORLDTEST][PASS] W09_RUN_Suna: segments=3/3, pos=(-262.80, 2.53, -364.98), mode=Grounded, airborne=0, firstAir=(0.00, 0.00, 0.00)

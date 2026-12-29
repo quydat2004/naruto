@@ -112,16 +112,38 @@ def main():
 
     def dec_cliff(name, polys):
         if "carved gallery" in name.lower():
-            return min(1.0, 68000.0 / max(1, polys))  # Crisp 68K-poly 7 Hokage Faces I-VII!
+            return min(1.0, 82000.0 / max(1, polys))  # Razor-crisp 82K-poly 7 Hokage Faces I-VII!
         if "inscription" in name.lower() and polys > 900:
-            return 850.0 / polys
+            return 900.0 / polys
         if "western stairs" in name.lower() and polys > 2600:
-            return 2400.0 / polys
+            return 2600.0 / polys
         if polys > 12000:
-            return 9500.0 / polys
+            return 10000.0 / polys
         return None
 
     cliff_objs = copy_and_bake(cliff_src, vs_col, decimate_map=dec_cliff, join_name="VS_Konoha_HokageCliff")
+    # HARD-CLIP stray distant polygons outside Konoha cliff envelope (eliminates ALL floating sky triangles in after_05!)
+    import bmesh
+    for co in cliff_objs:
+        bm = bmesh.new()
+        bm.from_mesh(co.data)
+        to_del = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            # Keep strictly inside Konoha Monument corridor: X in [-138..98], Y in [38..162], Z >= -8
+            if c.x > 98.0 or c.x < -138.0 or c.y > 162.0 or c.y < 38.0 or c.z < -8.0:
+                to_del.append(f)
+        if to_del:
+            bmesh.ops.delete(bm, geom=to_del, context='FACES')
+            # Also clean loose vertices/edges left behind
+            loose_v = [v for v in bm.verts if not v.link_faces]
+            if loose_v:
+                bmesh.ops.delete(bm, geom=loose_v, context='VERTS')
+            bm.to_mesh(co.data)
+            co.data.update()
+            print(f"[VS_PATCH] Hard-clipped {len(to_del)} stray distant polygons from {co.name} -> ZERO floating sky shards!")
+        bm.free()
+
     export_fbx(cliff_objs, os.path.join(OUT_DIR, "VS_Konoha_HokageCliff.fbx"))
 
     # 2. LUSH KONOHA ALPHA-CARD FOLIAGE + 24 NEW FRAMING OAK/PINE TREES ALONG SOUTH APPROACH!

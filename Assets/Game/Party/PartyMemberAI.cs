@@ -1,3 +1,4 @@
+using NarutoGame.Animation;
 using NarutoGame.Characters;
 using UnityEngine;
 
@@ -22,9 +23,11 @@ namespace NarutoGame.Party
         float _stuckTimer;
         Vector3 _lastCheckedPos;
         string _lastAnim = "Idle";
+        ShinobiAnimationRigController _rigController;
 
-        const float WalkSpeed = 3.2f;
-        const float RunSpeed = 6.2f;
+        const float WalkSpeed = 2.0f;
+        const float JogSpeed  = 4.5f;
+        const float RunSpeed  = 7.2f;
         const float AggroRadius = 15f;
         const float AttackRange = 2.1f;
         const float TeleportRecoverDist = 26f;
@@ -36,6 +39,7 @@ namespace NarutoGame.Party
             _leader = leader;
             _formationSlot = formationSlot;
             _lastCheckedPos = transform.position;
+            _rigController = GetComponent<ShinobiAnimationRigController>() ?? GetComponentInChildren<ShinobiAnimationRigController>();
         }
 
         void Update()
@@ -46,6 +50,7 @@ namespace NarutoGame.Party
             float dt = Time.deltaTime;
             if (_attackTimer > 0f) _attackTimer -= dt;
             if (_healTimer > 0f) _healTimer -= dt;
+            if (_state.signatureVfx != null && _state.signatureVfx.HoldingPose) return;
 
             // 1. Healer AI priority: heal party if anyone is below 65% HP
             if (_state.isHealer && _healTimer <= 0f && _state.currentChakra >= 35f)
@@ -107,6 +112,7 @@ namespace NarutoGame.Party
 
             if (dist < 0.45f)
             {
+                _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
                 SetAnim("Idle");
                 _stuckTimer = 0f;
                 return;
@@ -119,12 +125,17 @@ namespace NarutoGame.Party
                 dir = Quaternion.Euler(0f, (_formationSlot % 2 == 0 ? 55f : -55f), 0f) * dir;
             }
 
-            bool sprint = dist > 3.5f;
-            float speed = sprint ? RunSpeed : WalkSpeed;
-            Vector3 nextPos = transform.position + dir * (speed * dt);
+            // Smooth 3-tier stride-matched follow speed (Walk 2.0 -> Jog 4.5 -> Run 7.2) with ZERO foot sliding!
+            float speed = dist > 5.0f ? RunSpeed : (dist > 1.8f ? JogSpeed : WalkSpeed);
+            float step = Mathf.Min(dist, speed * dt);
+            float prevYaw = transform.eulerAngles.y;
+            Vector3 nextPos = transform.position + dir * step;
             transform.position = SnapToGround(nextPos);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Mathf.Clamp01(dt * 10f));
-            SetAnim(sprint ? "Run" : "Walk");
+            float actualSpd = step / Mathf.Max(0.0001f, dt);
+            float turnRate = Mathf.DeltaAngle(prevYaw, transform.eulerAngles.y) / Mathf.Max(0.0001f, dt);
+            _rigController?.FeedLocomotionTelemetry(actualSpd, 0f, true, turnRate);
+            SetAnim(dist > 5.0f ? "Run" : (dist > 1.8f ? "Jog" : "Walk"));
 
             // Stuck detector
             _stuckTimer += dt;
@@ -146,11 +157,17 @@ namespace NarutoGame.Party
             if (dist > AttackRange)
             {
                 Vector3 dir = toEnemy / Mathf.Max(0.01f, dist);
-                transform.position = SnapToGround(transform.position + dir * (RunSpeed * dt));
+                float prevYaw = transform.eulerAngles.y;
+                float step = Mathf.Min(dist - AttackRange * 0.8f, RunSpeed * dt);
+                transform.position = SnapToGround(transform.position + dir * Mathf.Max(0f, step));
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), Mathf.Clamp01(dt * 12f));
+                float turnRate = Mathf.DeltaAngle(prevYaw, transform.eulerAngles.y) / Mathf.Max(0.0001f, dt);
+                _rigController?.FeedLocomotionTelemetry(Mathf.Max(0f, step) / Mathf.Max(0.0001f, dt), 0f, true, turnRate);
                 SetAnim("Run");
                 return;
             }
+
+            _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
 
             if (dist > 0.05f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toEnemy.normalized), Mathf.Clamp01(dt * 14f));
@@ -163,7 +180,7 @@ namespace NarutoGame.Party
                 {
                     _state.currentChakra -= 45f;
                     _state.skillCooldown = 7.5f;
-                    _state.heroController?.PlayAction("Rasengan", 0.06f);
+                    _state.heroController?.PlayAction(_state.isHealer ? "ShadowClone" : "Rasengan", 0.06f);
                     _state.signatureVfx?.TriggerPrimarySkill();
                     enemy.SendMessage("TakeDamage", _state.attackPower * 0.95f, SendMessageOptions.DontRequireReceiver);
                     _attackTimer = 1.65f;

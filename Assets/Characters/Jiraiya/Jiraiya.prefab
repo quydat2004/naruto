@@ -5817,6 +5817,7 @@ GameObject:
   - component: {fileID: 2963380213048115819}
   - component: {fileID: 3420395005929733647}
   - component: {fileID: 3785136530513913270}
+  - component: {fileID: 424830797234641635}
   m_Layer: 0
   m_Name: Jiraiya
   m_TagString: Untagged
@@ -5878,7 +5879,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 8ea3fec497c71904fb7354d5b6c29d00, type: 3}
   m_Controller: {fileID: 9100000, guid: c1496c4fc7511b04d8c0d7c6ece128ea, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -6011,6 +6012,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &424830797234641635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8250964858662093161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &8269721002088947422
 GameObject:
   m_ObjectHideFlags: 0

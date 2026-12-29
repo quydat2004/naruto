@@ -301,7 +301,87 @@ def build_hero_street_dressing(target_col, sample_z):
                     bm.faces.new((prev_ring[i], prev_ring[i2], ring[i2], ring[i]))
             prev_ring = ring
 
-    # 1. RAISED STONE CURBS & STORM DRAINAGE GRATES along South Approach & Main Avenue!
+    def add_chochin_lantern(mat_paper, center, radius=0.20, height=0.34):
+        """Detailed Japanese ribbed chochin paper lantern with lacquered caps, brass finial & cord!"""
+        cx, cy, cz = center.x, center.y, center.z
+        # Ribbed lantern paper body (stacked horizontal rings for authentic chochin ridges!)
+        bm = get_bm(mat_paper)
+        segs = 12
+        stacks = 7
+        rings = []
+        for s in range(stacks + 1):
+            t = s / stacks
+            ang_v = (t - 0.5) * math.pi
+            z = cz + math.sin(ang_v) * (height * 0.5)
+            # Subtle horizontal bamboo ribs
+            rib = 1.0 + 0.05 * math.sin(t * math.pi * 6.0)
+            r = max(0.03, math.cos(ang_v) * radius * rib)
+            ring = [bm.verts.new(Vector((cx + math.cos(i / segs * math.tau) * r,
+                                         cy + math.sin(i / segs * math.tau) * r, z))) for i in range(segs)]
+            rings.append(ring)
+        for s in range(stacks):
+            for i in range(segs):
+                i2 = (i + 1) % segs
+                bm.faces.new((rings[s][i], rings[s][i2], rings[s + 1][i2], rings[s + 1][i]))
+        # Lacquered dark wood top & bottom rims + hanging rod
+        add_cyl(mat_dark_wood, (cx, cy, cz + height * 0.44), radius * 0.52, radius * 0.46, 0.055, segs=10)
+        add_cyl(mat_dark_wood, (cx, cy, cz - height * 0.52), radius * 0.42, radius * 0.48, 0.055, segs=10)
+        add_cyl(mat_metal,     (cx, cy, cz + height * 0.50), 0.014, 0.014, 0.16, segs=6)
+
+    def add_ramen_stool(cx, cy, gz):
+        """Hand-crafted 4-legged Japanese wooden ramen stool with beveled seat & cross-braces!"""
+        seat_z = gz + 0.54
+        # Beveled round cedar seat cushion
+        add_cyl(mat_mid_wood,  (cx, cy, seat_z),        0.22, 0.24, 0.045, segs=14)
+        add_cyl(mat_dark_wood, (cx, cy, seat_z + 0.045), 0.24, 0.22, 0.030, segs=14)
+        # 4 slightly splayed dark-wood legs
+        for k in range(4):
+            a = k * (math.pi * 0.5) + math.pi * 0.25
+            dx, dy = math.cos(a), math.sin(a)
+            top_p = Vector((cx + dx * 0.14, cy + dy * 0.14, seat_z))
+            bot_p = Vector((cx + dx * 0.19, cy + dy * 0.19, gz))
+            mid_p = (top_p + bot_p) * 0.5
+            # Tilted leg via small tapered box along segment
+            add_box(mat_dark_wood, mid_p, (0.042, 0.042, 0.55), rot_z=a)
+        # Lower horizontal footrest cross-rungs
+        add_box(mat_dark_wood, Vector((cx, cy, gz + 0.17)), (0.31, 0.032, 0.032), rot_z=math.pi * 0.25)
+        add_box(mat_dark_wood, Vector((cx, cy, gz + 0.17)), (0.31, 0.032, 0.032), rot_z=-math.pi * 0.25)
+
+    def add_ramen_bowl(cx, cy, top_z, bowl_mat):
+        """Detailed glazed ceramic ramen bowl with broth, narutomaki & chopsticks!"""
+        # Flared ceramic bowl base + body
+        add_cyl(bowl_mat,        (cx, cy, top_z),        0.055, 0.062, 0.022, segs=12)
+        add_cyl(bowl_mat,        (cx, cy, top_z + 0.022), 0.062, 0.125, 0.082, segs=14)
+        # Golden miso ramen broth disc inside bowl
+        add_cyl(mat_lantern_warm, (cx, cy, top_z + 0.088), 0.106, 0.106, 0.012, segs=12)
+        # White narutomaki swirl slice + chashu slice
+        add_cyl(mat_cream_cloth,  (cx + 0.035, cy - 0.02, top_z + 0.098), 0.032, 0.032, 0.008, segs=10)
+        add_cyl(mat_dark_wood,    (cx - 0.035, cy + 0.02, top_z + 0.098), 0.036, 0.036, 0.008, segs=10)
+        # Pair of chopsticks resting across bowl rim
+        add_box(mat_mid_wood, Vector((cx + 0.02, cy - 0.07, top_z + 0.110)), (0.24, 0.009, 0.009), rot_z=0.14)
+        add_box(mat_mid_wood, Vector((cx + 0.02, cy - 0.05, top_z + 0.110)), (0.24, 0.009, 0.009), rot_z=0.10)
+
+    def add_cedar_planter(px, py, pgz):
+        """Framed Japanese cedar street planter box with corner trim & multi-cluster layered shrub!"""
+        add_box(mat_mid_wood,  Vector((px, py, pgz + 0.28)), (0.76, 0.76, 0.56))
+        add_box(mat_dark_wood, Vector((px, py, pgz + 0.56)), (0.86, 0.86, 0.08))
+        add_box(mat_dark_wood, Vector((px, py, pgz + 0.05)), (0.82, 0.82, 0.10))
+        for cx_s in (-0.38, 0.38):
+            for cy_s in (-0.38, 0.38):
+                add_box(mat_dark_wood, Vector((px + cx_s, py + cy_s, pgz + 0.30)), (0.09, 0.09, 0.58))
+        # Multi-lobe sculpted bonsai-like evergreen foliage clusters (organic, NOT a single smooth egg!)
+        clusters = [
+            ( 0.00,  0.00, 0.86, 0.42, 0.40, 0.34),
+            (-0.22,  0.14, 0.78, 0.28, 0.26, 0.24),
+            ( 0.24, -0.12, 0.80, 0.26, 0.28, 0.24),
+            ( 0.10,  0.20, 1.04, 0.26, 0.24, 0.22),
+            (-0.14, -0.18, 0.98, 0.24, 0.25, 0.22),
+            ( 0.02,  0.02, 1.18, 0.20, 0.20, 0.18),
+        ]
+        for ox, oy, oz, rx, ry, rz in clusters:
+            add_sphere(mat_foliage, Vector((px + ox, py + oy, pgz + oz)), rx, ry, rz, u_segs=8, v_segs=5)
+
+    # 1. RAISED STONE CURBS (CHAMFERED CAP) & SLATTED STORM DRAINAGE GRATES along South Approach & Main Avenue!
     for y_start, y_end, half_w in [(-148.0, -60.0, 4.25), (-35.0, 12.0, 5.25)]:
         y = y_start
         idx = 0
@@ -311,15 +391,18 @@ def build_hero_street_dressing(target_col, sample_z):
             for side in (-1, 1):
                 cx = side * half_w
                 gz = sample_z(cx, ym, 0.8)
-                add_box(mat_stone, Vector((cx, ym, gz + 0.08)), (0.36, seg_len - 0.04, 0.24))
-                # Storm drainage grate every 12m nestled inside curb!
+                add_box(mat_stone, Vector((cx, ym, gz + 0.07)), (0.38, seg_len - 0.05, 0.20))
+                add_box(mat_stone, Vector((cx, ym, gz + 0.18)), (0.32, seg_len - 0.07, 0.05))
+                # Slatted storm drainage grate every 12m nestled inside curb!
                 if idx % 3 == 1:
                     gx = side * (half_w - 0.42)
-                    add_box(mat_metal, Vector((gx, ym, gz + 0.02)), (0.42, 0.65, 0.05))
+                    add_box(mat_metal, Vector((gx, ym, gz + 0.018)), (0.44, 0.68, 0.04))
+                    for bar in (-0.22, -0.11, 0.0, 0.11, 0.22):
+                        add_box(mat_wire, Vector((gx, ym + bar, gz + 0.042)), (0.38, 0.032, 0.016))
             y += seg_len
             idx += 1
 
-    # 2. TIMBER UTILITY POLES, SAGGING CABLES, HANGING LANTERNS & POTTED SHRUBS lining the entire route!
+    # 2. TIMBER UTILITY POLES, SAGGING CABLES, RIBBED CHOCHIN LANTERNS & CEDAR PLANTERS!
     pole_ys_south = [-144, -130, -116, -102, -88, -74, -62]
     pole_ys_north = [-32, -20, -8, 4, 13]
     for pole_list, half_x in [(pole_ys_south, 4.95), (pole_ys_north, 5.95)]:
@@ -329,23 +412,25 @@ def build_hero_street_dressing(target_col, sample_z):
                 px = side * half_x
                 gz = sample_z(px, py, 0.8)
                 pole_h = 6.2
-                # Tapered cedar pole + stone footing collar
-                add_cyl(mat_stone, (px, py, gz - 0.15), 0.26, 0.22, 0.55, segs=8)
-                add_cyl(mat_dark_wood, (px, py, gz + 0.35), 0.15, 0.11, pole_h, segs=8)
-                # Traditional wooden cross-arm + insulator pins
+                # Tapered cedar pole + stepped stone footing collar
+                add_cyl(mat_stone, (px, py, gz - 0.15), 0.30, 0.25, 0.45, segs=8)
+                add_cyl(mat_stone, (px, py, gz + 0.30), 0.22, 0.18, 0.16, segs=8)
+                add_cyl(mat_dark_wood, (px, py, gz + 0.38), 0.15, 0.11, pole_h, segs=10)
+                # Traditional wooden cross-arm + diagonal struts + insulator pins
                 arm_z = gz + pole_h - 0.35
-                add_box(mat_dark_wood, Vector((px, py, arm_z)), (1.15, 0.12, 0.14))
-                add_box(mat_metal, Vector((px - 0.44, py, arm_z + 0.12)), (0.08, 0.08, 0.14))
-                add_box(mat_metal, Vector((px + 0.44, py, arm_z + 0.12)), (0.08, 0.08, 0.14))
+                add_box(mat_dark_wood, Vector((px, py, arm_z)), (1.22, 0.12, 0.14))
+                add_box(mat_dark_wood, Vector((px - 0.32, py, arm_z - 0.20)), (0.06, 0.06, 0.45), rot_z=0.0)
+                add_box(mat_dark_wood, Vector((px + 0.32, py, arm_z - 0.20)), (0.06, 0.06, 0.45), rot_z=0.0)
+                add_box(mat_metal, Vector((px - 0.46, py, arm_z + 0.12)), (0.08, 0.08, 0.14))
+                add_box(mat_metal, Vector((px + 0.46, py, arm_z + 0.12)), (0.08, 0.08, 0.14))
 
-                # Cantilevered wooden lantern bracket facing the street + warm glowing chochin lantern!
+                # Cantilevered wooden lantern bracket facing the street + detailed ribbed chochin lantern!
                 in_dir = -side
-                lan_x = px + in_dir * 0.72
+                lan_x = px + in_dir * 0.76
                 lan_z = gz + 3.85
-                add_box(mat_dark_wood, Vector((px + in_dir * 0.40, py, lan_z + 0.45)), (0.95, 0.09, 0.09))
-                add_box(mat_dark_wood, Vector((lan_x, py, lan_z + 0.34)), (0.34, 0.34, 0.06))  # Lantern mini-roof
-                add_sphere(mat_lantern_warm, Vector((lan_x, py, lan_z)), 0.20, 0.20, 0.28, u_segs=10, v_segs=7)
-                add_cyl(mat_dark_wood, (lan_x, py, lan_z - 0.32), 0.10, 0.10, 0.06, segs=8)
+                add_box(mat_dark_wood, Vector((px + in_dir * 0.42, py, lan_z + 0.46)), (0.98, 0.09, 0.09))
+                add_box(mat_roof,      Vector((lan_x, py, lan_z + 0.38)), (0.44, 0.44, 0.07))  # Mini tiled lantern roof
+                add_chochin_lantern(mat_lantern_warm, Vector((lan_x, py, lan_z)), radius=0.20, height=0.44)
 
                 # Sagging dual overhead cables linking consecutive poles along the street!
                 top_pt = Vector((px, py, arm_z + 0.14))
@@ -354,12 +439,10 @@ def build_hero_street_dressing(target_col, sample_z):
                     add_catenary(mat_wire, prev_top + Vector(( 0.38, 0, 0)), top_pt + Vector(( 0.38, 0, 0)), sag=0.66)
                 prev_top = top_pt
 
-                # Potted ornamental Konoha bush at base of alternating poles
-                pot_y = py + 1.4
+                # Framed cedar planter with multi-lobe evergreen bush!
+                pot_y = py + 1.5
                 pgz = sample_z(px, pot_y, gz)
-                add_cyl(mat_mid_wood, (px, pot_y, pgz - 0.05), 0.34, 0.42, 0.56, segs=8)
-                add_sphere(mat_foliage, Vector((px, pot_y, pgz + 0.78)), 0.52, 0.48, 0.46, u_segs=9, v_segs=6)
-                add_sphere(mat_foliage, Vector((px + 0.18, pot_y + 0.12, pgz + 1.05)), 0.32, 0.30, 0.28, u_segs=8, v_segs=5)
+                add_cedar_planter(px, pot_y, pgz)
 
         # Festive Konoha overhead banner cables crossing the avenue at key landmarks!
         for py in pole_list[::2]:
@@ -368,18 +451,18 @@ def build_hero_street_dressing(target_col, sample_z):
             pL = Vector((-half_x, py, gzL + 5.15))
             pR = Vector(( half_x, py, gzR + 5.15))
             add_catenary(mat_wire, pL, pR, sag=0.45, radius=0.020)
-            # 3 glowing festival paper lanterns suspended across the street!
             for u in (0.28, 0.50, 0.72):
                 lp = pL.lerp(pR, u)
-                lp.z -= math.sin(u * math.pi) * 0.45 + 0.28
-                add_sphere(mat_lantern_red if u == 0.50 else mat_lantern_warm, lp, 0.19, 0.19, 0.25, u_segs=9, v_segs=6)
+                lp.z -= math.sin(u * math.pi) * 0.45 + 0.30
+                add_chochin_lantern(mat_lantern_red if u == 0.50 else mat_lantern_warm, lp, radius=0.18, height=0.38)
 
-    # 3. MARKET VENDOR STALLS, CRATES, BARRELS & SIGNBOARDS along South Approach (transforms empty lawn!)
+    # 3. MARKET VENDOR STALLS (CRISP PITCHED ROOFS, PRODUCE CRATES, BARRELS & RIBBED LANTERNS)
     stall_specs = [
         (-7.4, -138.0,  math.pi * 0.5, mat_red_cloth),
-        ( 7.4, -124.0, -math.pi * 0.5, mat_navy_cloth),
+        # Leave the shop and academy cross streets clear, including side crates.
+        ( 7.4, -118.0, -math.pi * 0.5, mat_navy_cloth),
         (-7.4, -108.0,  math.pi * 0.5, mat_cream_cloth),
-        ( 7.4,  -94.0, -math.pi * 0.5, mat_red_cloth),
+        ( 7.4, -100.0, -math.pi * 0.5, mat_red_cloth),
         (-7.4,  -80.0,  math.pi * 0.5, mat_navy_cloth),
         ( 7.4,  -68.0, -math.pi * 0.5, mat_cream_cloth),
         (-8.6,  -25.0,  math.pi * 0.5, mat_navy_cloth),
@@ -388,44 +471,82 @@ def build_hero_street_dressing(target_col, sample_z):
     ]
     for sx, sy, rot_z, cloth_mat in stall_specs:
         gz = sample_z(sx, sy, 0.8)
-        # Wooden stall counter + 4 corner posts + pitched awning roof + front noren cloth!
-        add_box(mat_mid_wood, Vector((sx, sy, gz + 0.50)), (2.4, 3.6, 1.00), rot_z=0)
+        # Cedar stall counter + overhanging counter top + timber corner posts + pitched roof ridge!
+        add_box(mat_mid_wood,  Vector((sx, sy, gz + 0.48)), (2.30, 3.55, 0.96))
+        add_box(mat_dark_wood, Vector((sx, sy, gz + 0.99)), (2.52, 3.72, 0.08))
         for dx in (-1.05, 1.05):
             for dy in (-1.65, 1.65):
-                add_box(mat_dark_wood, Vector((sx + dx, sy + dy, gz + 1.55)), (0.14, 0.14, 3.10))
-        add_box(mat_roof, Vector((sx, sy, gz + 3.18)), (2.95, 4.15, 0.20))
-        # Hanging cloth awning facing street
-        face_x = sx + (-1.35 if sx > 0 else 1.35)
-        add_box(cloth_mat, Vector((face_x, sy, gz + 2.65)), (0.08, 3.50, 0.65))
-        # Glowing lantern under stall roof
-        add_sphere(mat_lantern_warm, Vector((face_x, sy - 1.2, gz + 2.35)), 0.18, 0.18, 0.24)
-        add_sphere(mat_lantern_red,  Vector((face_x, sy + 1.2, gz + 2.35)), 0.18, 0.18, 0.24)
-        # Stacked supply crates & sake barrels beside stall
+                add_box(mat_dark_wood, Vector((sx + dx, sy + dy, gz + 1.58)), (0.14, 0.14, 3.16))
+        # Layered stepped pitched roof + ridge beam
+        add_box(mat_roof,      Vector((sx, sy, gz + 3.16)), (3.05, 4.25, 0.16))
+        add_box(mat_roof,      Vector((sx, sy, gz + 3.34)), (2.10, 4.15, 0.18))
+        add_box(mat_dark_wood, Vector((sx, sy, gz + 3.48)), (0.24, 4.30, 0.14))
+        # Hanging cloth awning facing street + neatly segmented noren panels
+        face_x = sx + (-1.36 if sx > 0 else 1.36)
+        for p_idx in range(4):
+            py_n = sy - 1.26 + p_idx * 0.84
+            add_box(cloth_mat, Vector((face_x, py_n, gz + 2.66)), (0.07, 0.74, 0.68))
+        add_chochin_lantern(mat_lantern_warm, Vector((face_x, sy - 1.55, gz + 2.32)), radius=0.16, height=0.34)
+        add_chochin_lantern(mat_lantern_red,  Vector((face_x, sy + 1.55, gz + 2.32)), radius=0.16, height=0.34)
+        # Goods on counter (fabric rolls & wooden produce trays)
+        add_box(mat_dark_wood, Vector((sx, sy - 0.8, gz + 1.12)), (0.75, 0.95, 0.18))
+        add_box(cloth_mat,     Vector((sx, sy + 0.7, gz + 1.14)), (0.65, 0.85, 0.22))
+        # Stacked supply crates & banded sake barrels beside stall
         for ox, oy, sz in [(0.0, 2.35, 0.72), (0.35, 2.85, 0.55)]:
             bgz = sample_z(sx + ox, sy + oy, gz)
-            add_box(mat_mid_wood, Vector((sx + ox, sy + oy, bgz + sz * 0.5)), (sz, sz, sz), rot_z=0.25)
+            add_box(mat_mid_wood,  Vector((sx + ox, sy + oy, bgz + sz * 0.5)), (sz, sz, sz), rot_z=0.25)
+            add_box(mat_dark_wood, Vector((sx + ox, sy + oy, bgz + sz * 0.5)), (sz + 0.04, sz + 0.04, 0.08), rot_z=0.25)
         bgz2 = sample_z(sx, sy - 2.35, gz)
-        add_cyl(mat_dark_wood, (sx - 0.2, sy - 2.35, bgz2), 0.34, 0.30, 0.82, segs=10)
-        add_cyl(mat_mid_wood,  (sx + 0.4, sy - 2.45, bgz2), 0.32, 0.28, 0.78, segs=10)
+        add_cyl(mat_dark_wood, (sx - 0.2, sy - 2.35, bgz2), 0.34, 0.30, 0.82, segs=12)
+        add_cyl(mat_metal,     (sx - 0.2, sy - 2.35, bgz2 + 0.22), 0.345, 0.34, 0.05, segs=12)
+        add_cyl(mat_metal,     (sx - 0.2, sy - 2.35, bgz2 + 0.60), 0.325, 0.32, 0.05, segs=12)
+        add_cyl(mat_mid_wood,  (sx + 0.4, sy - 2.45, bgz2), 0.32, 0.28, 0.78, segs=12)
 
-    # 4. HERO ICHIRAKU RAMEN OUTDOOR DRESSING (X=7.0..15.5, Y=-35.0..-33.0 facing south waterfront!)
+    # 4. HERO ICHIRAKU RAMEN HD OUTDOOR DRESSING (X=7.0..15.5, Y=-35.0..-33.0 facing south waterfront!)
+    #    ZERO lanterns blocking the Ichiraku Noren Kanji (`ラ ー メ ン 楽`)!
     ir_y = -34.8
     ir_gz = sample_z(11.0, ir_y, 0.4)
-    # Outdoor cedar ramen counter & 5 wooden round stools!
-    add_box(mat_mid_wood, Vector((11.0, ir_y + 0.85, ir_gz + 0.48)), (6.6, 0.78, 0.96))
-    add_box(mat_dark_wood, Vector((11.0, ir_y + 0.85, ir_gz + 0.98)), (6.8, 0.92, 0.10))
+    # Outdoor cedar ramen counter with dark wood lip, base plinth & vertical slatted front apron!
+    add_box(mat_mid_wood,  Vector((11.0, ir_y + 0.85, ir_gz + 0.47)), (6.6, 0.78, 0.94))
+    add_box(mat_dark_wood, Vector((11.0, ir_y + 0.85, ir_gz + 0.06)), (6.7, 0.84, 0.12))
+    add_box(mat_dark_wood, Vector((11.0, ir_y + 0.85, ir_gz + 0.98)), (6.9, 0.98, 0.10))
+    for slat_i in range(11):
+        sl_x = 8.0 + slat_i * 0.60
+        add_box(mat_dark_wood, Vector((sl_x, ir_y + 0.44, ir_gz + 0.49)), (0.06, 0.04, 0.84))
+
+    # 5 Hand-crafted 4-legged Japanese wooden ramen stools!
     for k in range(5):
         st_x = 8.4 + k * 1.30
         st_gz = sample_z(st_x, ir_y, ir_gz)
-        add_cyl(mat_dark_wood, (st_x, ir_y - 0.10, st_gz), 0.22, 0.20, 0.56, segs=10)
-        add_cyl(mat_mid_wood,  (st_x, ir_y - 0.10, st_gz + 0.56), 0.25, 0.25, 0.08, segs=12)
-    # Steaming ramen cauldron + warm red hanging lanterns flanking Ichiraku!
-    add_cyl(mat_metal, (10.8, ir_y + 0.85, ir_gz + 1.03), 0.34, 0.38, 0.40, segs=12)
-    for lx in (7.4, 9.6, 12.4, 14.6):
-        add_sphere(mat_lantern_red, Vector((lx, ir_y + 0.35, ir_gz + 2.65)), 0.24, 0.24, 0.34)
-    # Stacked sake casks & bamboo screen beside Ichiraku
-    add_cyl(mat_cream_cloth, (16.4, ir_y + 0.2, ir_gz), 0.36, 0.36, 0.74, segs=10)
-    add_cyl(mat_cream_cloth, (16.4, ir_y + 0.2, ir_gz + 0.74), 0.34, 0.34, 0.70, segs=10)
+        add_ramen_stool(st_x, ir_y - 0.14, st_gz)
+
+    # Authentic Ichiraku tabletop props: 3 Ceramic Ramen Bowls, Chopstick Boxes, Condiment Bottles & Broth Cauldron!
+    cnt_top = ir_gz + 1.03
+    add_ramen_bowl( 8.45, ir_y + 0.72, cnt_top, mat_red_cloth)
+    add_ramen_bowl( 9.75, ir_y + 0.74, cnt_top, mat_navy_cloth)
+    add_ramen_bowl(12.35, ir_y + 0.72, cnt_top, mat_red_cloth)
+    # Chopstick boxes & soy/chili condiment bottles
+    for bx in (9.10, 11.75, 13.40):
+        add_box(mat_dark_wood, Vector((bx, ir_y + 0.98, cnt_top + 0.05)), (0.24, 0.09, 0.10))
+        add_cyl(mat_dark_wood, (bx + 0.18, ir_y + 1.00, cnt_top), 0.032, 0.022, 0.15, segs=8)
+        add_cyl(mat_red_cloth, (bx + 0.26, ir_y + 1.00, cnt_top), 0.028, 0.020, 0.13, segs=8)
+    # Rimmed Cast-Iron Ramen Broth Cauldron + Brass Handles + Wooden Ladle + Half-Open Lid!
+    add_cyl(mat_metal,     (10.85, ir_y + 0.96, cnt_top),        0.34, 0.37, 0.38, segs=16)
+    add_cyl(mat_wire,      (10.85, ir_y + 0.96, cnt_top + 0.35), 0.39, 0.39, 0.05, segs=16)
+    add_box(mat_mid_wood,  Vector((10.72, ir_y + 0.96, cnt_top + 0.41)), (0.36, 0.70, 0.04))  # Wooden half-lid
+    add_box(mat_mid_wood,  Vector((11.12, ir_y + 0.85, cnt_top + 0.48)), (0.04, 0.46, 0.04), rot_z=0.35)  # Broth ladle handle
+
+    # Ribbed Red Chochin Lanterns FLANKING Ichiraku corners ONLY (ZERO obstruction of `ラーメン楽` noren!)
+    add_chochin_lantern(mat_lantern_red,  Vector(( 7.05, ir_y + 0.38, ir_gz + 2.38)), radius=0.23, height=0.46)
+    add_chochin_lantern(mat_lantern_red,  Vector((14.95, ir_y + 0.38, ir_gz + 2.38)), radius=0.23, height=0.46)
+    add_chochin_lantern(mat_lantern_warm, Vector(( 7.45, ir_y + 0.25, ir_gz + 3.02)), radius=0.16, height=0.32)
+    add_chochin_lantern(mat_lantern_warm, Vector((14.55, ir_y + 0.25, ir_gz + 3.02)), radius=0.16, height=0.32)
+
+    # Stacked Komodaru Sake Casks & Bamboo Screen beside Ichiraku
+    add_cyl(mat_cream_cloth, (16.4, ir_y + 0.2, ir_gz),        0.36, 0.36, 0.74, segs=12)
+    add_cyl(mat_red_cloth,   (16.4, ir_y + 0.2, ir_gz + 0.28), 0.37, 0.37, 0.14, segs=12)
+    add_cyl(mat_cream_cloth, (16.4, ir_y + 0.2, ir_gz + 0.74), 0.34, 0.34, 0.70, segs=12)
+    add_cyl(mat_navy_cloth,  (16.4, ir_y + 0.2, ir_gz + 1.00), 0.35, 0.35, 0.14, segs=12)
 
     # 5. TASTEFUL CARVED STONE SHINOBI FAST-TRAVEL LANTERN (Planted neatly on Plaza Edge, NOT blocking road!)
     wp_x, wp_y = -9.6, 6.5
@@ -436,7 +557,7 @@ def build_hero_street_dressing(target_col, sample_z):
     add_cyl(mat_stone, (wp_x, wp_y, wp_gz + 2.26), 0.72, 0.10, 0.42, segs=6)
 
     # 6. DIRECTIONAL WOODEN SIGNPOST AT SOUTH GATE PLAZA ("Làng Lá • Ichiraku • Dinh Hokage")
-    sg_x, sg_y = 4.65, -145.5
+    sg_x, sg_y = 4.65, -149.0
     sg_gz = sample_z(sg_x, sg_y, 1.2)
     add_cyl(mat_dark_wood, (sg_x, sg_y, sg_gz - 0.1), 0.11, 0.10, 2.55, segs=8)
     add_box(mat_mid_wood, Vector((sg_x - 0.45, sg_y, sg_gz + 2.15)), (1.15, 0.10, 0.34))

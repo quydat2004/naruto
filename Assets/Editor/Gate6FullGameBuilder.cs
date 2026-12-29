@@ -108,8 +108,7 @@ namespace NarutoGame.EditorTools
         {
             EditorBuildSettings.scenes = new[]
             {
-                new EditorBuildSettingsScene(MainMenuScenePath, true),
-                new EditorBuildSettingsScene(Gate3OpenWorldBuilder.OpenWorldScenePath, true),
+                new EditorBuildSettingsScene(VerticalSliceSceneBuilder.ScenePath, true),
             };
             AssetDatabase.SaveAssets();
         }

@@ -40,7 +40,7 @@ namespace NarutoGame.Benchmark
         readonly List<string> _errors = new List<string>();
         readonly List<string> _warnings = new List<string>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
         {
             if (_bootstrapped) return;
@@ -55,6 +55,7 @@ namespace NarutoGame.Benchmark
                     outDir = args[i + 1];
             }
             if (!enabled) return;
+            GameSaveSystem.AuditSaveDirectory = Path.Combine(outDir, "TestSaves");
             _bootstrapped = true;
 
             var go = new GameObject("Gate7FinalQAVerifier");
@@ -173,6 +174,11 @@ namespace NarutoGame.Benchmark
             party.members[1].signatureVfx?.TriggerPrimarySkill();
             party.members[2].signatureVfx?.TriggerPrimarySkill();
             party.members[3].signatureVfx?.TriggerPrimarySkill();
+            // Recast while the first set of arcs is alive. A stale coroutine used
+            // to update the destroyed light or tear down the replacement effect.
+            yield return null;
+            party.members[1].signatureVfx?.TriggerPrimarySkill();
+            party.members[3].signatureVfx?.TriggerPrimarySkill();
             Camera.main.transform.position = arenaSpot + new Vector3(4.2f, 3.2f, -5.8f);
             Camera.main.transform.LookAt(arenaSpot + Vector3.up * 1.1f);
             yield return WaitFrames(6);
@@ -194,8 +200,10 @@ namespace NarutoGame.Benchmark
             {
                 Vector3 p0 = arenaSpot;
                 Vector3 p1 = arenaSpot + new Vector3(-55f, 0f, -65f);
-                for (int f = 0; f < 60; f++)
+                // Measure the first pass before PNG readback and encoding affect frame times.
+                for (int frame = 0; frame < 120; frame++)
                 {
+                    int f = frame % 60;
                     float u = f / 59f;
                     Vector3 curP = Vector3.Lerp(p0, p1, u);
                     curP.y = streamer.SampleGroundHeight(curP, curP.y) + 0.08f;
@@ -206,7 +214,11 @@ namespace NarutoGame.Benchmark
                     Camera.main.transform.LookAt(curP + Vector3.up * 1.2f);
                     yield return null;
                     float dt = Time.unscaledDeltaTime;
-                    if (dt > 0.0001f && dt < 0.5f) fogDts.Add(dt);
+                    if (frame < 60)
+                    {
+                        if (dt > 0.0001f) fogDts.Add(dt);
+                        continue;
+                    }
                     yield return new WaitForEndOfFrame();
                     ScreenCapture.CaptureScreenshot(Path.Combine(vidDir, $"frame_{f:000}.png"));
                 }
@@ -264,6 +276,37 @@ namespace NarutoGame.Benchmark
             yield return Capture("04_release_worldmap_multi_village.png");
             mapUi.SetWorldMapOpen(false);
 
+            // Exercise live movement from each shrine after the story and save checks.
+            var travelResults = new List<string>();
+            bool travelOk = true;
+            int previousFrameRate = Time.captureFramerate;
+            Time.captureFramerate = 20;
+            player.useVirtualInput = true;
+            foreach (var region in WorldRegionCatalog.AllRegions)
+            {
+                fog.ActivateObservationViewpoint(region.regionId);
+                bool traveled = mapUi.TryFastTravel(region.regionId);
+                var actor = party.ActiveMember.actorObject.transform;
+                Vector3 offset = actor.position - region.fastTravelPos;
+                offset.y = 0f;
+                yield return WaitFrames(5);
+                Vector3 start = actor.position;
+                player.vMoveZ = 1f;
+                yield return WaitFrames(30);
+                player.vMoveZ = 0f;
+                Vector3 end = actor.position;
+                float distance = Vector3.ProjectOnPlane(end - start, Vector3.up).magnitude;
+                bool ok = traveled && offset.magnitude < 0.5f && distance > 3f && distance < 12f
+                       && Mathf.Abs(end.y - start.y) < 4f && player.mode != NinjaLocomotionMode.Airborne;
+                travelOk &= ok;
+                string result = $"[{(ok ? "PASS" : "FAIL")}] {region.regionId} offset={offset.magnitude:F2} start={start} end={end} meters={distance:F2} mode={player.mode}";
+                travelResults.Add(result);
+                Debug.Log("[GATE7_TRAVEL] " + result);
+            }
+            player.useVirtualInput = false;
+            Time.captureFramerate = previousFrameRate;
+            File.WriteAllLines(Path.Combine(_outDir, "region_travel.txt"), travelResults);
+
             // Write comprehensive Release QA Report JSON
             var sb = new StringBuilder();
             sb.AppendLine("{");
@@ -284,6 +327,7 @@ namespace NarutoGame.Benchmark
             sb.AppendLine($"  \"finalPlayerLevel\": {prog.level},");
             sb.AppendLine($"  \"finalPlayerRyo\": {prog.ryo},");
             sb.AppendLine($"  \"saveReloadExactMatch\": {(savedOk && loadedOk && postReloadExact ? "true" : "false")},");
+            sb.AppendLine($"  \"regionTravelOk\": {(travelOk ? "true" : "false")},");
             sb.AppendLine("  \"performanceBenchmarks\": [");
             for (int i = 0; i < perfResults.Count; i++)
                 sb.AppendLine(perfResults[i] + (i + 1 < perfResults.Count ? "," : ""));
@@ -295,7 +339,10 @@ namespace NarutoGame.Benchmark
             File.WriteAllText(Path.Combine(_outDir, "gate7_final_qa_report.json"), sb.ToString());
             Debug.Log($"[GATE7_QA] Complete! Release={(!Debug.isDebugBuild)}, Errors={_errors.Count}, PostGame={quests.IsPostGameUnlocked}");
             yield return WaitFrames(3);
-            Application.Quit(0);
+            bool passed = _errors.Count == 0 && newGameFogDark && subtitlesOff && switchOk && shopBuyOk
+                       && upgradeOk && skillOk && ftOk && quests.IsMainStoryFinished && quests.IsPostGameUnlocked
+                       && savedOk && loadedOk && postReloadExact && travelOk && !string.IsNullOrEmpty(elementalReactSeen);
+            Application.Quit(passed ? 0 : 1);
         }
 
         class PerfSample { public float avgFps, onePctLow, frameMs, texVramMb; public long drawCalls, tris; }

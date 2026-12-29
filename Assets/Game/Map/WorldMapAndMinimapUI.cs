@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NarutoGame.Party;
+using NarutoGame.Player;
 using NarutoGame.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -178,7 +179,13 @@ namespace NarutoGame.Map
 
             var streamer = WorldChunkStreamer.Instance;
             Vector3 dest = region.fastTravelPos;
-            if (streamer != null)
+            var player = NinjaPlayerController.Instance;
+            if (player != null && player.ActiveActor != null)
+            {
+                player.TeleportTo(dest);
+                dest = player.ActiveActor.position;
+            }
+            else if (streamer != null)
             {
                 streamer.ForceStreamImmediate(dest);
                 dest.y = streamer.SampleGroundHeight(dest, dest.y) + 0.15f;
@@ -187,14 +194,26 @@ namespace NarutoGame.Map
             var party = PartyManager.Instance ?? FindObjectOfType<PartyManager>();
             if (party != null && party.members.Count > 0)
             {
+                int follower = 0;
                 for (int i = 0; i < party.members.Count; i++)
                 {
                     var go = party.members[i].actorObject;
                     if (go == null) continue;
+                    if (player != null && go.transform == player.ActiveActor) continue;
+                    Vector3 position = dest;
+                    if (i != party.activeIndex)
+                    {
+                        position += new Vector3((follower % 3 - 1) * 1.4f, 0f, -(1 + follower / 3) * 1.6f);
+                        follower++;
+                        if (streamer != null)
+                            position.y = streamer.SampleGroundHeight(position, dest.y) + 0.04f;
+                    }
                     var cc = go.GetComponent<CharacterController>();
-                    if (cc != null) cc.enabled = false;
-                    go.transform.position = dest + new Vector3((i - 1) * 1.4f, 0f, -i * 1.2f);
-                    if (cc != null) cc.enabled = true;
+                    bool enabledBefore = cc != null && cc.enabled;
+                    if (enabledBefore) cc.enabled = false;
+                    go.transform.position = position;
+                    if (enabledBefore) cc.enabled = true;
+                    go.GetComponent<NarutoGame.Animation.ShinobiAnimationRigController>()?.ResetAfterTeleport();
                 }
             }
 

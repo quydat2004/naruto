@@ -36,7 +36,7 @@ namespace NarutoGame.EditorTools
     ///   - Configures Painted Panoramic Anime Skybox + Golden-Afternoon Sunlight + URP ACES/Bloom Post-Processing
     ///   - Sets up 1 Sample Rival Duel in Hokage Plaza (using cohesive V2 sculpted shinobi rival!)
     ///   - Wires Genshin-Style Anime HUD (Portrait + Painted Jutsu Icons, NO debug boxes, TODO_SUBTITLE kept OFF)
-    ///   - Builds standalone Win64 executable: Builds/VerticalSlice_NarutoKonoha_Win64/Naruto_VerticalSlice.exe
+    ///   - Builds the same six-village Windows release as the main build menu.
     /// </summary>
     public static class VerticalSliceSceneBuilder
     {
@@ -52,11 +52,12 @@ namespace NarutoGame.EditorTools
         const string KonohaDir = VsRoot + "/Konoha";
         const string KonohaTexDir = KonohaDir + "/Textures";
         const string KonohaMatDir = KonohaDir + "/Materials";
+        const string WorldDir = VsRoot + "/World";
         const string CustomTexDir = VsRoot + "/Textures";
 
         static readonly HashSet<string> LoopClips = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "Idle", "Walk", "Run", "Fall", "Climb", "Swim"
+            "Idle", "Walk", "Jog", "Run", "Fall", "Climb", "Swim", "Guard"
         };
 
         class MatManifestEntry
@@ -83,15 +84,24 @@ namespace NarutoGame.EditorTools
             // 2. Import Hero Naruto V2 Humanoid FBX, Materials, AnimatorController & Prefab
             var narutoPrefab = ImportAndBuildNarutoV2Prefab();
 
-            // 3. Configure Konoha Corridor FBX Importers (scale=1, Read/Write off except Terrain for collider, smooth normals)
+            // 3. Configure Expanded Konoha Corridor + Full-Village District & Interior FBX Importers
             string[] konohaFbxs =
             {
                 $"{KonohaDir}/VS_Konoha_TerrainRoads.fbx",
-                $"{KonohaDir}/VS_Konoha_Architecture.fbx",
+                $"{KonohaDir}/VS_Konoha_Landmarks.fbx",
+                $"{KonohaDir}/VS_Konoha_District_Center.fbx",
+                $"{KonohaDir}/VS_Konoha_District_West.fbx",
+                $"{KonohaDir}/VS_Konoha_District_East.fbx",
                 $"{KonohaDir}/VS_Konoha_HokageCliff.fbx",
                 $"{KonohaDir}/VS_Konoha_Foliage.fbx",
                 $"{KonohaDir}/VS_Konoha_Water.fbx",
                 $"{KonohaDir}/VS_Konoha_HeroProps.fbx",
+                $"{WorldDir}/VS_World_Highways.fbx",
+                $"{WorldDir}/VS_Village_Suna.fbx",
+                $"{WorldDir}/VS_Village_Kiri.fbx",
+                $"{WorldDir}/VS_Village_Kumo.fbx",
+                $"{WorldDir}/VS_Village_Iwa.fbx",
+                $"{WorldDir}/VS_Village_Ame.fbx",
             };
             foreach (var p in konohaFbxs)
                 ConfigureKonohaFbx(p);
@@ -110,13 +120,10 @@ namespace NarutoGame.EditorTools
         public static void RebuildSceneOnlyFast()
         {
             Debug.Log("[VS_BUILDER] === Fast Rebuild Vertical Slice Scene (Cached Textures & FBX) ===");
-            // Update Naruto V2 Face/Hair shader tuning in place
-            var matFace = AssetDatabase.LoadAssetAtPath<Material>($"{NarutoV2MatDir}/NarutoV2_Face.mat");
-            if (matFace != null) { matFace.SetFloat("_OutlineWidth", 0.85f); matFace.SetFloat("_RimIntensity", 0.14f); matFace.SetFloat("_SpecIntensity", 0.18f); EditorUtility.SetDirty(matFace); }
-            var matHair = AssetDatabase.LoadAssetAtPath<Material>($"{NarutoV2MatDir}/NarutoV2_Hair.mat");
-            if (matHair != null) { matHair.SetFloat("_HairSheenIntensity", 0.32f); matHair.SetFloat("_SpecIntensity", 0.28f); matHair.SetFloat("_OutlineWidth", 1.15f); matHair.SetFloat("_RimIntensity", 0.28f); EditorUtility.SetDirty(matHair); }
+            // Rebuild Naruto V2 Prefab + AnimatorController cleanly so all 18 clips & Layer 0 BlendTree are guaranteed valid!
+            var narutoPrefab = ImportAndBuildNarutoV2Prefab();
+            AssetDatabase.SaveAssets();
 
-            var narutoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(NarutoV2PrefabPath);
             var matMap = BuildKonohaMaterialsFromManifest();
             BuildScene(narutoPrefab, matMap);
             AssetDatabase.SaveAssets();
@@ -126,26 +133,12 @@ namespace NarutoGame.EditorTools
         [MenuItem("Tools/Naruto/Vertical Slice - 2. Build Standalone Windows64")]
         public static void BuildVerticalSliceWin64()
         {
-            PlayerSettings.enableFrameTimingStats = true;
-            AssetDatabase.SaveAssets();
-            string outPath = "Builds/VerticalSlice_NarutoKonoha_Win64/Naruto_VerticalSlice.exe";
-            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
-            var opts = new BuildPlayerOptions
-            {
-                scenes = new[] { ScenePath },
-                locationPathName = outPath,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
-            };
-            BuildReport rep = BuildPipeline.BuildPlayer(opts);
-            if (rep.summary.result != BuildResult.Succeeded)
-                throw new Exception($"Vertical Slice Win64 build failed: {rep.summary.result}");
-            Debug.Log($"[VS_BUILD_WIN64] Succeeded: {outPath} ({rep.summary.totalTime.TotalSeconds:F1}s, {rep.summary.totalSize / (1024f * 1024f):F1} MB)");
+            Gate7QAAndReleaseBuilder.BuildFinalWindows64Release();
         }
 
         static void ConfigureAllVerticalSliceTextures()
         {
-            // A. Naruto V2 textures
+            // A. Naruto V2 2K HD textures + Tangent Normal Maps
             if (Directory.Exists(NarutoV2TexDir))
             {
                 foreach (var full in Directory.GetFiles(NarutoV2TexDir, "*.png"))
@@ -153,18 +146,20 @@ namespace NarutoGame.EditorTools
                     string p = full.Replace('\\', '/');
                     var ti = AssetImporter.GetAtPath(p) as TextureImporter;
                     if (ti == null) continue;
+                    bool isNormal = p.EndsWith("_Normal.png", StringComparison.OrdinalIgnoreCase);
                     bool linear = p.EndsWith("_ILM.png", StringComparison.OrdinalIgnoreCase) || p.EndsWith("_SDF.png", StringComparison.OrdinalIgnoreCase);
-                    ti.textureType = TextureImporterType.Default;
-                    ti.sRGBTexture = !linear;
+                    ti.textureType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                    ti.sRGBTexture = !linear && !isNormal;
                     ti.mipmapEnabled = true;
+                    ti.mipMapBias = -0.20f;
                     ti.wrapMode = TextureWrapMode.Clamp;
-                    ti.anisoLevel = 4;
-                    SetStandaloneBC7(ti, p.Contains("SDF") ? 512 : (p.Contains("Hair") ? 1024 : 2048));
+                    ti.anisoLevel = 8;
+                    SetStandaloneBC7(ti, p.Contains("SDF") ? 512 : 2048);
                     ti.SaveAndReimport();
                 }
             }
 
-            // B. Custom hand-painted Genshin Sky, HUD Portrait, Jutsu Icons, Roof Tile & Mossy Cliff textures
+            // B. Custom hand-painted Genshin Sky, HUD Portrait, Jutsu Icons & ALL 10 Upgraded Konoha PBR Albedo(RGBA+AO)/Normal/AO maps!
             if (Directory.Exists(CustomTexDir))
             {
                 foreach (var full in Directory.GetFiles(CustomTexDir, "*.png"))
@@ -174,10 +169,15 @@ namespace NarutoGame.EditorTools
                     if (ti == null) continue;
                     bool isSky = p.Contains("Sky_");
                     bool isUi = p.Contains("Portrait_") || p.Contains("Icon_");
-                    ti.textureType = TextureImporterType.Default;
-                    ti.sRGBTexture = true;
+                    bool isNoren = p.Contains("IchirakuNoren");
+                    bool isNormal = p.EndsWith("_Normal.png", StringComparison.OrdinalIgnoreCase);
+                    bool isAo = p.EndsWith("_AO.png", StringComparison.OrdinalIgnoreCase);
+                    ti.textureType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                    ti.sRGBTexture = !isNormal && !isAo;
+                    ti.alphaIsTransparency = false;
                     ti.mipmapEnabled = !isUi && !isSky;
-                    ti.wrapMode = isSky ? TextureWrapMode.Repeat : (isUi ? TextureWrapMode.Clamp : TextureWrapMode.Repeat);
+                    ti.mipMapBias = 0f;
+                    ti.wrapMode = (isUi || isNoren) ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                     ti.anisoLevel = isUi ? 1 : 6;
                     ti.npotScale = TextureImporterNPOTScale.None;
                     SetStandaloneBC7(ti, isSky ? 2048 : (isUi ? 512 : 1024));
@@ -241,17 +241,30 @@ namespace NarutoGame.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+            mi.animationRotationError = 0.01f;
+            mi.animationPositionError = 0.005f;
+
+            // CRITICAL: Clear any stale cached HumanDescription so Unity builds a 100% FRESH T-pose Avatar
+            // mapping all 54 Humanoid bones (including all 30 Proximal/Intermediate/Distal finger bones)!
+            mi.humanDescription = new HumanDescription();
+            mi.SaveAndReimport();
 
             var defClips = mi.defaultClipAnimations;
             if (defClips != null && defClips.Length > 0)
             {
+                bool hasArmaturePrefix = defClips.Any(c => c.name != null && c.name.StartsWith("Armature|", StringComparison.OrdinalIgnoreCase));
+                var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var configured = new List<ModelImporterClipAnimation>();
                 foreach (var src in defClips)
                 {
+                    if (hasArmaturePrefix && (src.name == null || !src.name.StartsWith("Armature|", StringComparison.OrdinalIgnoreCase)))
+                        continue;
+
                     string cleanName = src.name;
                     int bar = cleanName.LastIndexOf('|');
                     if (bar >= 0) cleanName = cleanName.Substring(bar + 1);
-                    if (string.IsNullOrWhiteSpace(cleanName)) continue;
+                    if (string.IsNullOrWhiteSpace(cleanName) || !seenNames.Add(cleanName)) continue;
 
                     src.name = cleanName;
                     bool loop = LoopClips.Contains(cleanName);
@@ -267,26 +280,42 @@ namespace NarutoGame.EditorTools
                 }
                 mi.clipAnimations = configured.ToArray();
             }
+
+            // Strip any bogus auto-mapped Hair/Headband bones from Humanoid LeftEye/RightEye/Jaw so they stay free!
+            var hd = mi.humanDescription;
+            if (hd.human != null && hd.human.Length > 0)
+            {
+                var cleanedHuman = hd.human.Where(hb =>
+                    !((hb.humanName == "LeftEye" || hb.humanName == "RightEye" || hb.humanName == "Jaw") &&
+                      (hb.boneName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       hb.boneName.IndexOf("Headband", StringComparison.OrdinalIgnoreCase) >= 0))
+                ).ToArray();
+                if (cleanedHuman.Length != hd.human.Length)
+                {
+                    hd.human = cleanedHuman;
+                    mi.humanDescription = hd;
+                }
+            }
             mi.SaveAndReimport();
 
-            // Build Naruto V2 AnimeCel Materials
+            // Build Razor-Sharp Storm-4 / Genshin Naruto V2 AnimeCel Materials
             var matFace = CreateOrUpdateMat($"{NarutoV2MatDir}/NarutoV2_Face.mat", "Naruto/AnimeCel");
             matFace.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Face_BaseColor.png"));
             matFace.SetTexture("_ILMMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Face_ILM.png"));
             matFace.SetTexture("_FaceSDFMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Face_SDF.png"));
             matFace.SetColor("_BaseColor", Color.white);
-            matFace.SetColor("_ShadowColor", new Color(0.86f, 0.72f, 0.70f, 1f));
-            matFace.SetColor("_DeepShadowColor", new Color(0.75f, 0.59f, 0.60f, 1f));
+            matFace.SetColor("_ShadowColor", new Color(0.87f, 0.69f, 0.65f, 1f));
+            matFace.SetColor("_DeepShadowColor", new Color(0.74f, 0.54f, 0.52f, 1f));
             matFace.SetFloat("_IsFace", 1f);
             matFace.EnableKeyword("_FACE_SDF_ON");
             matFace.DisableKeyword("_HAIR_SHEEN_ON");
             matFace.EnableKeyword("_USE_BAKED_OUTLINE_NORMALS");
             matFace.SetFloat("_UseBakedNormals", 1f);
-            matFace.SetFloat("_FaceSDFSmooth", 0.055f);
-            matFace.SetFloat("_OutlineWidth", 0.85f);
-            matFace.SetColor("_OutlineColor", new Color(0.32f, 0.18f, 0.18f, 1f));
-            matFace.SetFloat("_RimIntensity", 0.14f);
-            matFace.SetFloat("_SpecIntensity", 0.18f);
+            matFace.SetFloat("_FaceSDFSmooth", 0.052f);
+            matFace.SetFloat("_OutlineWidth", 0.68f);
+            matFace.SetColor("_OutlineColor", new Color(0.36f, 0.18f, 0.14f, 1f));
+            matFace.SetFloat("_RimIntensity", 0.20f);
+            matFace.SetFloat("_SpecIntensity", 0.12f);
             matFace.SetFloat("_Cull", 2f);
             matFace.SetFloat("_ShadowCull", 2f);
             EditorUtility.SetDirty(matFace);
@@ -294,42 +323,59 @@ namespace NarutoGame.EditorTools
             var matHair = CreateOrUpdateMat($"{NarutoV2MatDir}/NarutoV2_Hair.mat", "Naruto/AnimeCel");
             matHair.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Hair_BaseColor.png"));
             matHair.SetTexture("_ILMMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Hair_ILM.png"));
+            var hairNrm = AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Hair_Normal.png");
+            if (hairNrm != null)
+            {
+                matHair.SetTexture("_BumpMap", hairNrm);
+                matHair.SetFloat("_BumpScale", 0.16f); // Smooth silky anime bangs — ZERO dark speckled noise!
+                matHair.SetFloat("_UseNormalMap", 1f);
+                matHair.EnableKeyword("_NORMALMAP_ON");
+            }
             matHair.SetColor("_BaseColor", Color.white);
-            matHair.SetColor("_ShadowColor", new Color(0.84f, 0.68f, 0.48f, 1f));
-            matHair.SetColor("_DeepShadowColor", new Color(0.70f, 0.50f, 0.32f, 1f));
+            matHair.SetColor("_ShadowColor", new Color(0.86f, 0.60f, 0.26f, 1f));
+            matHair.SetColor("_DeepShadowColor", new Color(0.68f, 0.40f, 0.14f, 1f));
             matHair.SetFloat("_IsHair", 1f);
             matHair.EnableKeyword("_HAIR_SHEEN_ON");
             matHair.DisableKeyword("_FACE_SDF_ON");
             matHair.EnableKeyword("_USE_BAKED_OUTLINE_NORMALS");
             matHair.SetFloat("_UseBakedNormals", 1f);
-            matHair.SetFloat("_HairSheenIntensity", 0.32f);
-            matHair.SetFloat("_SpecIntensity", 0.28f);
-            matHair.SetFloat("_OutlineWidth", 1.15f);
-            matHair.SetColor("_OutlineColor", new Color(0.42f, 0.25f, 0.10f, 1f));
-            matHair.SetFloat("_RimIntensity", 0.28f);
-            matHair.SetFloat("_Cull", 0f);
-            matHair.SetFloat("_ShadowCull", 0f);
+            matHair.SetFloat("_HairSheenIntensity", 0.80f);
+            matHair.SetFloat("_SpecIntensity", 0.42f);
+            matHair.SetFloat("_OutlineWidth", 0.50f);
+            matHair.SetColor("_OutlineColor", new Color(0.42f, 0.22f, 0.06f, 1f));
+            matHair.SetFloat("_RimIntensity", 0.50f);
+            matHair.SetFloat("_Cull", 2f);
+            matHair.SetFloat("_ShadowCull", 2f);
             EditorUtility.SetDirty(matHair);
 
             var matCloth = CreateOrUpdateMat($"{NarutoV2MatDir}/NarutoV2_Cloth.mat", "Naruto/AnimeCel");
             matCloth.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Cloth_BaseColor.png"));
             matCloth.SetTexture("_ILMMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Cloth_ILM.png"));
+            var clothNrm = AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/NarutoV2_Cloth_Normal.png");
+            if (clothNrm != null)
+            {
+                matCloth.SetTexture("_BumpMap", clothNrm);
+                matCloth.SetFloat("_BumpScale", 0.46f);
+                matCloth.SetFloat("_UseNormalMap", 1f);
+                matCloth.EnableKeyword("_NORMALMAP_ON");
+            }
             matCloth.SetColor("_BaseColor", Color.white);
-            matCloth.SetColor("_ShadowColor", new Color(0.70f, 0.64f, 0.74f, 1f));
-            matCloth.SetColor("_DeepShadowColor", new Color(0.52f, 0.46f, 0.58f, 1f));
+            matCloth.SetColor("_ShadowColor", new Color(0.62f, 0.56f, 0.72f, 1f));
+            matCloth.SetColor("_DeepShadowColor", new Color(0.42f, 0.36f, 0.54f, 1f));
             matCloth.SetFloat("_IsFace", 0f);
             matCloth.SetFloat("_IsHair", 0f);
             matCloth.DisableKeyword("_FACE_SDF_ON");
             matCloth.DisableKeyword("_HAIR_SHEEN_ON");
             matCloth.EnableKeyword("_USE_BAKED_OUTLINE_NORMALS");
             matCloth.SetFloat("_UseBakedNormals", 1f);
-            matCloth.SetFloat("_ShadowThreshold", 0.05f);
-            matCloth.SetFloat("_ShadowSmooth", 0.045f);
-            matCloth.SetFloat("_SpecPower", 42f);
-            matCloth.SetFloat("_SpecIntensity", 0.85f); // Crisp brushed steel headband & silver zipper sheen!
-            matCloth.SetFloat("_OutlineWidth", 1.50f);
-            matCloth.SetColor("_OutlineColor", new Color(0.18f, 0.14f, 0.20f, 1f));
-            matCloth.SetFloat("_RimIntensity", 0.28f);
+            matCloth.SetFloat("_ShadowThreshold", 0.08f);
+            matCloth.SetFloat("_ShadowSmooth", 0.036f);
+            matCloth.SetFloat("_SpecPower", 56f);
+            matCloth.SetFloat("_SpecIntensity", 0.96f); // Matte twill jacket + razor-crisp brushed steel headband sheen!
+            matCloth.SetFloat("_OutlineWidth", 0.94f);
+            matCloth.SetColor("_OutlineColor", new Color(0.14f, 0.10f, 0.18f, 1f));
+            matCloth.SetFloat("_RimThreshold", 0.60f);
+            matCloth.SetFloat("_RimIntensity", 0.44f); // Luminous anime golden sun rim along Shippuden shoulders & sleeves!
             matCloth.SetFloat("_Cull", 0f);
             matCloth.SetFloat("_ShadowCull", 2f);
             EditorUtility.SetDirty(matCloth);
@@ -340,6 +386,9 @@ namespace NarutoGame.EditorTools
                 .Where(c => !c.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(c => c.name)
                 .ToList();
+            var actionPass = ActionPassBuilder.Import();
+            for (int i=0; i<clips.Count; ++i)
+                if (actionPass.TryGetValue(clips[i].name, out var replacement)) clips[i] = replacement;
             var clipMap = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
             foreach (var c in clips) clipMap[c.name] = c;
 
@@ -348,11 +397,17 @@ namespace NarutoGame.EditorTools
             controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
             controller.AddParameter("VerticalVel", AnimatorControllerParameterType.Float);
             controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("IsGuarding", AnimatorControllerParameterType.Bool);
             var layers = controller.layers;
             layers[0].iKPass = true;
             controller.layers = layers;
             var sm = controller.layers[0].stateMachine;
 
+            // AAA State Machine Architecture:
+            //   - Dedicated Idle state (3.0s breathing loop) <-> Locomotion 1D BlendTree (Walk 0.24 / Jog 0.56 / Run 1.00)
+            //     -> Eliminates 3-second Idle slow-mo tar drag during start/stop!
+            //   - Instant Jump/Fall -> Idle/Locomotion transitions on IsGrounded == true (NEVER stuck in Jump/Fall!)
+            //   - Land -> Locomotion instant movement cancel (NEVER slides in stationary crouch!)
             var blendTree = new BlendTree
             {
                 name = "LocomotionBlendTree",
@@ -361,22 +416,39 @@ namespace NarutoGame.EditorTools
                 useAutomaticThresholds = false
             };
             AssetDatabase.AddObjectToAsset(blendTree, controller);
-            if (clipMap.TryGetValue("Idle", out var idleClip)) blendTree.AddChild(idleClip, 0.00f);
-            if (clipMap.TryGetValue("Walk", out var walkClip)) blendTree.AddChild(walkClip, 0.48f);
-            if (clipMap.TryGetValue("Run", out var runClip)) blendTree.AddChild(runClip, 1.00f);
+            if (clipMap.TryGetValue("Walk", out var walkClip)) blendTree.AddChild(walkClip, 0.24f);
+            if (clipMap.TryGetValue("Jog",  out var jogClip))  blendTree.AddChild(jogClip,  0.56f);
+            if (clipMap.TryGetValue("Run",  out var runClip))  blendTree.AddChild(runClip,  1.00f);
 
-            var locoState = sm.AddState("Locomotion", new Vector3(40, 120, 0));
+            var locoState = sm.AddState("Locomotion", new Vector3(140, 140, 0));
             locoState.motion = blendTree;
-            sm.defaultState = locoState;
 
             var statesByName = new Dictionary<string, AnimatorState>(StringComparer.OrdinalIgnoreCase);
             int idx = 0;
             foreach (var clip in clips)
             {
-                var st = sm.AddState(clip.name, new Vector3(320 + (idx % 4) * 210, 40 + (idx / 4) * 68, 0));
+                var st = sm.AddState(clip.name, new Vector3(380 + (idx % 4) * 210, 40 + (idx / 4) * 68, 0));
                 st.motion = clip;
                 statesByName[clip.name] = st;
                 idx++;
+            }
+
+            // Wire Idle <-> Locomotion crisp transitions & set Idle as default state
+            AnimatorState idleState = statesByName.TryGetValue("Idle", out var foundIdle) ? foundIdle : locoState;
+            sm.defaultState = idleState;
+            if (idleState != locoState)
+            {
+                var trStartMove = idleState.AddTransition(locoState);
+                trStartMove.hasExitTime = false;
+                trStartMove.hasFixedDuration = true;
+                trStartMove.duration = 0.15f;
+                trStartMove.AddCondition(AnimatorConditionMode.Greater, 0.04f, "MoveSpeed");
+
+                var trStopMove = locoState.AddTransition(idleState);
+                trStopMove.hasExitTime = false;
+                trStopMove.hasFixedDuration = true;
+                trStopMove.duration = 0.18f;
+                trStopMove.AddCondition(AnimatorConditionMode.Less, 0.03f, "MoveSpeed");
             }
 
             foreach (var kv in statesByName)
@@ -385,22 +457,102 @@ namespace NarutoGame.EditorTools
                 var st = kv.Value;
                 if (stName.Equals("Idle", StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Walk", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Jog", StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Run", StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Fall", StringComparison.OrdinalIgnoreCase) ||
                     stName.Equals("Climb", StringComparison.OrdinalIgnoreCase) ||
-                    stName.Equals("Swim", StringComparison.OrdinalIgnoreCase))
+                    stName.Equals("Swim", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Guard", StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                if (stName.Equals("Jump", StringComparison.OrdinalIgnoreCase) && statesByName.TryGetValue("Fall", out var fallSt))
+                if (stName.Equals("Jump", StringComparison.OrdinalIgnoreCase))
                 {
-                    var trJ = st.AddTransition(fallSt);
-                    trJ.hasExitTime = true; trJ.exitTime = 0.85f; trJ.hasFixedDuration = true; trJ.duration = 0.12f;
+                    if (statesByName.TryGetValue("Fall", out var fallSt))
+                    {
+                        var trJ = st.AddTransition(fallSt);
+                        trJ.hasExitTime = true; trJ.exitTime = 0.82f; trJ.hasFixedDuration = true; trJ.duration = 0.12f;
+                    }
+                    // Short-hop / ledge landing: exit Jump immediately if grounded (with tiny exitTime guard so liftoff plays!)
+                    var trJMove = st.AddTransition(locoState);
+                    trJMove.hasExitTime = true; trJMove.exitTime = 0.25f; trJMove.hasFixedDuration = true; trJMove.duration = 0.08f;
+                    trJMove.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
+                    trJMove.AddCondition(AnimatorConditionMode.Greater, 0.05f, "MoveSpeed");
+
+                    var trJIdle = st.AddTransition(idleState);
+                    trJIdle.hasExitTime = true; trJIdle.exitTime = 0.25f; trJIdle.hasFixedDuration = true; trJIdle.duration = 0.08f;
+                    trJIdle.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
+                    trJIdle.AddCondition(AnimatorConditionMode.Less, 0.05f, "MoveSpeed");
                     continue;
                 }
 
-                var tr = st.AddTransition(locoState);
-                tr.hasExitTime = true; tr.exitTime = 0.88f; tr.hasFixedDuration = true; tr.duration = 0.14f;
-                tr.interruptionSource = TransitionInterruptionSource.Destination;
+                if (stName.Equals("Land", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Instant cancel out of stationary landing crouch if player starts moving!
+                    var trLandCancel = st.AddTransition(locoState);
+                    trLandCancel.hasExitTime = false; trLandCancel.hasFixedDuration = true; trLandCancel.duration = 0.09f;
+                    trLandCancel.AddCondition(AnimatorConditionMode.Greater, 0.15f, "MoveSpeed");
+                }
+
+                // Responsive movement-cancel recovery: exit attack/dodge recovery early when player moves (ZERO ice-skating!)
+                if (stName.StartsWith("Combo", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("KunaiThrow", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Dodge", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Dash", StringComparison.OrdinalIgnoreCase) ||
+                    stName.Equals("Hit", StringComparison.OrdinalIgnoreCase))
+                {
+                    var trMoveCancel = st.AddTransition(locoState);
+                    trMoveCancel.hasExitTime = true;
+                    trMoveCancel.exitTime = 0.58f;
+                    trMoveCancel.hasFixedDuration = true;
+                    trMoveCancel.duration = 0.10f;
+                    trMoveCancel.interruptionSource = TransitionInterruptionSource.Destination;
+                    trMoveCancel.AddCondition(AnimatorConditionMode.Greater, 0.16f, "MoveSpeed");
+                }
+
+                // Auto-exit action state cleanly to Locomotion (if moving) or Idle (if standing)!
+                var trToLoco = st.AddTransition(locoState);
+                trToLoco.hasExitTime = true; trToLoco.exitTime = 0.84f; trToLoco.hasFixedDuration = true; trToLoco.duration = 0.12f;
+                trToLoco.interruptionSource = TransitionInterruptionSource.Destination;
+                trToLoco.AddCondition(AnimatorConditionMode.Greater, 0.04f, "MoveSpeed");
+
+                var trToIdle = st.AddTransition(idleState);
+                trToIdle.hasExitTime = true; trToIdle.exitTime = 0.84f; trToIdle.hasFixedDuration = true; trToIdle.duration = 0.14f;
+                trToIdle.interruptionSource = TransitionInterruptionSource.Destination;
+                trToIdle.AddCondition(AnimatorConditionMode.Less, 0.04f, "MoveSpeed");
+            }
+            // Wire dedicated Taijutsu Guard state transitions (Idle/Locomotion <-> Guard)
+            if (statesByName.TryGetValue("Guard", out var guardState))
+            {
+                var trIdleToGuard = idleState.AddTransition(guardState);
+                trIdleToGuard.hasExitTime = false; trIdleToGuard.hasFixedDuration = true; trIdleToGuard.duration = 0.10f;
+                trIdleToGuard.AddCondition(AnimatorConditionMode.If, 0f, "IsGuarding");
+
+                var trLocoToGuard = locoState.AddTransition(guardState);
+                trLocoToGuard.hasExitTime = false; trLocoToGuard.hasFixedDuration = true; trLocoToGuard.duration = 0.10f;
+                trLocoToGuard.AddCondition(AnimatorConditionMode.If, 0f, "IsGuarding");
+
+                var trGuardToLoco = guardState.AddTransition(locoState);
+                trGuardToLoco.hasExitTime = false; trGuardToLoco.hasFixedDuration = true; trGuardToLoco.duration = 0.12f;
+                trGuardToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsGuarding");
+                trGuardToLoco.AddCondition(AnimatorConditionMode.Greater, 0.04f, "MoveSpeed");
+
+                var trGuardToIdle = guardState.AddTransition(idleState);
+                trGuardToIdle.hasExitTime = false; trGuardToIdle.hasFixedDuration = true; trGuardToIdle.duration = 0.12f;
+                trGuardToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsGuarding");
+                trGuardToIdle.AddCondition(AnimatorConditionMode.Less, 0.04f, "MoveSpeed");
+            }
+            // Guarantee Fall -> Locomotion / Idle transition the instant Naruto lands (IsGrounded == true)!
+            if (statesByName.TryGetValue("Fall", out var fallState))
+            {
+                var trLandMove = fallState.AddTransition(locoState);
+                trLandMove.hasExitTime = false; trLandMove.hasFixedDuration = true; trLandMove.duration = 0.08f;
+                trLandMove.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
+                trLandMove.AddCondition(AnimatorConditionMode.Greater, 0.05f, "MoveSpeed");
+
+                var trLandIdle = fallState.AddTransition(idleState);
+                trLandIdle.hasExitTime = false; trLandIdle.hasFixedDuration = true; trLandIdle.duration = 0.08f;
+                trLandIdle.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
+                trLandIdle.AddCondition(AnimatorConditionMode.Less, 0.05f, "MoveSpeed");
             }
             EditorUtility.SetDirty(controller);
 
@@ -482,11 +634,13 @@ namespace NarutoGame.EditorTools
             inst.AddComponent<ShinobiSecondaryMotion>();
 
             var cc = inst.AddComponent<CharacterController>();
-            cc.radius = 0.34f;
+            cc.radius = 0.40f;
             cc.height = 1.66f;
-            cc.center = new Vector3(0f, 0.83f, 0f);
-            cc.slopeLimit = 52f;
-            cc.stepOffset = 0.48f;
+            cc.skinWidth = 0.02f;
+            cc.center = new Vector3(0f, 0.85f, 0f);
+            cc.slopeLimit = 50f;
+            cc.stepOffset = 0.34f;
+            cc.minMoveDistance = 0f;
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(inst, NarutoV2PrefabPath);
             UnityEngine.Object.DestroyImmediate(inst);
@@ -515,27 +669,39 @@ namespace NarutoGame.EditorTools
         {
             string jsonPath = Path.Combine(KonohaDir, "konoha_materials.json");
             var entries = ParseManifestJson(File.ReadAllText(jsonPath));
+            string worldJson = Path.Combine(WorldDir, "world_materials.json");
+            if (File.Exists(worldJson))
+            {
+                foreach (var kv in ParseManifestJson(File.ReadAllText(worldJson)))
+                    if (!entries.ContainsKey(kv.Key))
+                        entries[kv.Key] = kv.Value;
+            }
 
-            // Preload shared surface & bespoke textures
-            Texture2D texPathBase    = LoadKonohaTex("path_base.png");
-            Texture2D texPathNorm    = LoadKonohaTex("path_normal.png");
-            Texture2D texStoneBase   = LoadKonohaTex("stone_base.png");
-            Texture2D texStoneNorm   = LoadKonohaTex("stone_normal.png");
-            Texture2D texPlasterBase = LoadKonohaTex("plaster_base.png");
-            Texture2D texPlasterNorm = LoadKonohaTex("plaster_normal.png");
-            Texture2D texPlanksBase  = LoadKonohaTex("planks_base.png");
-            Texture2D texPlanksNorm  = LoadKonohaTex("planks_normal.png");
-            Texture2D texBarkBase    = LoadKonohaTex("bark_base.png");
-            Texture2D texBarkNorm    = LoadKonohaTex("bark_normal.png");
-            Texture2D texMeadowBase  = LoadKonohaTex("meadow_base.png");
-            Texture2D texMeadowNorm  = LoadKonohaTex("meadow_normal.png");
-            Texture2D texLoamBase    = LoadKonohaTex("loam_base.png");
-            Texture2D texLoamNorm    = LoadKonohaTex("loam_normal.png");
-            Texture2D texTileNorm    = LoadKonohaTex("tile_normal.png");
-            Texture2D texCliffNorm   = LoadKonohaTex("cliff_normal.png");
-
-            Texture2D texHeroRoof    = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CustomTexDir}/VS_RoofTile_Albedo.png");
-            Texture2D texHeroCliff   = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CustomTexDir}/VS_CliffRockMoss_Albedo.png");
+            // Preload ALL 10 Upgraded Hand-Painted Anime 1024px RGBA(Albedo+AO) + Matched OpenGL Normal Maps!
+            Texture2D texRoadBase    = LoadCustomTex("VS_Cobblestone_Albedo.png")    ?? LoadKonohaTex("path_base.png");
+            Texture2D texRoadNorm    = LoadCustomTex("VS_Cobblestone_Normal.png")    ?? LoadKonohaTex("path_normal.png");
+            Texture2D texStoneBase   = LoadCustomTex("VS_StoneMasonry_Albedo.png")   ?? LoadKonohaTex("stone_base.png");
+            Texture2D texStoneNorm   = LoadCustomTex("VS_StoneMasonry_Normal.png")   ?? LoadKonohaTex("stone_normal.png");
+            Texture2D texPlasterBase = LoadCustomTex("VS_PlasterWall_Albedo.png")    ?? LoadKonohaTex("plaster_base.png");
+            Texture2D texPlasterNorm = LoadCustomTex("VS_PlasterWall_Normal.png")    ?? LoadKonohaTex("plaster_normal.png");
+            Texture2D texLinenBase   = LoadCustomTex("VS_LinenNoren_Albedo.png")     ?? texPlasterBase;
+            Texture2D texLinenNorm   = LoadCustomTex("VS_LinenNoren_Normal.png")     ?? texPlasterNorm;
+            Texture2D texPlanksBase  = LoadCustomTex("VS_CedarWood_Albedo.png")      ?? LoadKonohaTex("planks_base.png");
+            Texture2D texPlanksNorm  = LoadCustomTex("VS_CedarWood_Normal.png")      ?? LoadKonohaTex("planks_normal.png");
+            Texture2D texBarkBase    = LoadCustomTex("VS_TreeBark_Albedo.png")       ?? LoadKonohaTex("bark_base.png");
+            Texture2D texBarkNorm    = LoadCustomTex("VS_TreeBark_Normal.png")       ?? LoadKonohaTex("bark_normal.png");
+            Texture2D texMeadowBase  = LoadCustomTex("VS_MeadowGrass_Albedo.png")    ?? LoadKonohaTex("meadow_base.png");
+            Texture2D texMeadowNorm  = LoadCustomTex("VS_MeadowGrass_Normal.png")    ?? LoadKonohaTex("meadow_normal.png");
+            Texture2D texLoamBase    = LoadCustomTex("VS_HokageSandstone_Albedo.png")?? LoadKonohaTex("loam_base.png");
+            Texture2D texLoamNorm    = LoadCustomTex("VS_HokageSandstone_Normal.png")?? LoadKonohaTex("loam_normal.png");
+            Texture2D texHokageBase  = LoadCustomTex("VS_HokageSandstone_Albedo.png")?? texPlasterBase;
+            Texture2D texHokageNorm  = LoadCustomTex("VS_HokageSandstone_Normal.png")?? texPlasterNorm;
+            Texture2D texHeroRoof    = LoadCustomTex("VS_RoofTile_Albedo.png")       ?? LoadKonohaTex("tile_base.png");
+            Texture2D texHeroRoofNrm = LoadCustomTex("VS_RoofTile_Normal.png")       ?? LoadKonohaTex("tile_normal.png");
+            Texture2D texHeroCliff   = LoadCustomTex("VS_CliffRockMoss_Albedo.png")  ?? LoadKonohaTex("cliff_base.png");
+            Texture2D texHeroCliffNrm= LoadCustomTex("VS_CliffRockMoss_Normal.png")  ?? LoadKonohaTex("cliff_normal.png");
+            Texture2D texIchiNoren   = LoadCustomTex("VS_IchirakuNoren_Albedo.png")  ?? texLinenBase;
+            Texture2D texIchiNorenNrm= LoadCustomTex("VS_IchirakuNoren_Normal.png")  ?? texLinenNorm;
 
             var matMap = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
 
@@ -584,7 +750,11 @@ namespace NarutoGame.EditorTools
                 Texture2D albedo = texPlasterBase;
                 Texture2D normal = texPlasterNorm;
                 float tileScale = 0.26f;
-                float bumpScale = 0.80f;
+                float bumpScale = 0.85f;
+                float aoScale = 0.85f;
+                float vertexColorStr = 0f;
+                float specInt = 0.14f;
+                float specPow = 28f;
                 Color tint = ResolveAuthenticKonohaColor(mName, info);
                 float mossAmt = 0f;
                 Color emCol = Color.black;
@@ -593,75 +763,152 @@ namespace NarutoGame.EditorTools
                 switch (info.category)
                 {
                     case "road":
-                        albedo = texPathBase; normal = texPathNorm;
-                        tileScale = 0.28f; bumpScale = 0.95f;
+                        albedo = texRoadBase; normal = texRoadNorm;
+                        tileScale = 0.30f; bumpScale = 1.25f; aoScale = 1.05f; specInt = 0.16f; specPow = 24f;
                         break;
                     case "roof":
-                        albedo = texHeroRoof != null ? texHeroRoof : LoadKonohaTex("tile_base.png");
-                        normal = texTileNorm;
-                        tileScale = 0.34f; bumpScale = 1.05f;
+                        albedo = texHeroRoof; normal = texHeroRoofNrm;
+                        tileScale = 0.36f; bumpScale = 1.30f; aoScale = 1.05f; specInt = 0.38f; specPow = 42f;
                         break;
                     case "hokage_relief":
-                        // Sculpted 7 Hokage Faces: clean pale golden sandstone (NO noisy cobble blocks!) so ALL 7 faces pop in crisp raking sunlight!
-                        albedo = texPlasterBase; normal = texPlasterNorm;
-                        tileScale = 0.08f; bumpScale = 0.24f;
-                        tint = new Color(1.04f, 0.92f, 0.74f, 1f);
-                        mossAmt = 0.14f;
-                        tMat.SetColor("_ShadowColor", new Color(0.56f, 0.45f, 0.46f, 1f));
-                        tMat.SetColor("_DeepShadowColor", new Color(0.38f, 0.30f, 0.35f, 1f));
-                        tMat.SetFloat("_CelThreshold", 0.14f);
-                        tMat.SetFloat("_CelSmooth", 0.045f);
-                        tMat.SetFloat("_RimIntensity", 0.24f);
+                        // The sandstone already contains warm pigment. Keep the faces lighter than the backing rock.
+                        albedo = texHokageBase; normal = texHokageNorm;
+                        tileScale = 0.048f; bumpScale = 0.20f; aoScale = 0.65f; vertexColorStr = 1.0f; specInt = 0.015f; specPow = 16f;
+                        tint = new Color(0.96f, 1.18f, 1.55f, 1f);
+                        mossAmt = 0.0f;
+                        tMat.SetColor("_ShadowColor", new Color(0.69f, 0.68f, 0.73f, 1f));
+                        tMat.SetColor("_DeepShadowColor", new Color(0.48f, 0.45f, 0.53f, 1f));
+                        tMat.SetFloat("_CelThreshold", 0.28f);
+                        tMat.SetFloat("_CelSmooth", 0.15f);
+                        tMat.SetFloat("_RimIntensity", 0.035f);
                         break;
                     case "cliff":
-                        albedo = texHeroCliff != null ? texHeroCliff : LoadKonohaTex("cliff_base.png");
-                        normal = texCliffNorm;
-                        tileScale = 0.065f; bumpScale = 1.15f;
-                        tint = new Color(0.92f, 0.84f, 0.74f, 1f);
-                        mossAmt = 0.62f; // Lush emerald anime moss along upper cliff ledges!
+                        // Monolithic Konoha Stratified Sandstone Cliff (harmonious deeper weathered stone; pure rock/sandstone for Suna/Kumo/Iwa!)
+                        albedo = low.Contains("kumo") ? texStoneBase : texHeroCliff;
+                        normal = low.Contains("kumo") ? texStoneNorm : texHeroCliffNrm;
+                        tileScale = low.Contains("kumo") ? 0.14f : 0.024f;
+                        bumpScale = 1.10f; aoScale = 0.82f; specInt = 0.03f; specPow = 14f;
+                        if (low == "mat_suna_cliff")      tint = new Color(0.86f, 0.52f, 0.28f, 1f);
+                        else if (low == "mat_kumo_rock")  tint = new Color(0.56f, 0.62f, 0.72f, 1f);
+                        else if (low == "mat_iwa_crag")   tint = new Color(0.68f, 0.40f, 0.28f, 1f);
+                        else                              tint = new Color(0.66f, 0.58f, 0.52f, 1f);
+                        mossAmt = (low.Contains("suna") || low.Contains("kumo") || low.Contains("iwa")) ? 0.0f : 0.68f;
+                        tMat.SetColor("_ShadowColor", new Color(0.40f, 0.31f, 0.29f, 1f));
+                        tMat.SetColor("_DeepShadowColor", new Color(0.22f, 0.16f, 0.16f, 1f));
+                        tMat.SetFloat("_CelThreshold", 0.14f);
+                        tMat.SetFloat("_RimIntensity", 0.06f);
+                        if (low == "mat_cliff_rock")
+                        {
+                            // Keep the painted fissures quieter than the relief silhouettes.
+                            tMat.SetColor("_AlbedoFill", new Color(0.66f, 0.46f, 0.30f, 0.54f));
+                            tint = new Color(0.64f, 0.78f, 1.02f, 1f);
+                            tileScale = 0.016f;
+                            bumpScale = 0.38f;
+                            aoScale = 0.45f;
+                            vertexColorStr = 1f;
+                            mossAmt = 0.16f;
+                            tMat.SetFloat("_CelSmooth", 0.145f);
+                        }
+                        break;
+                    case "sand":
+                        albedo = texLoamBase; normal = texLoamNorm;
+                        tileScale = 0.22f; bumpScale = 0.72f; aoScale = 0.45f; specInt = 0.06f; specPow = 16f;
+                        tint = new Color(0.98f, 0.84f, 0.54f, 1f);
+                        mossAmt = 0.0f;
                         break;
                     case "wood":
                         albedo = texPlanksBase; normal = texPlanksNorm;
-                        tileScale = 0.42f; bumpScale = 0.92f;
+                        tileScale = 0.42f; bumpScale = 1.15f; aoScale = 0.95f; specInt = 0.18f; specPow = 26f;
                         break;
                     case "bark":
                         albedo = texBarkBase; normal = texBarkNorm;
-                        tileScale = 0.55f; bumpScale = 1.0f;
+                        tileScale = 0.52f; bumpScale = 1.25f; aoScale = 1.00f; specInt = 0.06f; specPow = 14f;
                         break;
                     case "stone":
                         albedo = texStoneBase; normal = texStoneNorm;
-                        tileScale = 0.26f; bumpScale = 0.98f;
+                        tileScale = 0.30f; bumpScale = 1.25f; aoScale = 1.05f; specInt = 0.18f; specPow = 28f;
                         break;
                     case "grass":
                         albedo = low.Contains("earth") ? texLoamBase : texMeadowBase;
                         normal = low.Contains("earth") ? texLoamNorm : texMeadowNorm;
-                        tileScale = 0.16f; bumpScale = 0.65f;
+                        tileScale = 0.24f; bumpScale = 0.78f; aoScale = 0.65f; specInt = 0.05f; specPow = 14f;
+                        break;
+                    case "ichiraku_noren":
+                        albedo = texIchiNoren; normal = texIchiNorenNrm;
+                        tileScale = 1.0f; bumpScale = 0.35f; aoScale = 0.28f; specInt = 0.03f; specPow = 12f;
+                        tint = Color.white;
+                        break;
+                    case "cloth":
+                        albedo = texLinenBase; normal = texLinenNorm;
+                        tileScale = 0.55f; bumpScale = 0.45f; aoScale = 0.35f; specInt = 0.04f; specPow = 12f;
+                        break;
+                    case "metal":
+                        albedo = texStoneBase; normal = texStoneNorm;
+                        tileScale = 0.45f; bumpScale = 0.55f; aoScale = 0.75f; specInt = 0.65f; specPow = 64f;
                         break;
                     case "emissive":
-                        albedo = texPlasterBase; normal = texPlasterNorm;
-                        tileScale = 0.40f; bumpScale = 0.25f;
-                        if (low.Contains("orange"))
+                        albedo = texLinenBase; normal = texLinenNorm;
+                        tileScale = 0.55f; bumpScale = 0.30f; aoScale = 0.20f; specInt = 0.08f; specPow = 16f;
+                        if (low.Contains("orange") || low.Contains("forge"))
                         {
-                            tint = new Color(1.0f, 0.44f, 0.16f, 1f);
-                            emCol = new Color(1.0f, 0.38f, 0.12f, 1f);
-                            emStr = 1.75f;
+                            tint = new Color(1.0f, 0.46f, 0.16f, 1f);
+                            emCol = new Color(1.0f, 0.38f, 0.10f, 1f);
+                            emStr = 2.15f;
+                        }
+                        else if (low.Contains("cyan") || low.Contains("lightning"))
+                        {
+                            tint = new Color(0.56f, 0.92f, 1.0f, 1f);
+                            emCol = new Color(0.36f, 0.84f, 1.0f, 1f);
+                            emStr = 1.95f;
+                        }
+                        else if (low.Contains("cloud"))
+                        {
+                            tint = new Color(0.96f, 0.98f, 1.0f, 1f);
+                            emCol = new Color(0.86f, 0.92f, 0.98f, 1f);
+                            emStr = 0.42f;
+                        }
+                        else if (low.Contains("amber"))
+                        {
+                            tint = new Color(1.0f, 0.72f, 0.28f, 1f);
+                            emCol = new Color(1.0f, 0.62f, 0.18f, 1f);
+                            emStr = 2.05f;
                         }
                         else
                         {
-                            tint = new Color(1.0f, 0.88f, 0.58f, 1f);
+                            tint = new Color(1.0f, 0.90f, 0.62f, 1f);
                             emCol = new Color(1.0f, 0.78f, 0.36f, 1f);
-                            emStr = low.Contains("shoji") ? 0.72f : 1.55f;
+                            emStr = low.Contains("shoji") ? 0.95f : 1.95f;
                         }
                         break;
                     case "foliage": // Potted solid ornamental shrubs (Mat_Foliage_Olive)
                         albedo = texMeadowBase; normal = texMeadowNorm;
-                        tileScale = 0.60f; bumpScale = 0.75f;
-                        tint = new Color(0.32f, 0.64f, 0.26f, 1f);
+                        tileScale = 0.65f; bumpScale = 0.90f; aoScale = 0.75f; specInt = 0.06f; specPow = 14f;
+                        tint = new Color(0.82f, 0.98f, 0.74f, 1f);
                         break;
                     default:
                         albedo = texPlasterBase; normal = texPlasterNorm;
-                        tileScale = 0.28f; bumpScale = 0.65f;
+                        tileScale = 0.28f; bumpScale = 0.72f; aoScale = 0.62f; specInt = 0.06f; specPow = 18f;
                         break;
+                }
+
+                // Subtle warm Ghibli indirect bounce inside enclosed interiors (so interior floors, tatami & weapons never turn black in shadow!)
+                if (low == "mat_interior_plaster" || low == "mat_interior_woodfloor" || low == "mat_tatami_green" ||
+                    low == "mat_carpet_crimson" || low == "mat_scroll_gold" || low == "mat_bedding_orange" ||
+                    low == "mat_chalkboard_green" || low == "mat_steel_weapon" || low == "mat_suna_rug_gold" ||
+                    low == "mat_kiri_carpet_blue" || low == "mat_ame_concrete" || low == "mat_kumo_gold")
+                {
+                    emCol = new Color(tint.r * 0.96f, tint.g * 0.92f, tint.b * 0.84f, 1f);
+                    emStr = low == "mat_steel_weapon" ? 0.34f : (low == "mat_interior_woodfloor" ? 0.24f : 0.18f);
+                }
+
+                // Light reflected by the canal keeps red lacquer and cedar readable in deep shade.
+                if (low == "mat_bridge_red" || low == "mat_wood_dark")
+                {
+                    bool lacquer = low == "mat_bridge_red";
+                    aoScale = 0.55f;
+                    tMat.SetColor("_AlbedoFill", new Color(.92f, .81f, .72f, lacquer ? .46f : .16f));
+                    emCol = lacquer ? new Color(1f, .37f, .26f) : new Color(.85f, .63f, .57f);
+                    emStr = lacquer ? .105f : .045f;
                 }
 
                 tMat.SetTexture("_BaseMap", albedo);
@@ -669,10 +916,20 @@ namespace NarutoGame.EditorTools
                 tMat.SetColor("_BaseColor", tint);
                 tMat.SetFloat("_TileScale", tileScale);
                 tMat.SetFloat("_BumpScale", bumpScale);
+                tMat.SetFloat("_AOScale", aoScale);
+                tMat.SetFloat("_VertexColorStrength", vertexColorStr);
+                tMat.SetFloat("_SpecIntensity", specInt);
+                tMat.SetFloat("_SpecPower", specPow);
+                tMat.SetFloat("_ShadowStrength", 0.86f);
                 tMat.SetFloat("_TopMossAmount", mossAmt);
                 tMat.SetColor("_TopMossColor", new Color(0.34f, 0.58f, 0.24f, 1f));
                 tMat.SetColor("_EmissionColor", emCol);
                 tMat.SetFloat("_EmissionStrength", emStr);
+
+                // 60-FPS INTEL UHD BREAKTHROUGH: ALL Konoha FBXs now have exact baked world-scale Box UVs!
+                // Enables 2-tap UV Albedo+Normal (with fast screen-space cotangent normal frame) -> 3x LESS texture bandwidth vs 6-tap Triplanar!
+                tMat.SetFloat("_UseUV", 1f);
+                tMat.EnableKeyword("_USE_UV_ALBEDO");
 
                 EditorUtility.SetDirty(tMat);
                 matMap[mName] = tMat;
@@ -685,56 +942,93 @@ namespace NarutoGame.EditorTools
         static Color ResolveAuthenticKonohaColor(string mName, MatManifestEntry info)
         {
             string l = mName.ToLowerInvariant();
-            if (l == "mat_road_stone")      return new Color(0.86f, 0.78f, 0.66f, 1f); // Warm sunlit sandstone cobblestones!
-            if (l == "mat_ground_grass")    return new Color(0.56f, 0.78f, 0.38f, 1f); // Lush Konoha spring meadow!
-            if (l == "mat_ground_earth")    return new Color(0.76f, 0.64f, 0.48f, 1f);
-            if (l == "mat_hokage_red")      return new Color(0.84f, 0.24f, 0.19f, 1f); // Iconic crimson Hokage Tower!
-            if (l == "mat_hokage_roof")     return new Color(0.62f, 0.68f, 0.72f, 1f); // Slate-cerulean curved roof tiles!
-            if (l == "mat_hokage_trim")     return new Color(0.95f, 0.92f, 0.84f, 1f);
-            if (l == "mat_hokage_stack")    return new Color(0.88f, 0.84f, 0.76f, 1f);
-            if (l == "mat_emblem_red")      return new Color(0.88f, 0.18f, 0.16f, 1f);
-            if (l == "mat_emblem_rim")      return new Color(0.98f, 0.94f, 0.82f, 1f);
-            if (l == "mat_emblem_kanji")    return new Color(0.98f, 0.94f, 0.84f, 1f);
-            if (l == "mat_bridge_red")      return new Color(0.80f, 0.22f, 0.18f, 1f); // Vermilion Japanese arched bridge!
-            if (l == "mat_wood_dark")       return new Color(0.34f, 0.23f, 0.16f, 1f);
-            if (l == "mat_wood_mid")        return new Color(0.56f, 0.38f, 0.24f, 1f);
-            if (l == "mat_wood_plank")      return new Color(0.74f, 0.56f, 0.38f, 1f);
-            if (l == "mat_wall_cream")      return new Color(0.96f, 0.91f, 0.82f, 1f);
-            if (l == "mat_wall_warm")       return new Color(0.94f, 0.84f, 0.68f, 1f);
-            if (l == "mat_wall_tan")        return new Color(0.86f, 0.74f, 0.58f, 1f);
-            if (l == "mat_wall_red")        return new Color(0.80f, 0.30f, 0.24f, 1f);
-            if (l == "mat_wall_grey")       return new Color(0.76f, 0.78f, 0.80f, 1f);
-            if (l == "mat_cloth_white")     return new Color(0.97f, 0.95f, 0.90f, 1f); // Crisp white Ichiraku Noren!
-            if (l == "mat_cloth_red")       return new Color(0.86f, 0.18f, 0.16f, 1f); // Crimson Ichiraku calligraphy!
-            if (l == "mat_cloth_navy")      return new Color(0.18f, 0.28f, 0.50f, 1f);
-            if (l == "mat_roof_green_1")    return new Color(0.42f, 0.68f, 0.52f, 1f);
-            if (l == "mat_roof_green_2")    return new Color(0.34f, 0.60f, 0.46f, 1f);
-            if (l == "mat_roof_green_3")    return new Color(0.46f, 0.64f, 0.44f, 1f);
-            if (l == "mat_roof_blue_1")     return new Color(0.42f, 0.58f, 0.72f, 1f);
-            if (l == "mat_roof_blue_2")     return new Color(0.36f, 0.48f, 0.64f, 1f);
-            if (l == "mat_roof_red_1")      return new Color(0.84f, 0.38f, 0.30f, 1f);
-            if (l == "mat_roof_red_2")      return new Color(0.76f, 0.32f, 0.26f, 1f);
-            if (l == "mat_roof_red_3")      return new Color(0.88f, 0.46f, 0.34f, 1f);
-            if (l == "mat_roof_ochre_1")    return new Color(0.88f, 0.68f, 0.38f, 1f);
-            if (l == "mat_roof_ochre_2")    return new Color(0.82f, 0.58f, 0.34f, 1f);
-            if (l == "mat_roof_brown")      return new Color(0.62f, 0.44f, 0.32f, 1f);
-            if (l == "mat_roof_slate")      return new Color(0.48f, 0.54f, 0.62f, 1f);
-            if (l == "mat_stone_wall")      return new Color(0.76f, 0.73f, 0.68f, 1f);
-            if (l == "mat_stone_coping")    return new Color(0.84f, 0.80f, 0.74f, 1f);
-            if (l == "mat_foundation")      return new Color(0.68f, 0.66f, 0.62f, 1f);
-            if (l == "mat_window_dark")     return new Color(0.18f, 0.24f, 0.32f, 1f);
-            if (l == "mat_wire_dark")       return new Color(0.14f, 0.14f, 0.16f, 1f);
-            if (l == "mat_metal_grey")      return new Color(0.46f, 0.49f, 0.54f, 1f);
-            if (l == "mat_bronze_dark")     return new Color(0.36f, 0.32f, 0.26f, 1f);
-            if (l == "mat_bamboo")          return new Color(0.56f, 0.74f, 0.34f, 1f);
-            if (l == "mat_mountain_far")    return new Color(0.54f, 0.68f, 0.56f, 1f);
+            if (l == "mat_road_stone")      return new Color(0.96f, 0.94f, 0.89f, 1f); // Crisp sunlit VS_Cobblestone_Albedo!
+            if (l == "mat_ground_grass")    return new Color(0.68f, 0.82f, 0.62f, 1f); // Rich natural Ghibli sage-emerald meadow (no neon flat green!)
+            if (l == "mat_ground_earth")    return new Color(0.84f, 0.74f, 0.60f, 1f);
+            if (l == "mat_hokage_red")      return new Color(0.86f, 0.22f, 0.17f, 1f); // Iconic crimson Hokage Tower on clean stucco!
+            if (l == "mat_hokage_roof")     return new Color(0.76f, 0.84f, 0.90f, 1f); // Crisp slate-cerulean roof tiles!
+            if (l == "mat_hokage_trim")     return new Color(0.98f, 0.96f, 0.90f, 1f);
+            if (l == "mat_hokage_stack")    return new Color(0.92f, 0.89f, 0.82f, 1f);
+            if (l == "mat_emblem_red")      return new Color(0.90f, 0.16f, 0.14f, 1f);
+            if (l == "mat_emblem_rim")      return new Color(0.99f, 0.96f, 0.86f, 1f);
+            if (l == "mat_emblem_kanji")    return new Color(0.99f, 0.96f, 0.88f, 1f);
+            if (l == "mat_bridge_red")      return new Color(0.86f, 0.22f, 0.16f, 1f); // Vermilion Japanese arched bridge!
+            if (l == "mat_wood_dark")       return new Color(0.46f, 0.36f, 0.29f, 1f); // Rich dark cedar timber over VS_CedarWood!
+            if (l == "mat_wood_mid")        return new Color(0.80f, 0.72f, 0.64f, 1f);
+            if (l == "mat_wood_plank")      return new Color(0.98f, 0.94f, 0.88f, 1f); // Pure warm cedar planks!
+            if (l == "mat_wall_cream")      return new Color(0.99f, 0.96f, 0.90f, 1f); // Crisp clean Konoha ivory stucco!
+            if (l == "mat_wall_warm")       return new Color(0.96f, 0.88f, 0.74f, 1f);
+            if (l == "mat_wall_tan")        return new Color(0.88f, 0.78f, 0.64f, 1f);
+            if (l == "mat_wall_red")        return new Color(0.82f, 0.28f, 0.22f, 1f);
+            if (l == "mat_wall_grey")       return new Color(0.82f, 0.84f, 0.86f, 1f);
+            if (l == "mat_cloth_white")     return new Color(1.00f, 0.99f, 0.96f, 1f); // Razor-clean white linen Ichiraku Noren!
+            if (l == "mat_cloth_red")       return new Color(0.90f, 0.15f, 0.14f, 1f); // Vivid crimson calligraphy!
+            if (l == "mat_cloth_navy")      return new Color(0.18f, 0.28f, 0.52f, 1f);
+            if (l == "mat_roof_green_1")    return new Color(0.58f, 0.84f, 0.68f, 1f);
+            if (l == "mat_roof_green_2")    return new Color(0.48f, 0.76f, 0.60f, 1f);
+            if (l == "mat_roof_green_3")    return new Color(0.60f, 0.80f, 0.58f, 1f);
+            if (l == "mat_roof_blue_1")     return new Color(0.56f, 0.74f, 0.90f, 1f);
+            if (l == "mat_roof_blue_2")     return new Color(0.48f, 0.64f, 0.82f, 1f);
+            if (l == "mat_roof_red_1")      return new Color(0.92f, 0.48f, 0.38f, 1f);
+            if (l == "mat_roof_red_2")      return new Color(0.84f, 0.40f, 0.32f, 1f);
+            if (l == "mat_roof_red_3")      return new Color(0.94f, 0.54f, 0.42f, 1f);
+            if (l == "mat_roof_ochre_1")    return new Color(0.94f, 0.76f, 0.46f, 1f);
+            if (l == "mat_roof_ochre_2")    return new Color(0.88f, 0.66f, 0.40f, 1f);
+            if (l == "mat_roof_brown")      return new Color(0.76f, 0.58f, 0.46f, 1f);
+            if (l == "mat_roof_slate")      return new Color(0.64f, 0.72f, 0.82f, 1f);
+            if (l == "mat_stone_wall")      return new Color(0.96f, 0.95f, 0.92f, 1f); // Pure crisp VS_StoneMasonry!
+            if (l == "mat_stone_coping")    return new Color(1.00f, 0.98f, 0.94f, 1f);
+            if (l == "mat_foundation")      return new Color(0.88f, 0.86f, 0.82f, 1f);
+            if (l == "mat_window_dark")     return new Color(0.18f, 0.25f, 0.35f, 1f);
+            if (l == "mat_wire_dark")       return new Color(0.13f, 0.14f, 0.17f, 1f);
+            if (l == "mat_metal_grey")      return new Color(0.54f, 0.58f, 0.64f, 1f);
+            if (l == "mat_bronze_dark")     return new Color(0.46f, 0.39f, 0.30f, 1f);
+            if (l == "mat_bamboo")          return new Color(0.66f, 0.84f, 0.42f, 1f);
+            if (l == "mat_mountain_far")    return new Color(0.58f, 0.72f, 0.60f, 1f);
+            if (l == "mat_interior_plaster")  return new Color(0.99f, 0.96f, 0.90f, 1f);
+            if (l == "mat_interior_woodfloor")return new Color(0.98f, 0.84f, 0.66f, 1f); // Warm honey-cedar interior hardwood!
+            if (l == "mat_tatami_green")      return new Color(0.84f, 0.86f, 0.60f, 1f); // Authentic Japanese woven straw-sage tatami!
+            if (l == "mat_carpet_crimson")    return new Color(0.86f, 0.16f, 0.16f, 1f);
+            if (l == "mat_chalkboard_green")  return new Color(0.16f, 0.36f, 0.25f, 1f);
+            if (l == "mat_bedding_orange")    return new Color(0.99f, 0.50f, 0.15f, 1f);
+            if (l == "mat_bedding_navy")      return new Color(0.20f, 0.30f, 0.56f, 1f);
+            if (l == "mat_scroll_gold")       return new Color(0.96f, 0.88f, 0.64f, 1f);
+            if (l == "mat_steel_weapon")      return new Color(0.84f, 0.90f, 0.96f, 1f); // Crisp gleaming shinobi steel!
+            if (l == "mat_door_wood")         return new Color(0.56f, 0.40f, 0.26f, 1f);
+            if (l == "mat_door_shoji")        return new Color(1.00f, 0.95f, 0.82f, 1f);
+            // 5 New Shinobi Village Regional Palettes (Suna / Kiri / Kumo / Iwa / Ame!)
+            if (l == "mat_suna_sand")         return new Color(0.96f, 0.80f, 0.50f, 1f);
+            if (l == "mat_suna_cliff")        return new Color(0.84f, 0.50f, 0.28f, 1f);
+            if (l == "mat_suna_adobe")        return new Color(0.96f, 0.82f, 0.60f, 1f);
+            if (l == "mat_suna_adobe_warm")   return new Color(0.88f, 0.64f, 0.42f, 1f);
+            if (l == "mat_suna_dome")         return new Color(0.92f, 0.70f, 0.46f, 1f);
+            if (l == "mat_suna_rug_gold")     return new Color(0.88f, 0.56f, 0.18f, 1f);
+            if (l == "mat_palm_frond")        return new Color(0.38f, 0.72f, 0.30f, 1f);
+            if (l == "mat_kiri_stone")        return new Color(0.64f, 0.74f, 0.78f, 1f);
+            if (l == "mat_kiri_wall")         return new Color(0.88f, 0.94f, 0.96f, 1f);
+            if (l == "mat_kiri_roof_teal")    return new Color(0.24f, 0.56f, 0.62f, 1f);
+            if (l == "mat_kiri_roof_slate")   return new Color(0.34f, 0.48f, 0.60f, 1f);
+            if (l == "mat_kiri_carpet_blue")  return new Color(0.16f, 0.48f, 0.76f, 1f);
+            if (l == "mat_kumo_rock")         return new Color(0.54f, 0.58f, 0.68f, 1f);
+            if (l == "mat_kumo_snow")         return new Color(0.96f, 0.98f, 1.00f, 1f);
+            if (l == "mat_kumo_wall")         return new Color(0.96f, 0.97f, 0.99f, 1f);
+            if (l == "mat_kumo_roof_navy")    return new Color(0.24f, 0.36f, 0.58f, 1f);
+            if (l == "mat_kumo_gold")         return new Color(0.98f, 0.82f, 0.28f, 1f);
+            if (l == "mat_iwa_crag")          return new Color(0.66f, 0.40f, 0.28f, 1f);
+            if (l == "mat_iwa_ground")        return new Color(0.74f, 0.56f, 0.42f, 1f);
+            if (l == "mat_iwa_masonry")       return new Color(0.78f, 0.58f, 0.44f, 1f);
+            if (l == "mat_iwa_roof_rust")     return new Color(0.60f, 0.26f, 0.18f, 1f);
+            if (l == "mat_ame_steel_dark")    return new Color(0.28f, 0.34f, 0.42f, 1f);
+            if (l == "mat_ame_steel_mid")     return new Color(0.46f, 0.52f, 0.60f, 1f);
+            if (l == "mat_ame_concrete")      return new Color(0.42f, 0.46f, 0.52f, 1f);
+            if (l == "mat_ame_pipe_rust")     return new Color(0.56f, 0.40f, 0.32f, 1f);
+            if (info.category == "bark")    return new Color(0.92f, 0.88f, 0.84f, 1f);
 
-            // Lift dark hex colors slightly so Triplanar texture multiply stays lively & Genshin-vivid!
             Color c = info.tint;
             return new Color(
-                Mathf.Clamp(c.r * 1.15f + 0.06f, 0.12f, 1.0f),
-                Mathf.Clamp(c.g * 1.15f + 0.06f, 0.12f, 1.0f),
-                Mathf.Clamp(c.b * 1.15f + 0.06f, 0.12f, 1.0f),
+                Mathf.Clamp(c.r * 1.12f + 0.05f, 0.12f, 1.0f),
+                Mathf.Clamp(c.g * 1.12f + 0.05f, 0.12f, 1.0f),
+                Mathf.Clamp(c.b * 1.12f + 0.05f, 0.12f, 1.0f),
                 1f
             );
         }
@@ -763,52 +1057,54 @@ namespace NarutoGame.EditorTools
             RenderSettings.fogStartDistance = 120f;
             RenderSettings.fogEndDistance = 480f;
 
-            // 2. GOLDEN-HOUR DIRECTIONAL SUN (Shines FROM South-West toward North-East -> directly rakes across ALL 7 Hokage Faces, Hokage Mansion, Ichiraku & Naruto's face!)
+            // 2. GOLDEN-HOUR DIRECTIONAL SUN (Crisp tight grounded shadows raking across Konoha & ALL 7 Hokage Faces!)
             var sunGo = new GameObject("SunLight_KonohaGoldenHour");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.94f, 0.82f, 1f);
-            sun.intensity = 1.48f;
+            sun.intensity = 1.54f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.62f;
-            sun.shadowBias = 0.04f;
-            sun.shadowNormalBias = 0.35f;
-            sunGo.transform.rotation = Quaternion.Euler(30f, 36f, 0f);
+            sun.shadowStrength = 0.84f;
+            sun.shadowBias = 0.020f;
+            sun.shadowNormalBias = 0.16f;
+            sunGo.transform.rotation = Quaternion.Euler(32f, 38f, 0f);
             RenderSettings.sun = sun;
 
-            // 3. URP GLOBAL POST-PROCESSING VOLUME (ACES Tonemap + Genshin Vibrant Color + Tasteful High-Threshold Bloom!)
+            // 3. URP GLOBAL POST-PROCESSING VOLUME (FIXED SUB-ASSET SERIALIZATION -> Real HDR ACES + Selective Lantern/Rasengan Bloom!)
             var volGo = new GameObject("PostProcess_KonohaAnime");
             var vol = volGo.AddComponent<Volume>();
             vol.isGlobal = true;
             vol.priority = 10f;
             var profilePath = $"{VsRoot}/KonohaAnimePostProfile.asset";
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
-            if (profile == null)
-            {
-                profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, profilePath);
-            }
-            profile.components.Clear();
+            if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath) != null)
+                AssetDatabase.DeleteAsset(profilePath);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, profilePath);
 
             var tonemap = profile.Add<Tonemapping>(true);
             tonemap.mode.Override(TonemappingMode.ACES);
+            AssetDatabase.AddObjectToAsset(tonemap, profile);
 
             var colorAdj = profile.Add<ColorAdjustments>(true);
-            colorAdj.postExposure.Override(0.10f);
-            colorAdj.contrast.Override(9.5f);
-            colorAdj.saturation.Override(15.0f);
-            colorAdj.colorFilter.Override(new Color(1.0f, 0.985f, 0.96f, 1f));
+            colorAdj.postExposure.Override(0.04f);
+            colorAdj.contrast.Override(6.5f);
+            colorAdj.saturation.Override(5.5f);
+            colorAdj.colorFilter.Override(new Color(1.0f, 0.99f, 0.97f, 1f));
+            AssetDatabase.AddObjectToAsset(colorAdj, profile);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(1.12f); // Strictly catches ONLY lanterns, shoji & Rasengan core — NEVER blows out roads!
-            bloom.intensity.Override(0.28f);
-            bloom.scatter.Override(0.62f);
+            bloom.threshold.Override(1.25f); // Keeps Konoha plaster walls razor-crisp; ONLY HDR Rasengan, sparks & lanterns bloom!
+            bloom.intensity.Override(0.20f);
+            bloom.scatter.Override(0.40f);
+            AssetDatabase.AddObjectToAsset(bloom, profile);
 
             var vig = profile.Add<Vignette>(true);
-            vig.intensity.Override(0.15f);
+            vig.intensity.Override(0.14f);
             vig.smoothness.Override(0.45f);
+            AssetDatabase.AddObjectToAsset(vig, profile);
 
             EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
             vol.sharedProfile = profile;
 
             // 4. INSTANTIATE ALL 6 KONOHA VERTICAL SLICE FBX LAYERS & ALIGN NORTH (+Z) = HOKAGE MONUMENT!
@@ -816,14 +1112,27 @@ namespace NarutoGame.EditorTools
             //   SouthGate = Z -154, Bridge = Z -47, Ichiraku = (-11, -33), Hokage Mansion = Z +16..+47, 7-Hokage Cliff = Z +54..+95!
             var envRoot = new GameObject("Konoha_VerticalSlice_World");
             envRoot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            VillageArchitectureBuilder.Install(envRoot.transform);
             Material fallbackMat = matMap.Values.First();
 
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_TerrainRoads.fbx", envRoot.transform, matMap, fallbackMat, addMeshCollider: true, castShadows: true);
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Architecture.fbx", envRoot.transform, matMap, fallbackMat, addMeshCollider: true, castShadows: true);
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_HokageCliff.fbx",  envRoot.transform, matMap, fallbackMat, addMeshCollider: true, castShadows: true);
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Foliage.fbx",      envRoot.transform, matMap, fallbackMat, addMeshCollider: false, castShadows: true);
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Water.fbx",        envRoot.transform, matMap, fallbackMat, addMeshCollider: false, castShadows: false);
-            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_HeroProps.fbx",    envRoot.transform, matMap, fallbackMat, addMeshCollider: false, castShadows: true);
+            // Expanded Full-Village Konoha (West + Center + East + Hero Landmarks + 6 New South Landmarks + All Walkable Interiors!)
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_TerrainRoads.fbx",    envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Landmarks.fbx",       envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_District_Center.fbx", envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_District_West.fbx",   envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_District_East.fbx",   envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_HokageCliff.fbx",     envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Foliage.fbx",         envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_Water.fbx",           envRoot.transform, matMap, fallbackMat, addMeshCollider: false, castShadows: false);
+            InstantiateKonohaPart($"{KonohaDir}/VS_Konoha_HeroProps.fbx",       envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+
+            // Connected Shinobi Continent Highways + 5 Great Villages (Sunagakure, Kirigakure, Kumogakure, Iwagakure, Amegakure!)
+            InstantiateKonohaPart($"{WorldDir}/VS_World_Highways.fbx",          envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: false);
+            InstantiateKonohaPart($"{WorldDir}/VS_Village_Suna.fbx",            envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{WorldDir}/VS_Village_Kiri.fbx",            envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{WorldDir}/VS_Village_Kumo.fbx",            envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{WorldDir}/VS_Village_Iwa.fbx",             envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
+            InstantiateKonohaPart($"{WorldDir}/VS_Village_Ame.fbx",             envRoot.transform, matMap, fallbackMat, addMeshCollider: true,  castShadows: true);
 
             // 5. WARM ATMOSPHERIC POINT LIGHTS AT KEY KONOHA LANDMARKS (In world space: rotated 180° maps Blender (+X,+Y,+Z) -> Unity (+X,+Z,+Y), so Ichiraku is X=+11, Z=-33!)
             var lightsRoot = new GameObject("Konoha_LandmarkLights");
@@ -838,11 +1147,13 @@ namespace NarutoGame.EditorTools
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.fieldOfView = 54f;
             cam.nearClipPlane = 0.12f;
-            cam.farClipPlane = 650f;
+            cam.farClipPlane = 1150f;
             camGo.AddComponent<AudioListener>();
             var urpCam = camGo.AddComponent<UniversalAdditionalCameraData>();
             urpCam.renderPostProcessing = true;
-            urpCam.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            // SMAA preserves razor-sharp cobblestone/outline edges unlike blurry FXAA!
+            urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            urpCam.antialiasingQuality = AntialiasingQuality.Medium;
 
             var tpCam = camGo.AddComponent<NinjaThirdPersonCamera>();
             tpCam.distance = 4.9f;
@@ -909,9 +1220,15 @@ namespace NarutoGame.EditorTools
             hud.iconKunai       = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CustomTexDir}/Icon_Kunai.png");
             hud.featuredRival   = rivalAi;
 
-            // 11. ADD RUNTIME GROUND SNAPPER SO BOTH HERO & RIVAL LAND FLUSH ON KONOHA COBBLESTONES ON FRAME 1!
+            // 11. ADD RUNTIME GROUND SNAPPER, 6-VILLAGE REGION MANAGER, 337 INTERACTIVE DOORS & REGIONAL WEATHER VFX!
             var snapGo = new GameObject("[KonohaAxisAndSpawnAligner]");
             snapGo.AddComponent<VerticalSliceSpawnAligner>();
+            sysGo.AddComponent<ShinobiWorldRegionManager>();
+            var doorMgr = sysGo.AddComponent<KonohaDoorManager>();
+            matMap.TryGetValue("Mat_Door_Wood", out doorMgr.doorWoodMaterial);
+            matMap.TryGetValue("Mat_Door_Shoji", out doorMgr.doorShojiMaterial);
+            matMap.TryGetValue("Mat_Scroll_Gold", out doorMgr.doorBrassMaterial);
+            sysGo.AddComponent<KonohaAmbientVFX>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[VS_BUILDER] Saved scene -> {ScenePath}");
@@ -934,23 +1251,51 @@ namespace NarutoGame.EditorTools
             var oldSig = rival.GetComponent<HeroSignatureVFX>();
             if (oldSig != null) UnityEngine.Object.DestroyImmediate(oldSig);
 
-            // Give Rival distinct dark indigo-crimson Sound/Rogue Jonin palette while preserving smooth V2 mesh!
+            // Give Rival dedicated 2K Sound Village Jonin textures (battle scar, crimson eyes, Otogakure scratched headband, dark indigo-plum attire!)
+            var rivalFace = CreateOrUpdateMat($"{NarutoV2MatDir}/RivalJonin_Face.mat", "Naruto/AnimeCel");
+            rivalFace.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>($"{NarutoV2MatDir}/NarutoV2_Face.mat"));
+            var rfTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/RivalJonin_Face_BaseColor.png");
+            if (rfTex != null) rivalFace.SetTexture("_BaseMap", rfTex);
+            rivalFace.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(rivalFace);
+
             var rivalCloth = CreateOrUpdateMat($"{NarutoV2MatDir}/RivalJonin_Cloth.mat", "Naruto/AnimeCel");
             rivalCloth.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>($"{NarutoV2MatDir}/NarutoV2_Cloth.mat"));
-            rivalCloth.SetColor("_BaseColor", new Color(0.42f, 0.36f, 0.56f, 1f));
-            rivalCloth.SetColor("_ShadowColor", new Color(0.28f, 0.24f, 0.42f, 1f));
+            var rcTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/RivalJonin_Cloth_BaseColor.png");
+            if (rcTex != null)
+            {
+                rivalCloth.SetTexture("_BaseMap", rcTex);
+                rivalCloth.SetColor("_BaseColor", Color.white);
+            }
+            else
+            {
+                rivalCloth.SetColor("_BaseColor", new Color(0.42f, 0.36f, 0.56f, 1f));
+            }
+            rivalCloth.SetColor("_ShadowColor", new Color(0.32f, 0.28f, 0.44f, 1f));
             EditorUtility.SetDirty(rivalCloth);
 
             var rivalHair = CreateOrUpdateMat($"{NarutoV2MatDir}/RivalJonin_Hair.mat", "Naruto/AnimeCel");
             rivalHair.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>($"{NarutoV2MatDir}/NarutoV2_Hair.mat"));
-            rivalHair.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.36f, 1f)); // Dark raven-navy hair!
-            rivalHair.SetColor("_ShadowColor", new Color(0.12f, 0.14f, 0.24f, 1f));
+            var rhTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{NarutoV2TexDir}/RivalJonin_Hair_BaseColor.png");
+            if (rhTex != null)
+            {
+                rivalHair.SetTexture("_BaseMap", rhTex);
+                rivalHair.SetColor("_BaseColor", Color.white);
+            }
+            else
+            {
+                rivalHair.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.36f, 1f));
+            }
+            rivalHair.SetColor("_ShadowColor", new Color(0.18f, 0.20f, 0.32f, 1f));
+            rivalHair.SetColor("_DeepShadowColor", new Color(0.10f, 0.12f, 0.22f, 1f));
+            rivalHair.SetColor("_OutlineColor", new Color(0.10f, 0.10f, 0.18f, 1f));
             EditorUtility.SetDirty(rivalHair);
 
             foreach (var smr in rival.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 string n = smr.name.ToLowerInvariant();
-                if (n.Contains("hair")) smr.sharedMaterial = rivalHair;
+                if (n.Contains("face")) smr.sharedMaterial = rivalFace;
+                else if (n.Contains("hair")) smr.sharedMaterial = rivalHair;
                 else if (n.Contains("cloth")) smr.sharedMaterial = rivalCloth;
             }
 
@@ -985,7 +1330,7 @@ namespace NarutoGame.EditorTools
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(asset);
             inst.transform.SetParent(parent, false);
             inst.transform.localPosition = Vector3.zero;
-            inst.transform.localRotation = Quaternion.identity;
+            inst.transform.localRotation = asset.transform.localRotation;
             inst.transform.localScale = Vector3.one;
 
             int replaced = 0, missed = 0;
@@ -1015,7 +1360,16 @@ namespace NarutoGame.EditorTools
                 }
                 mr.sharedMaterials = newMats;
 
-                if (addMeshCollider && mr.GetComponent<Collider>() == null)
+                string mrLow = mr.name.ToLowerInvariant();
+                bool isInvisibleColliderProxy = mrLow.EndsWith("_col");
+                if (isInvisibleColliderProxy)
+                {
+                    mr.enabled = false;
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                }
+                bool skipColliderForLeafOrWire = mrLow.Contains("foliagecards") || mrLow.Contains("nonsolid");
+                if (addMeshCollider && !skipColliderForLeafOrWire && mr.GetComponent<Collider>() == null)
                 {
                     var mf = mr.GetComponent<MeshFilter>();
                     if (mf != null && mf.sharedMesh != null)
@@ -1039,6 +1393,7 @@ namespace NarutoGame.EditorTools
         }
 
         static Texture2D LoadKonohaTex(string fileName) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{KonohaTexDir}/{fileName}");
+        static Texture2D LoadCustomTex(string fileName) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{CustomTexDir}/{fileName}");
 
         static Material CreateOrUpdateMat(string path, string shaderName)
         {

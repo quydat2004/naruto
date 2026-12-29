@@ -1,0 +1,173 @@
+=== FULL CHARACTER RIG, SKIN WEIGHT & ANIMATION AUDIT ===
+
+--- HERO FBX: Assets/Game/VerticalSlice/NarutoV2/Naruto_Hero_V2.fbx ---
+  Avatar: valid=True, human=True, clips=19
+  HumanBones mapped: 52 (finger bones mapped: 30/30)
+  Mesh Cloth_LOD0: verts=7777, bones=62, unweightedVerts=0
+  Mesh Face_LOD0: verts=3085, bones=62, unweightedVerts=0
+  Mesh Hair_LOD0: verts=4409, bones=62, unweightedVerts=0
+  ZERO-WEIGHT BONES (0): 
+  Rest Feet/Hands X: LF=-0.105, RF=0.152, LH=-0.255, RH=0.266 | bottomH=0.076
+  Clip Climb        (0.80s): Elb[50-90°,maxΔ=5°] Knee[38-94°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Combo1       (0.63s): Elb[18-89°,maxΔ=28°] Knee[11-44°,maxΔ=9°] Contra/Ipsi=1/12 BadCurves=0
+  Clip Combo2       (0.70s): Elb[18-93°,maxΔ=23°] Knee[11-49°,maxΔ=10°] Contra/Ipsi=0/14 BadCurves=0
+  Clip Combo3       (0.83s): Elb[24-70°,maxΔ=11°] Knee[11-90°,maxΔ=19°] Contra/Ipsi=0/22 BadCurves=0
+  Clip Dash         (0.57s): Elb[26-26°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=0/0 BadCurves=1
+  Clip Dodge        (0.57s): Elb[26-26°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=0/0 BadCurves=1
+  Clip Fall         (0.80s): Elb[52-52°,maxΔ=0°] Knee[56-74°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Hit          (0.50s): Elb[34-47°,maxΔ=5°] Knee[11-35°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Idle         (3.00s): Elb[22-27°,maxΔ=0°] Knee[11-15°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Jog          (0.80s): Elb[65-90°,maxΔ=5°] Knee[18-85°,maxΔ=16°] Contra/Ipsi=19/2 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.17..1.21,d=0.35], Right Upper Leg Front-Back[-0.17..1.21,d=0.35]
+  Clip Jump         (0.57s): Elb[50-50°,maxΔ=0°] Knee[44-82°,maxΔ=10°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Knockdown    (1.17s): Elb[28-44°,maxΔ=2°] Knee[10-50°,maxΔ=4°] Contra/Ipsi=0/0 BadCurves=0
+  Clip KunaiThrow   (0.63s): Elb[18-85°,maxΔ=23°] Knee[11-37°,maxΔ=6°] Contra/Ipsi=10/5 BadCurves=0
+  Clip Land         (0.50s): Elb[24-49°,maxΔ=7°] Knee[11-96°,maxΔ=23°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Rasengan     (1.10s): Elb[18-85°,maxΔ=17°] Knee[11-63°,maxΔ=10°] Contra/Ipsi=13/17 BadCurves=1
+  Clip Run          (0.60s): Elb[63-90°,maxΔ=7°] Knee[18-95°,maxΔ=24°] Contra/Ipsi=15/0 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.33..1.43,d=0.54], Right Upper Leg Front-Back[-0.33..1.43,d=0.54]
+  Clip ShadowClone  (0.90s): Elb[24-94°,maxΔ=15°] Knee[11-35°,maxΔ=5°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Swim         (0.93s): Elb[34-34°,maxΔ=0°] Knee[26-26°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Walk         (1.07s): Elb[17-38°,maxΔ=3°] Knee[11-46°,maxΔ=9°] Contra/Ipsi=29/0 BadCurves=0
+
+--- HERO FBX: Assets/Game/Characters/NarutoHero/Naruto_Hero.fbx ---
+  Avatar: valid=True, human=True, clips=19
+  HumanBones mapped: 52 (finger bones mapped: 30/30)
+  Mesh Body_LOD0: verts=2018, bones=65, unweightedVerts=0
+  Mesh Face_LOD0: verts=4106, bones=65, unweightedVerts=0
+  Mesh Gear_LOD0: verts=653, bones=65, unweightedVerts=0
+  Mesh Hair_LOD0: verts=4741, bones=65, unweightedVerts=0
+  Mesh Outfit_LOD0: verts=3390, bones=65, unweightedVerts=0
+  ZERO-WEIGHT BONES (0): 
+  Rest Feet/Hands X: LF=-0.120, RF=0.168, LH=-0.275, RH=0.289 | bottomH=0.076
+  Clip Climb        (0.80s): Elb[47-87°,maxΔ=5°] Knee[38-94°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Combo1       (0.63s): Elb[15-86°,maxΔ=28°] Knee[11-44°,maxΔ=9°] Contra/Ipsi=1/12 BadCurves=0
+  Clip Combo2       (0.70s): Elb[15-90°,maxΔ=23°] Knee[11-49°,maxΔ=10°] Contra/Ipsi=0/14 BadCurves=0
+  Clip Combo3       (0.83s): Elb[21-67°,maxΔ=11°] Knee[11-90°,maxΔ=19°] Contra/Ipsi=0/22 BadCurves=0
+  Clip Dash         (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Dodge        (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Fall         (0.80s): Elb[49-49°,maxΔ=0°] Knee[56-74°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Hit          (0.50s): Elb[31-45°,maxΔ=5°] Knee[11-35°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Idle         (3.00s): Elb[19-24°,maxΔ=0°] Knee[11-15°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Jog          (0.80s): Elb[62-87°,maxΔ=5°] Knee[18-85°,maxΔ=16°] Contra/Ipsi=20/2 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.17..1.22,d=0.35], Right Upper Leg Front-Back[-0.17..1.22,d=0.35]
+  Clip Jump         (0.57s): Elb[47-47°,maxΔ=0°] Knee[44-82°,maxΔ=10°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Knockdown    (1.17s): Elb[25-41°,maxΔ=2°] Knee[10-50°,maxΔ=4°] Contra/Ipsi=0/0 BadCurves=0
+  Clip KunaiThrow   (0.63s): Elb[15-82°,maxΔ=23°] Knee[11-37°,maxΔ=6°] Contra/Ipsi=9/5 BadCurves=0
+  Clip Land         (0.50s): Elb[21-47°,maxΔ=7°] Knee[11-96°,maxΔ=23°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Rasengan     (1.10s): Elb[15-83°,maxΔ=17°] Knee[11-63°,maxΔ=10°] Contra/Ipsi=13/17 BadCurves=1
+  Clip Run          (0.60s): Elb[60-87°,maxΔ=7°] Knee[18-95°,maxΔ=24°] Contra/Ipsi=15/1 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.33..1.43,d=0.54], Right Upper Leg Front-Back[-0.33..1.43,d=0.54]
+  Clip ShadowClone  (0.90s): Elb[21-91°,maxΔ=15°] Knee[11-35°,maxΔ=5°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Swim         (0.93s): Elb[31-31°,maxΔ=0°] Knee[26-26°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Walk         (1.07s): Elb[14-35°,maxΔ=3°] Knee[11-46°,maxΔ=9°] Contra/Ipsi=29/0 BadCurves=0
+
+--- HERO FBX: Assets/Game/Characters/SasukeHero/Sasuke_Hero.fbx ---
+  Avatar: valid=True, human=True, clips=19
+  HumanBones mapped: 52 (finger bones mapped: 30/30)
+  Mesh Body_LOD0: verts=2018, bones=65, unweightedVerts=0
+  Mesh Face_LOD0: verts=3233, bones=65, unweightedVerts=0
+  Mesh Gear_LOD0: verts=609, bones=65, unweightedVerts=0
+  Mesh Hair_LOD0: verts=1563, bones=65, unweightedVerts=0
+  Mesh Outfit_LOD0: verts=1612, bones=65, unweightedVerts=0
+  ZERO-WEIGHT BONES (6): HeadbandTailL1, HeadbandTailL2, HeadbandTailR1, HeadbandTailR2, LeftJacketHem, RightJacketHem
+  Rest Feet/Hands X: LF=-0.121, RF=0.169, LH=-0.277, RH=0.291 | bottomH=0.076
+  Clip Climb        (0.80s): Elb[47-87°,maxΔ=5°] Knee[38-94°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Combo1       (0.63s): Elb[15-86°,maxΔ=28°] Knee[11-44°,maxΔ=9°] Contra/Ipsi=1/12 BadCurves=0
+  Clip Combo2       (0.70s): Elb[15-90°,maxΔ=23°] Knee[11-49°,maxΔ=10°] Contra/Ipsi=0/14 BadCurves=0
+  Clip Combo3       (0.83s): Elb[21-67°,maxΔ=11°] Knee[11-90°,maxΔ=19°] Contra/Ipsi=0/22 BadCurves=0
+  Clip Dash         (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Dodge        (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Fall         (0.80s): Elb[49-49°,maxΔ=0°] Knee[56-74°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Hit          (0.50s): Elb[31-45°,maxΔ=5°] Knee[11-35°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Idle         (3.00s): Elb[19-24°,maxΔ=0°] Knee[11-15°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Jog          (0.80s): Elb[62-87°,maxΔ=5°] Knee[18-85°,maxΔ=16°] Contra/Ipsi=21/2 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.17..1.22,d=0.35], Right Upper Leg Front-Back[-0.17..1.22,d=0.35]
+  Clip Jump         (0.57s): Elb[47-47°,maxΔ=0°] Knee[44-82°,maxΔ=10°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Knockdown    (1.17s): Elb[25-41°,maxΔ=2°] Knee[10-50°,maxΔ=4°] Contra/Ipsi=0/0 BadCurves=0
+  Clip KunaiThrow   (0.63s): Elb[15-82°,maxΔ=23°] Knee[11-37°,maxΔ=6°] Contra/Ipsi=9/5 BadCurves=0
+  Clip Land         (0.50s): Elb[21-47°,maxΔ=7°] Knee[11-96°,maxΔ=23°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Rasengan     (1.10s): Elb[15-83°,maxΔ=17°] Knee[11-63°,maxΔ=10°] Contra/Ipsi=13/17 BadCurves=1
+  Clip Run          (0.60s): Elb[60-87°,maxΔ=7°] Knee[18-95°,maxΔ=24°] Contra/Ipsi=15/1 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.33..1.43,d=0.54], Right Upper Leg Front-Back[-0.33..1.43,d=0.54]
+  Clip ShadowClone  (0.90s): Elb[21-91°,maxΔ=15°] Knee[11-35°,maxΔ=5°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Swim         (0.93s): Elb[31-31°,maxΔ=0°] Knee[26-26°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Walk         (1.07s): Elb[14-35°,maxΔ=3°] Knee[11-46°,maxΔ=9°] Contra/Ipsi=29/0 BadCurves=0
+
+--- HERO FBX: Assets/Game/Characters/SakuraHero/Sakura_Hero.fbx ---
+  Avatar: valid=True, human=True, clips=19
+  HumanBones mapped: 52 (finger bones mapped: 30/30)
+  Mesh Body_LOD0: verts=2653, bones=65, unweightedVerts=0
+  Mesh Face_LOD0: verts=3241, bones=65, unweightedVerts=0
+  Mesh Gear_LOD0: verts=240, bones=65, unweightedVerts=0
+  Mesh Hair_LOD0: verts=1563, bones=65, unweightedVerts=0
+  Mesh Outfit_LOD0: verts=1450, bones=65, unweightedVerts=0
+  ZERO-WEIGHT BONES (4): HeadbandTailL1, HeadbandTailL2, HeadbandTailR1, HeadbandTailR2
+  Rest Feet/Hands X: LF=-0.119, RF=0.166, LH=-0.272, RH=0.286 | bottomH=0.075
+  Clip Climb        (0.80s): Elb[47-87°,maxΔ=5°] Knee[38-94°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Combo1       (0.63s): Elb[15-86°,maxΔ=28°] Knee[11-44°,maxΔ=9°] Contra/Ipsi=1/12 BadCurves=0
+  Clip Combo2       (0.70s): Elb[15-90°,maxΔ=23°] Knee[11-49°,maxΔ=10°] Contra/Ipsi=0/14 BadCurves=0
+  Clip Combo3       (0.83s): Elb[21-67°,maxΔ=11°] Knee[11-90°,maxΔ=19°] Contra/Ipsi=0/22 BadCurves=0
+  Clip Dash         (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Dodge        (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Fall         (0.80s): Elb[49-49°,maxΔ=0°] Knee[56-74°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Hit          (0.50s): Elb[31-45°,maxΔ=5°] Knee[11-35°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Idle         (3.00s): Elb[19-24°,maxΔ=0°] Knee[11-15°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Jog          (0.80s): Elb[62-87°,maxΔ=5°] Knee[18-85°,maxΔ=16°] Contra/Ipsi=20/2 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.17..1.22,d=0.35], Right Upper Leg Front-Back[-0.17..1.22,d=0.35]
+  Clip Jump         (0.57s): Elb[47-47°,maxΔ=0°] Knee[44-82°,maxΔ=10°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Knockdown    (1.17s): Elb[25-41°,maxΔ=2°] Knee[10-50°,maxΔ=4°] Contra/Ipsi=0/0 BadCurves=0
+  Clip KunaiThrow   (0.63s): Elb[15-82°,maxΔ=23°] Knee[11-37°,maxΔ=6°] Contra/Ipsi=9/5 BadCurves=0
+  Clip Land         (0.50s): Elb[21-47°,maxΔ=7°] Knee[11-96°,maxΔ=23°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Rasengan     (1.10s): Elb[15-83°,maxΔ=17°] Knee[11-63°,maxΔ=10°] Contra/Ipsi=13/17 BadCurves=1
+  Clip Run          (0.60s): Elb[60-87°,maxΔ=7°] Knee[18-95°,maxΔ=24°] Contra/Ipsi=15/1 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.33..1.43,d=0.54], Right Upper Leg Front-Back[-0.33..1.43,d=0.54]
+  Clip ShadowClone  (0.90s): Elb[21-91°,maxΔ=15°] Knee[11-35°,maxΔ=5°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Swim         (0.93s): Elb[31-31°,maxΔ=0°] Knee[26-26°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Walk         (1.07s): Elb[14-35°,maxΔ=3°] Knee[11-46°,maxΔ=9°] Contra/Ipsi=29/0 BadCurves=0
+
+--- HERO FBX: Assets/Game/Characters/KakashiHero/Kakashi_Hero.fbx ---
+  Avatar: valid=True, human=True, clips=19
+  HumanBones mapped: 52 (finger bones mapped: 30/30)
+  Mesh Body_LOD0: verts=2017, bones=65, unweightedVerts=0
+  Mesh Face_LOD0: verts=3235, bones=65, unweightedVerts=0
+  Mesh Gear_LOD0: verts=698, bones=65, unweightedVerts=0
+  Mesh Hair_LOD0: verts=1689, bones=65, unweightedVerts=0
+  Mesh Outfit_LOD0: verts=1972, bones=65, unweightedVerts=0
+  ZERO-WEIGHT BONES (9): HeadbandTailL1, HeadbandTailL2, HeadbandTailR1, HeadbandTailR2, LeftSideHair, RightSideHair, JacketHemBack, LeftJacketHem, RightJacketHem
+  Rest Feet/Hands X: LF=-0.127, RF=0.177, LH=-0.291, RH=0.306 | bottomH=0.080
+  Clip Climb        (0.80s): Elb[47-87°,maxΔ=5°] Knee[38-94°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Combo1       (0.63s): Elb[15-86°,maxΔ=28°] Knee[11-44°,maxΔ=9°] Contra/Ipsi=1/12 BadCurves=0
+  Clip Combo2       (0.70s): Elb[15-90°,maxΔ=23°] Knee[11-49°,maxΔ=10°] Contra/Ipsi=0/15 BadCurves=0
+  Clip Combo3       (0.83s): Elb[21-67°,maxΔ=11°] Knee[11-90°,maxΔ=19°] Contra/Ipsi=0/22 BadCurves=0
+  Clip Dash         (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Dodge        (0.57s): Elb[23-23°,maxΔ=0°] Knee[10-70°,maxΔ=11°] Contra/Ipsi=4/0 BadCurves=1
+  Clip Fall         (0.80s): Elb[49-49°,maxΔ=0°] Knee[56-74°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Hit          (0.50s): Elb[31-45°,maxΔ=5°] Knee[11-35°,maxΔ=7°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Idle         (3.00s): Elb[19-24°,maxΔ=0°] Knee[11-15°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Jog          (0.80s): Elb[62-87°,maxΔ=5°] Knee[18-85°,maxΔ=16°] Contra/Ipsi=21/2 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.17..1.22,d=0.35], Right Upper Leg Front-Back[-0.17..1.22,d=0.35]
+  Clip Jump         (0.57s): Elb[47-47°,maxΔ=0°] Knee[44-82°,maxΔ=10°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Knockdown    (1.17s): Elb[25-41°,maxΔ=2°] Knee[10-50°,maxΔ=4°] Contra/Ipsi=0/0 BadCurves=0
+  Clip KunaiThrow   (0.63s): Elb[15-82°,maxΔ=23°] Knee[11-37°,maxΔ=6°] Contra/Ipsi=10/5 BadCurves=0
+  Clip Land         (0.50s): Elb[21-47°,maxΔ=7°] Knee[11-96°,maxΔ=23°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Rasengan     (1.10s): Elb[15-83°,maxΔ=17°] Knee[11-63°,maxΔ=10°] Contra/Ipsi=13/17 BadCurves=1
+  Clip Run          (0.60s): Elb[60-87°,maxΔ=7°] Knee[18-95°,maxΔ=24°] Contra/Ipsi=15/1 BadCurves=2
+      -> Left Upper Leg Front-Back[-0.33..1.43,d=0.54], Right Upper Leg Front-Back[-0.33..1.43,d=0.54]
+  Clip ShadowClone  (0.90s): Elb[21-91°,maxΔ=15°] Knee[11-35°,maxΔ=5°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Swim         (0.93s): Elb[31-31°,maxΔ=0°] Knee[26-26°,maxΔ=0°] Contra/Ipsi=0/0 BadCurves=0
+  Clip Walk         (1.07s): Elb[14-35°,maxΔ=3°] Knee[11-46°,maxΔ=9°] Contra/Ipsi=29/0 BadCurves=0
+  Cast A           : human=True, clips=13 (Idle,Land,Run,Climb,Hit,Fall,Swim,Knockdown), RestX LF=-0.22 RF=0.22 bottomH=0.074
+      Walk: maxElb=44°(maxΔ=7°) maxKnee=63° Contra/Ipsi=13/0
+      Run: maxElb=92°(maxΔ=7°) maxKnee=96° Contra/Ipsi=13/0
+  Cast Asuma       : human=True, clips=13 (Idle,Land,Run,Climb,Hit,Fall,Swim,Knockdown), RestX LF=-0.22 RF=0.22 bottomH=0.073
+      Walk: maxElb=44°(maxΔ=7°) maxKnee=63° Contra/Ipsi=13/0
+      Run: maxElb=20°(maxΔ=0°) maxKnee=96° Contra/Ipsi=0/11
+  Cast Boruto      : human=True, clips=13 (Idle,Land,Run,Climb,Hit,Fall,Swim,Knockdown), RestX LF=-0.16 RF=0.16 bottomH=0.058
+      Walk: maxElb=44°(maxΔ=7°) maxKnee=63° Contra/Ipsi=13/0
+      Run: maxElb=92°(maxΔ=7°) maxKnee=96° Contra/Ipsi=13/0
+  Cast Choji       : human=True, clips=13 (Idle,Land,Run,Climb,Hit,Fall,Swim,Knockdown), RestX LF=-0.19 RF=0.19 bottomH=0.063
+      Walk: maxElb=44°(maxΔ=7°) maxKnee=63° Contra/Ipsi=13/0
+      Run: maxElb=92°(maxΔ=7°) maxKnee=96° Contra/Ipsi=13/0
+
+=== SUMMARY 49 CAST: total=49, validHuman=49, issues=0 ===

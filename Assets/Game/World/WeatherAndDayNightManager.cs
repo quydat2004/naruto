@@ -46,7 +46,15 @@ namespace NarutoGame.World
         Material _lifeMatAdd;
 
         RegionWeatherType _lastAppliedWeather = (RegionWeatherType)(-1);
+        RegionWeatherType? _weatherOverride;
         bool _lastWasNight;
+
+        public void SetRegionWeather(RegionWeatherType weather)
+        {
+            _weatherOverride = weather;
+            ActiveWeather = weather;
+            ApplyLightingAndWeather(force: true);
+        }
 
         void Awake()
         {
@@ -109,7 +117,9 @@ namespace NarutoGame.World
 
             var region = WorldRegionCatalog.FindNearestRegion(refPos);
             float distToCenter = Vector2.Distance(new Vector2(refPos.x, refPos.z), new Vector2(region.unityCenter.x, region.unityCenter.z));
-            RegionWeatherType weather = distToCenter <= region.regionRadius * 1.45f ? region.weather : RegionWeatherType.Sun;
+            RegionWeatherType weather = _weatherOverride.HasValue
+                ? _weatherOverride.Value
+                : (distToCenter <= region.regionRadius * 1.45f ? region.weather : RegionWeatherType.Sun);
             ActiveWeather = weather;
 
             float sunAngle = (timeOfDayHours / 24f) * 360f - 90f;

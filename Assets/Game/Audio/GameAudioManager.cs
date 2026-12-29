@@ -35,6 +35,8 @@ namespace NarutoGame.Audio
         float _themeCheckTimer;
         string _pendingTheme;
         float _musicFadeState = 1f; // 1 = steady, fading out to switch, fading back in
+        EnemyAIController[] _cachedEnemies;
+        float _enemyCacheTimer;
 
         void Awake()
         {
@@ -117,19 +119,30 @@ namespace NarutoGame.Audio
 
             _themeCheckTimer -= Time.unscaledDeltaTime;
             if (_themeCheckTimer > 0f) return;
-            _themeCheckTimer = 1.4f;
+            _themeCheckTimer = 1.2f;
 
-            bool bossNear = false;
-            var enemies = FindObjectsOfType<EnemyAIController>();
-            for (int i = 0; i < enemies.Length; i++)
+            _enemyCacheTimer -= 1.2f;
+            if (_cachedEnemies == null || _enemyCacheTimer <= 0f)
             {
-                if (enemies[i].IsAlive && (enemies[i].aiState == EnemyAIState.Chase || enemies[i].aiState == EnemyAIState.Attack))
+                _cachedEnemies = FindObjectsOfType<EnemyAIController>();
+                _enemyCacheTimer = 6.0f;
+            }
+
+            bool inBattle = CombatController.Instance != null && CombatController.Instance.IsInCombat;
+            if (!inBattle && _cachedEnemies != null)
+            {
+                for (int i = 0; i < _cachedEnemies.Length; i++)
                 {
-                    if (enemies[i].tier == EnemyTier.StoryBoss) { bossNear = true; break; }
+                    var e = _cachedEnemies[i];
+                    if (e != null && e.IsAlive && (e.aiState == EnemyAIState.Chase || e.aiState == EnemyAIState.Attack))
+                    {
+                        inBattle = true;
+                        break;
+                    }
                 }
             }
 
-            if (bossNear)
+            if (inBattle)
                 PlayTheme("BossBattle");
             else if (WeatherAndDayNightManager.Instance != null)
             {
@@ -198,8 +211,8 @@ namespace NarutoGame.Audio
             PlaySfx("land_thud", 0.10f);
         }
 
-        void PlayDashSfx() => PlaySfx("whoosh", 0.10f);
-        void PlayJumpSfx() => PlaySfx("whoosh", 0.14f);
+        void PlayDashSfx() => PlaySfx("dash", 0.08f);
+        void PlayJumpSfx() => PlaySfx("jump", 0.10f);
         void PlayMissWhooshSfx() => PlaySfx("miss_whoosh", 0.14f);
 
         void PlayHitLandedSfx(string reactLabel, Vector3 pos, float dmg, bool isCrit)
@@ -244,32 +257,41 @@ namespace NarutoGame.Audio
 
         void SynthesizeOriginalAudioBank()
         {
-            _bgmClips["KonohaPeace"] = BuildPentatonicLoop("BGM_Konoha", new[] { 293.66f, 329.63f, 392.00f, 440.00f, 523.25f, 587.33f }, tempo: 0.42f, taiko: false, duration: 8.0f);
-            _bgmClips["SunaDesert"]  = BuildPentatonicLoop("BGM_Suna",   new[] { 220.00f, 233.08f, 293.66f, 329.63f, 392.00f, 440.00f }, tempo: 0.50f, taiko: true,  duration: 8.0f);
-            _bgmClips["AmeRain"]     = BuildPentatonicLoop("BGM_Ame",    new[] { 196.00f, 207.65f, 261.63f, 293.66f, 349.23f, 392.00f }, tempo: 0.65f, taiko: false, duration: 8.0f);
-            _bgmClips["BossBattle"]  = BuildPentatonicLoop("BGM_Boss",   new[] { 293.66f, 311.13f, 392.00f, 440.00f, 466.16f, 587.33f }, tempo: 0.22f, taiko: true,  duration: 6.0f);
+            // Load pre-generated 44.1kHz stereo Japanese instrument BGM & punchy shinobi SFX (.wav in Resources/Audio/)!
+            AudioClip LoadWav(string name) => Resources.Load<AudioClip>("Audio/" + name);
 
-            // Core movement & combat SFX
-            _sfxClips["step_stone"]  = BuildNoiseBurst("SFX_StepStone", 0.08f, 280f, 0.34f);
-            _sfxClips["step_soft"]   = BuildNoiseBurst("SFX_StepSoft",  0.10f, 160f, 0.25f);
-            _sfxClips["step_water"]  = BuildNoiseBurst("SFX_StepWater", 0.14f, 520f, 0.38f);
-            _sfxClips["land_thud"]   = BuildNoiseBurst("SFX_LandThud",  0.14f, 95f,  0.48f);
-            _sfxClips["whoosh"]      = BuildSweep("SFX_Whoosh",         0.18f, 480f, 160f, noiseMix: 0.55f);
-            _sfxClips["miss_whoosh"] = BuildSweep("SFX_MissWhoosh",     0.15f, 720f, 240f, noiseMix: 0.68f);
-            _sfxClips["hit_slash"]   = BuildSweep("SFX_Hit",            0.14f, 340f, 85f,  noiseMix: 0.45f);
-            _sfxClips["heavy_impact"]= BuildHeavyImpact("SFX_HeavyImpact");
-            _sfxClips["parry_clang"] = BuildMetallicClang("SFX_ParryClang");
+            var bgmKonoha = LoadWav("BGM_KonohaPeace");
+            var bgmBoss   = LoadWav("BGM_BossBattle");
+            _bgmClips["KonohaPeace"] = bgmKonoha != null ? bgmKonoha : BuildPentatonicLoop("BGM_Konoha", new[] { 293.66f, 329.63f, 392.00f, 440.00f, 523.25f, 587.33f }, tempo: 0.42f, taiko: false, duration: 8.0f);
+            _bgmClips["BossBattle"]  = bgmBoss   != null ? bgmBoss   : BuildPentatonicLoop("BGM_Boss",   new[] { 293.66f, 311.13f, 392.00f, 440.00f, 466.16f, 587.33f }, tempo: 0.22f, taiko: true,  duration: 6.0f);
+            _bgmClips["SunaDesert"]  = _bgmClips["KonohaPeace"];
+            _bgmClips["AmeRain"]     = _bgmClips["KonohaPeace"];
+
+            // Punchy pre-authored WAV combat & movement SFX (zero startup PCM generation lag!)
+            _sfxClips["step_stone"]  = LoadWav("SFX_StepStone")   ?? BuildNoiseBurst("SFX_StepStone", 0.08f, 280f, 0.34f);
+            _sfxClips["step_soft"]   = LoadWav("SFX_StepGrass")   ?? BuildNoiseBurst("SFX_StepSoft",  0.10f, 160f, 0.25f);
+            _sfxClips["step_water"]  = LoadWav("SFX_StepWater")   ?? BuildNoiseBurst("SFX_StepWater", 0.14f, 520f, 0.38f);
+            _sfxClips["land_thud"]   = LoadWav("SFX_Land")        ?? BuildNoiseBurst("SFX_LandThud",  0.14f, 95f,  0.48f);
+            _sfxClips["jump"]        = LoadWav("SFX_Jump")        ?? BuildSweep("SFX_Jump",           0.16f, 220f, 480f, noiseMix: 0.25f);
+            _sfxClips["dash"]        = LoadWav("SFX_Dash")        ?? BuildSweep("SFX_Dash",           0.22f, 640f, 180f, noiseMix: 0.65f);
+            _sfxClips["whoosh"]      = LoadWav("SFX_Whoosh")      ?? BuildSweep("SFX_Whoosh",         0.18f, 480f, 160f, noiseMix: 0.55f);
+            _sfxClips["miss_whoosh"] = LoadWav("SFX_Whoosh")      ?? BuildSweep("SFX_MissWhoosh",     0.15f, 720f, 240f, noiseMix: 0.68f);
+            _sfxClips["hit_slash"]   = LoadWav("SFX_HitImpact")   ?? BuildSweep("SFX_Hit",            0.14f, 340f, 85f,  noiseMix: 0.45f);
+            _sfxClips["heavy_impact"]= LoadWav("SFX_HitCrit")     ?? BuildHeavyImpact("SFX_HeavyImpact");
+            _sfxClips["parry_clang"] = LoadWav("SFX_ParryClang")  ?? BuildMetallicClang("SFX_ParryClang");
             _sfxClips["perfect_dodge_chime"] = BuildCrystallineChime("SFX_DodgeChime");
-            _sfxClips["kunai"]       = BuildSweep("SFX_Kunai",          0.15f, 1600f, 700f, noiseMix: 0.35f);
-            _sfxClips["jutsu_burst"] = BuildSweep("SFX_Jutsu",          0.55f, 180f, 680f, noiseMix: 0.50f);
-            _sfxClips["electric_chidori"] = BuildElectricChirp("SFX_Chidori");
-            _sfxClips["smoke_pop"]   = BuildSmokePop("SFX_SmokePop");
-            _sfxClips["earth_shatter"]= BuildEarthShatter("SFX_EarthShatter");
-            _sfxClips["kamui_warp"]  = BuildKamuiWarp("SFX_KamuiWarp");
-            _sfxClips["ui_click"]    = BuildTone("SFX_UiClick", 0.09f, 780f);
+            _sfxClips["kunai"]       = LoadWav("SFX_KunaiThrow")  ?? BuildSweep("SFX_Kunai",          0.15f, 1600f, 700f, noiseMix: 0.35f);
+            _sfxClips["jutsu_burst"] = LoadWav("SFX_Rasengan")    ?? BuildSweep("SFX_Jutsu",          0.55f, 180f, 680f, noiseMix: 0.50f);
+            _sfxClips["smoke_pop"]   = LoadWav("SFX_ShadowClone") ?? BuildSmokePop("SFX_SmokePop");
+            _sfxClips["electric_chidori"] = _sfxClips["jutsu_burst"];
+            _sfxClips["earth_shatter"]    = _sfxClips["heavy_impact"];
+            _sfxClips["kamui_warp"]       = _sfxClips["jutsu_burst"];
+            _sfxClips["ui_click"]    = BuildTone("SFX_UiClick", 0.08f, 820f);
             _sfxClips["fanfare"]     = BuildFanfare("SFX_Fanfare");
-            _sfxClips["amb_rain"]    = BuildAmbientLoop("AMB_Rain", 3.5f, brightRain: true);
-            _sfxClips["amb_wind"]    = BuildAmbientLoop("AMB_Wind", 4.0f, brightRain: false);
+            _sfxClips["door_slide"]  = LoadWav("SFX_DoorSlide")   ?? BuildNoiseBurst("SFX_DoorSlide", 0.30f, 240f, 0.32f);
+            _sfxClips["door_open"]   = LoadWav("SFX_DoorOpen")    ?? BuildNoiseBurst("SFX_DoorOpen",  0.34f, 195f, 0.36f);
+            _sfxClips["amb_wind"]    = LoadWav("AMB_KonohaWind")  ?? BuildAmbientLoop("AMB_Wind", 4.0f, brightRain: false);
+            _sfxClips["amb_rain"]    = _sfxClips["amb_wind"];
         }
 
         static AudioClip BuildHeavyImpact(string name)

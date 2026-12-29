@@ -1,35 +1,40 @@
 # Naruto Open World — Game Thế Giới Mở Anime (Unity URP • Windows64)
 
+> **[Chơi Naruto Open World trên Windows](Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe)**. Giữ nguyên thư mục `NarutoOpenWorld_Data` bên cạnh tệp chạy. [Khám phá Làng Lá và quán mì](Docs/VillageLife/README.md).
+
+<details>
+<summary>Tài liệu phát triển bản sáu làng trong Unity</summary>
+
+Cảnh `Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity` chứa menu và cả sáu làng. [Xem trận đấu trước và sau](Docs/DuelQA/index.html) · [Cách đỡ và phản đòn](Docs/DuelQA/README.md) · [Xem chậm chuyển động](Docs/ActionQA/index.html) · [Các động tác và phím](Docs/ActionQA/README.md) · [So sánh hiệu ứng](Docs/VisualQA/index.html) · [Chỉnh độ nét và xem kiểm thử](Docs/VisualQA/README.md) · [So sánh kiến trúc](Docs/ArchitectureQA/index.html) · [Nguồn Blender và kiểm thử](Docs/ArchitectureQA/README.md).
+
+</details>
+
 > **Fan game cá nhân** phong cách anime stylized (Unity **2022.3.62f3** + URP **14.0.12** + Blender **5.2.3 LTS**). Toàn bộ nhân vật Đội 7, shader cel/nước/fog, chunk thế giới mở, biểu tượng game và nhạc nền/SFX đều được tự dựng hoặc tự tổng hợp, **không sao chép tài sản thương mại**.
 
 ---
 
 ## 1. Cách Mở & Chơi Ngay Bản Build Windows64 Độc Lập
 1. Chạy trực tiếp tệp: **`Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe`** *(hoặc mở project bằng Unity `2022.3.62f3`, chạy menu `Tools → Naruto → Gate 7 - Run Full QA Audit & Build Final Windows64 Release` để tự build lại)*.
-2. Game khởi động tại **Menu Chính (`MainMenu`)**:
-   - **Chơi Mới (New Game):** Bắt đầu tại cổng Nam Làng Lá Konoha với Đội 7 (Naruto, Sasuke, Sakura, Kakashi), bản đồ phủ sương Fog of War tối hoàn toàn ngoại trừ vùng nhỏ quanh Konoha.
-   - **Tiếp Tục / Tải Game (3 Ô Lưu):** Khôi phục chính xác vị trí, đội hình, nhiệm vụ, Ryo, kỹ năng, trang bị và toàn bộ sương bản đồ đã mở.
-   - **Cài Đặt:** Chọn sẵn mức đồ họa **Thấp** (tối ưu cho Intel UHD 1080p ~36–50 FPS), **Trung bình (MSAA 2x)** hoặc **Cao (MSAA 4x)**, độ khó **Dễ / Thường / Khó**, âm lượng, VSync, FPS cap và **Giảm rung/chớp cho người nhạy cảm**.
+2. Kiểm tra dòng **SÁU LÀNG** ở góc dưới menu **LÀNG LÁ KONOHA** rồi chọn **BẮT ĐẦU**. Naruto xuất phát một mình ở cổng nam.
+3. Trong **Cài đặt**, bạn có thể thay đổi độ nhạy camera, giảm rung, chỉnh âm lượng và chất lượng hiển thị.
 
----
+## 2. Điều khiển
 
-## 2. Hướng Dẫn Điều Khiển (Bàn Phím, Chuột & Tay Cầm)
-| Hành động | Bàn phím & Chuột | Tay cầm (Gamepad) |
-|---|---|---|
-| Di chuyển | `W / A / S / D` hoặc Mũi tên | Cần trái (Left Stick) |
-| Chạy nhanh & **Leo tường/vách đá bằng Chakra** | Giữ `Left Shift` | Nút bấm cần trái (`L3`) |
-| Nhảy / Nhảy kép | `Space` | Nút `A` / `Cross` |
-| **Chạy trên mặt nước / Bơi** | Chạy xuống nước khi còn Chakra (hết Chakra tự chuyển sang Bơi) | Tự động theo Chakra |
-| Xoay & Thu phóng Camera | Giữ `Chuột Phải` + kéo • Cuộn chuột | Cần phải |
-| Combo 3 đòn thường / Đòn nặng / Ném Kunai | `Chuột Trái` (hoặc `J`) / `K` / `R` | `X` / `Y` / `RB` |
-| Kỹ năng đặc trưng (Rasengan / Chidori / Anh Hoa / Raikiri) | `E` | `LB` |
-| Chiêu cuối (Ảnh Phân Thân / Thiên Điểu Lưu / Chưởng Tiên / Kamui) | `X` hoặc `V` | `RT` |
-| Đỡ & Phản đòn đúng nhịp (Parry) / Né Dash bất tử | `F` (hoặc `Left Ctrl`) / `C` | `LT` / `B` |
-| Khóa mục tiêu nhẹ | `Q` hoặc `Chuột Giữa` | `R3` |
-| **Đổi thành viên Đội 7 (4 người)** | Phím `1 / 2 / 3 / 4` hoặc `Tab` | D-Pad |
-| **Bản đồ Thế Giới Fog of War & Fast Travel** | `M` (Zoom bằng cuộn chuột, kéo chuột di chuyển, nhấn `★` để dịch chuyển) | `Back / Select` |
-| Tương tác NPC (Nhiệm vụ / Cửa hàng / Sư phụ) | `G` | `Y` khi gần NPC |
-| Menu Tạm Dừng & 9 Tab Hệ Thống | `Esc` • Phím nhanh: `I` (Túi), `J` (Nhiệm vụ), `K` (Kỹ năng), `P` (Đội hình), `B` (Cửa hàng) | `Start` |
+| Phím | Thao tác |
+| --- | --- |
+| WASD hoặc mũi tên | Di chuyển theo hướng camera |
+| Di chuột, lăn bánh xe | Xoay, thu phóng camera |
+| Alt trái hoặc Caps Lock | Đi bộ hoặc bật tắt chế độ đi bộ |
+| Shift trái | Chạy nhanh, giữ hướng vào tường để leo |
+| Space, C | Nhảy hoặc nhảy kép, lướt né |
+| F, M, Esc | Mở cửa khi có lời nhắc, bản đồ, tạm dừng |
+| G tại quầy Ichiraku, H | Mua mì với giá 120 Ryo, ăn một phần để hồi tối đa 450 HP |
+| Chuột trái hoặc J, K, R | Đánh thường, đánh nặng, ném kunai |
+| T hoặc Ctrl trái | Đỡ và phản đòn |
+| Tab hoặc chuột giữa | Khóa hoặc bỏ khóa mục tiêu |
+| E, Q | Rasengan, Ảnh Phân Thân |
+
+[Xem hướng dẫn di chuyển](Docs/TraversalQA/README.md) · [Kiểm tra kiến trúc](Docs/ArchitectureQA/README.md)
 
 ---
 
@@ -75,7 +80,10 @@ Naruto/
 
 ---
 
-## 4. Vị Trí Lưu File Save & Cơ Chế An Toàn Dữ Liệu
+## 4. Dữ liệu chiến dịch cũ
+
+Các tệp dưới đây thuộc cảnh OpenWorld_Shinobi. Bản sáu làng dùng bản đồ và menu riêng, chưa tải được các ô lưu của chiến dịch cũ. Tiền và vật phẩm trong bản sáu làng chỉ có hiệu lực trong phiên chơi.
+
 - **Đường dẫn lưu trên Windows:**
   `%USERPROFILE%\AppData\LocalLow\ShinobiFanDev\Naruto Open World\Saves\`
 - **Cấu trúc tệp trong thư mục `Saves/`:**

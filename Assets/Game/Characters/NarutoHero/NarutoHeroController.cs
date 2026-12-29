@@ -18,7 +18,10 @@ namespace NarutoGame.Characters
     {
         static readonly int PropFaceForward = Shader.PropertyToID("_FaceForward");
         static readonly int PropFaceRight   = Shader.PropertyToID("_FaceRight");
+        static readonly int PropGlowColor   = Shader.PropertyToID("_GlowColor");
+        static readonly int PropGlowInt     = Shader.PropertyToID("_GlowIntensity");
         static readonly int HashLocomotion  = Animator.StringToHash("Base Layer.Locomotion");
+        static readonly int HashIdle        = Animator.StringToHash("Base Layer.Idle");
         static readonly int ParamMoveSpeed  = Animator.StringToHash("MoveSpeed");
 
         [Header("Hero Metadata")]
@@ -45,9 +48,17 @@ namespace NarutoGame.Characters
         [NonSerialized] public string currentAction = "Idle";
         [NonSerialized] public float actionElapsed;
 
+        public ActionMotion Motion { get; private set; }
+        public int ActionSerial { get; private set; }
         Animator _animator;
         ShinobiAnimationRigController _rigController;
         MaterialPropertyBlock _faceMpb;
+        MaterialPropertyBlock _bodyGlowMpb;
+        SkinnedMeshRenderer[] _allBodyRenderers;
+        Color _auraColor = new Color(0.18f, 0.82f, 1.0f, 1f);
+        float _auraPeak;
+        float _auraTimer;
+        float _auraDuration = 0.45f;
         readonly Dictionary<string, int>[] _blendMaps = new Dictionary<string, int>[4];
         bool _hasLocomotionBlendTree;
         bool _rasenganGroundBurstFired;
@@ -58,11 +69,24 @@ namespace NarutoGame.Characters
         {
             _animator = GetComponent<Animator>();
             _rigController = GetComponent<ShinobiAnimationRigController>();
+            if (_animator.isHuman && _animator.runtimeAnimatorController != null &&
+                _animator.runtimeAnimatorController.name == "NarutoHeroV2")
+                Motion = GetComponent<ActionMotion>() ?? gameObject.AddComponent<ActionMotion>();
             _faceMpb = new MaterialPropertyBlock();
+            _bodyGlowMpb = new MaterialPropertyBlock();
+            _allBodyRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             if (vfx == null && !isClone)
                 vfx = GetComponent<NarutoHeroVFX>();
 
             AutoBindReferences();
+        }
+
+        public void PulseChakraGlow(Color glowCol, float peakIntensity = 0.85f, float duration = 0.55f)
+        {
+            _auraColor = glowCol;
+            _auraPeak = peakIntensity;
+            _auraDuration = Mathf.Max(0.10f, duration);
+            _auraTimer = _auraDuration;
         }
 
         public void AutoBindReferences()
@@ -102,25 +126,80 @@ namespace NarutoGame.Characters
             }
         }
 
-        public void PlayAction(string stateName, float fadeSeconds = 0.08f)
+        /// <summary>
+        /// Smoothly exits Jump/Fall/Dodge/Climb back into Locomotion or Idle WITHOUT zeroing MoveSpeed!
+        /// Eliminates the ugly mid-sprint Idle snap when landing or finishing a Dash!
+        /// </summary>
+        public void ReturnToLocomotionSmooth(float fadeSeconds = 0.08f)
+        {
+            if (Animator == null || Animator.runtimeAnimatorController == null) return;
+            float curMove = Animator.GetFloat(ParamMoveSpeed);
+            bool moving = curMove > 0.05f;
+            int targetHash = (moving && _hasLocomotionBlendTree)
+                ? HashLocomotion
+                : (Animator.HasState(0, HashIdle) ? HashIdle : HashLocomotion);
+            currentAction = moving ? "Run" : "Idle";
+            actionElapsed = 0f;
+            if (fadeSeconds <= 0f)
+                Animator.Play(targetHash, 0, 0f);
+            else
+                Animator.CrossFadeInFixedTime(targetHash, fadeSeconds, 0);
+        }
+
+        public void SetGuardBarrierActive(bool active)
+        {
+            if (!isClone && vfx != null)
+                vfx.SetGuardBarrierActive(active);
+        }
+
+        public void EnsureLoopingAction(string stateName, float fadeSeconds = 0.12f)
+        {
+            if (Animator == null || Animator.runtimeAnimatorController == null || string.IsNullOrEmpty(stateName))
+                return;
+            var cur = Animator.GetCurrentAnimatorStateInfo(0);
+            if (cur.IsName(stateName))
+            {
+                currentAction = stateName;
+                return;
+            }
+            if (Animator.IsInTransition(0) && Animator.GetNextAnimatorStateInfo(0).IsName(stateName))
+            {
+                currentAction = stateName;
+                return;
+            }
+            PlayAction(stateName, fadeSeconds);
+        }
+
+        public void PlayAction(string stateName, float fadeSeconds = 0.08f, bool skipDefaultVfx = false)
         {
             if (Animator == null || Animator.runtimeAnimatorController == null || string.IsNullOrEmpty(stateName))
                 return;
 
             currentAction = stateName;
             actionElapsed = 0f;
+            ActionSerial++;
             _rasenganGroundBurstFired = false;
 
             if (_rigController == null)
                 _rigController = GetComponent<ShinobiAnimationRigController>();
 
-            // Route Idle/Walk/Run cleanly through Locomotion BlendTree when upgraded controller is present!
-            if (_hasLocomotionBlendTree && (stateName == "Idle" || stateName == "Walk" || stateName == "Run"))
+            // Route Idle vs Walk/Jog/Run cleanly (supports dedicated Idle state + Walk/Jog/Run Locomotion BlendTree!)
+            if (stateName == "Idle")
             {
-                float targetBlend = stateName == "Run" ? 1.0f : (stateName == "Walk" ? 0.48f : 0.0f);
-                float hintSpeed   = stateName == "Run" ? 8.2f : (stateName == "Walk" ? 4.0f : 0.0f);
+                Animator.SetFloat(ParamMoveSpeed, 0.0f);
+                _rigController?.SetScriptedLocomotionHint(0f, 0f);
+                int idleHash = Animator.HasState(0, HashIdle) ? HashIdle : HashLocomotion;
+                if (fadeSeconds <= 0f)
+                    Animator.Play(idleHash, 0, 0f);
+                else
+                    Animator.CrossFadeInFixedTime(idleHash, fadeSeconds, 0);
+            }
+            else if (_hasLocomotionBlendTree && (stateName == "Walk" || stateName == "Jog" || stateName == "Run"))
+            {
+                float targetBlend = stateName == "Run" ? 1.00f : (stateName == "Jog" ? 0.56f : 0.24f);
+                float hintSpeed   = stateName == "Run" ? 7.80f : (stateName == "Jog" ? 4.50f : 1.95f);
                 Animator.SetFloat(ParamMoveSpeed, targetBlend);
-                _rigController?.SetScriptedLocomotionHint(hintSpeed, stateName == "Idle" ? 0f : 0.65f);
+                _rigController?.SetScriptedLocomotionHint(hintSpeed, 0.65f);
                 if (fadeSeconds <= 0f)
                     Animator.Play(HashLocomotion, 0, 0f);
                 else
@@ -146,10 +225,21 @@ namespace NarutoGame.Characters
             else if (stateName == "Hit" && _rigController != null)
                 _rigController.NotifyHitReaction();
 
-            if (!isClone && vfx != null)
+            if (!isClone && !skipDefaultVfx && vfx != null)
             {
                 if (stateName == "ShadowClone")
-                    vfx.TriggerShadowCloneBurst(2.4f);
+                {
+                    vfx.TriggerShadowCloneBurstDelayed(HeroSignatureVFX.SealTime, 3.6f);
+                    PulseChakraGlow(new Color(1.0f, 0.74f, 0.24f, 1f), 0.30f, 0.52f);
+                }
+                else if (stateName == "Rasengan")
+                {
+                    PulseChakraGlow(new Color(0.16f, 0.78f, 1.0f, 1f), 0.34f, 0.85f);
+                }
+                else if (stateName == "Combo3")
+                {
+                    PulseChakraGlow(new Color(1.0f, 0.54f, 0.20f, 1f), 0.28f, 0.34f);
+                }
                 else if (stateName == "KunaiThrow")
                     vfx.SpawnKunaiProjectile();
                 else if (stateName != "Rasengan")
@@ -180,6 +270,17 @@ namespace NarutoGame.Characters
         {
             actionElapsed += Time.deltaTime;
             UpdateFaceSdfVectors();
+            UpdateChakraAuraGlow();
+
+            // Auto-sync currentAction back to Idle/Run once Animator returns to Idle/Locomotion (fixes permanent angry face bug!)
+            if (Animator != null && actionElapsed > 0.18f && !Animator.IsInTransition(0))
+            {
+                var stCur = Animator.GetCurrentAnimatorStateInfo(0);
+                if (stCur.IsName("Idle") && currentAction != "Idle")
+                    currentAction = "Idle";
+                else if (stCur.IsName("Locomotion") && currentAction != "Run" && currentAction != "Walk" && currentAction != "Jog")
+                    currentAction = "Run";
+            }
 
             // Natural blink rhythm (never erases smile/angry/talk mouth expressions!)
             float blinkWeight = 0f;
@@ -197,10 +298,10 @@ namespace NarutoGame.Characters
                     var st = Animator.GetCurrentAnimatorStateInfo(0);
                     bool inState = st.IsName("Rasengan");
                     float norm = inState ? Mathf.Clamp01(st.normalizedTime) : Mathf.Clamp01(actionElapsed / 1.15f);
-                    bool show = norm >= 0.08f && norm <= 0.92f && actionElapsed < 1.35f;
+                    bool show = actionElapsed >= .18f && norm >= 0.10f && norm <= 0.90f && actionElapsed < 1.30f;
                     vfx.SetRasenganActive(show, norm);
 
-                    if (!_rasenganGroundBurstFired && norm >= 0.42f)
+                    if (!_rasenganGroundBurstFired && actionElapsed >= HeroSignatureVFX.ThrustTime)
                     {
                         _rasenganGroundBurstFired = true;
                         AnimeVFXLibrary.Instance?.PlayRasenganGroundBurst(transform.position + transform.forward * 1.15f);
@@ -211,6 +312,43 @@ namespace NarutoGame.Characters
                 else
                 {
                     vfx.SetRasenganActive(false);
+                }
+            }
+        }
+
+        void UpdateChakraAuraGlow()
+        {
+            if (_allBodyRenderers == null || _allBodyRenderers.Length == 0) return;
+            float glowVal = 0f;
+            if (_auraTimer > 0f)
+            {
+                _auraTimer = Mathf.Max(0f, _auraTimer - Time.deltaTime);
+                float u = 1f - (_auraTimer / _auraDuration);
+                glowVal = _auraPeak * Mathf.Sin(u * Mathf.PI);
+            }
+
+            // Apply chakra silhouette aura cleanly to Hair & Cloth (keep Face SDF MPB separate so Face vectors never get overwritten!)
+            for (int i = 0; i < _allBodyRenderers.Length; i++)
+            {
+                var smr = _allBodyRenderers[i];
+                if (smr == null) continue;
+                bool isFace = false;
+                if (faceRenderers != null)
+                {
+                    for (int f = 0; f < faceRenderers.Length; f++)
+                        if (faceRenderers[f] == smr) { isFace = true; break; }
+                }
+                if (isFace)
+                {
+                    _faceMpb.SetColor(PropGlowColor, _auraColor);
+                    _faceMpb.SetFloat(PropGlowInt, glowVal * 0.35f);
+                    smr.SetPropertyBlock(_faceMpb);
+                }
+                else
+                {
+                    _bodyGlowMpb.SetColor(PropGlowColor, _auraColor);
+                    _bodyGlowMpb.SetFloat(PropGlowInt, glowVal);
+                    smr.SetPropertyBlock(_bodyGlowMpb);
                 }
             }
         }

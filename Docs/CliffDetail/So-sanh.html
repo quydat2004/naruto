@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vách đá Hokage • Làng Lá</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin:0; background:#151819; color:#f9efd9; font:16px/1.45 system-ui,sans-serif }
+  main { max-width:1600px; margin:auto; padding:clamp(12px,2vw,32px) }
+  header,footer,nav { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  h1 { margin:0; font:600 clamp(22px,3vw,38px) Georgia,serif }
+  button { background:#292d2d; border:1px solid #525451; color:inherit; border-radius:6px; font:inherit; padding:7px 16px; cursor:pointer }
+  button[aria-pressed=true] { background:#ffce80; color:#31210d; border-color:transparent }
+  figure { position:relative; aspect-ratio:16/9; margin:18px 0; --split:40%; overflow:hidden }
+  img { position:absolute; inset:0; width:100%; height:100% }
+  #before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  b { position:absolute; top:45%; padding:5px 12px; background:#151819dd; border-radius:6px; font-size:14px }
+  #left { left:10px } #right { right:10px }
+  i { position:absolute; top:0; bottom:0; left:var(--split); width:2px; background:#fff; box-shadow:0 0 4px #20150b }
+  i::after { content:"↔"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; color:#151819; padding:4px 9px; border-radius:50%; font:22px system-ui }
+  input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y }
+  figure:focus-within { outline:2px solid #ffce80 }
+  footer { color:#cccac0; font-size:14px }
+  a { color:#ffce80 }
+</style>
+<main>
+  <header>
+    <h1>Vách đá Hokage</h1>
+    <nav aria-label="Góc nhìn">
+      <button data-view="09_hokage_7faces_closeup">Bảy tượng</button>
+      <button data-view="05_konoha_panorama_hokage">Toàn cảnh</button>
+      <button data-view="10_main_menu">Menu chính</button>
+    </nav>
+  </header>
+  <figure>
+    <img id="after" alt="Vách đá sau khi sửa">
+    <img id="before" alt="Vách đá trước khi sửa">
+    <b id="left">Trước</b><b id="right">Sau</b><i></i>
+    <input type="range" min="0" max="100" value="40" aria-label="Tỉ lệ hiển thị ảnh trước khi sửa">
+  </figure>
+  <footer>
+    <span>Kéo thanh chia hoặc dùng phím ← → để so sánh.</span>
+    <nav><a id="old">Mở ảnh trước</a><a id="new">Mở ảnh sau</a></nav>
+  </footer>
+</main>
+<script>
+  const slider = document.querySelector('input')
+  const buttons = document.querySelectorAll('button')
+  slider.oninput = () => {
+    document.querySelector('figure').style.setProperty('--split', slider.value + '%')
+    document.querySelector('#left').hidden = slider.value < 12
+    document.querySelector('#right').hidden = slider.value > 88
+  }
+  for (const button of buttons) button.onclick = () => {
+    const name = '/after_' + button.dataset.view + '_1080p.png'
+    document.querySelector('#old').href = document.querySelector('#before').src = 'Before' + name
+    document.querySelector('#new').href = document.querySelector('#after').src = 'After' + name
+    for (const b of buttons) b.setAttribute('aria-pressed', b === button)
+  }
+  buttons[0].click()
+</script>
+</html>

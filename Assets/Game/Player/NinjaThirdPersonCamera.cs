@@ -5,11 +5,12 @@ using UnityEngine;
 namespace NarutoGame.Player
 {
     /// <summary>
-    /// Smooth Genshin-Style Third-Person Spring-Arm Orbit Camera:
-    ///   - Mouse + Gamepad right-stick orbit & scroll zoom
-    ///   - SphereCast wall-collision avoidance (NEVER clips behind walls/cliffs)
-    ///   - Dynamic context distance (combat pull-back, wall-climb pull-in, smooth lerp)
-    ///   - Landing weight dip, dynamic FOV pulse on Dash/Rasengan/Kamui, & reduced-motion accessibility!
+    /// Silky-Smooth Genshin/Storm-Style Third-Person Orbit Camera (100% Mouse Look!):
+    ///   - Moving mouse orbits 360° around character automatically (cursor auto-locked during gameplay!)
+    ///   - Scroll wheel zooms smoothly (2.4m .. 9.0m); Middle-Click / Tab toggles Lock-On
+    ///   - Zero mouse-click attack conflict (skills are 100% Keyboard!)
+    ///   - Exponential yaw/pitch smoothing, SphereCast wall collision avoidance, landing weight dip & FOV pulses
+    ///   - Live panoramic Konoha flyby camera while Main Menu is open!
     /// </summary>
     public sealed class NinjaThirdPersonCamera : MonoBehaviour
     {
@@ -19,27 +20,32 @@ namespace NarutoGame.Player
         public Transform lockOnTarget;
 
         [Header("Orbit & Distance")]
-        public float distance = 5.2f;
-        public float minDistance = 2.4f;
+        public float distance = 4.9f;
+        public float minDistance = 2.3f;
         public float maxDistance = 9.0f;
-        public float pivotHeight = 1.48f;
-        public float mouseSensitivity = 2.4f;
+        public float pivotHeight = 1.46f;
+        public float mouseSensitivity = 2.2f;
         public float minPitch = -22f;
-        public float maxPitch = 68f;
+        public float maxPitch = 66f;
         public float collisionRadius = 0.28f;
+        public bool invertY = false;
         public bool reduceCameraShake = false;
         public bool enableGamepadRumble = true;
         public bool cutsceneOverride = false;
+        public bool menuPanoramaMode = false;
+        public bool isPauseMenuOpen = false;
 
         Camera _cam;
-        float _baseFov = 58f;
+        float _baseFov = 54f;
         float _fovPulseDelta;
         float _fovPulseTimer;
         float _fovPulseDur = 0.25f;
 
+        float _targetYaw;
+        float _targetPitch = 14f;
         float _yaw;
-        float _pitch = 16f;
-        float _currentDist = 5.2f;
+        float _pitch = 14f;
+        float _currentDist = 4.9f;
         float _contextDistOffset;
         float _landingDipOffset;
         float _landingDipVel;
@@ -47,6 +53,8 @@ namespace NarutoGame.Player
         float _shakeAmp;
         Vector3 _smoothedPivot;
         bool _pivotInit;
+        int _cursorLockGraceFrames;
+        readonly RaycastHit[] _camHits = new RaycastHit[16];
 
         void Awake()
         {
@@ -64,7 +72,7 @@ namespace NarutoGame.Player
         {
             if (target != null)
             {
-                _yaw = target.eulerAngles.y;
+                _yaw = _targetYaw = target.eulerAngles.y;
                 _smoothedPivot = target.position + Vector3.up * pivotHeight;
                 _pivotInit = true;
             }
@@ -81,6 +89,28 @@ namespace NarutoGame.Player
         {
             if (NinjaPlayerController.Instance != null)
                 NinjaPlayerController.Instance.OnLandedImpact -= HandleLandingImpact;
+            SetCursorLocked(false);
+        }
+
+        public static void SetCursorLocked(bool locked)
+        {
+            if (locked && Instance && Cursor.lockState != CursorLockMode.Locked)
+                Instance._cursorLockGraceFrames = 2;
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+
+        public void SnapBehindTarget()
+        {
+            if (target == null) return;
+            _yaw = _targetYaw = target.eulerAngles.y;
+            _pitch = _targetPitch = 14f;
+            _cursorLockGraceFrames = 2;
+            _contextDistOffset = 0f;
+            _smoothedPivot = target.position + Vector3.up * pivotHeight;
+            _pivotInit = true;
+            _currentDist = distance;
+            _landingDipOffset = _landingDipVel = _shakeTimer = _shakeAmp = _fovPulseTimer = 0f;
         }
 
         void HandleLandingImpact(Vector3 pos, float impactSpeed)
@@ -107,45 +137,107 @@ namespace NarutoGame.Player
         public void TriggerLandingDip(float strength01)
         {
             if (reduceCameraShake) strength01 *= 0.3f;
-            _landingDipVel = -Mathf.Clamp01(strength01) * 1.85f;
+            _landingDipVel = -Mathf.Clamp01(strength01) * 1.65f;
         }
 
         public void TriggerRumble(float lowFreq, float highFreq, float duration)
         {
-            // Respects accessibility & settings toggle; ready for XInput/Gamepad vibration hook
             if (!enableGamepadRumble || reduceCameraShake) return;
-            // Kept reflection/plugin-free on Unity Legacy Input Manager (zero compile risk)
         }
 
         void LateUpdate()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.0001f, 0.05f);
 
-            // Update FOV pulse even if cutsceneOverride is momentarily toggled during showcase skills
+            // Live Panoramic Konoha Showcase Camera while Main Menu is open!
+            if (menuPanoramaMode && !cutsceneOverride)
+            {
+                SetCursorLocked(false);
+                float t = Time.unscaledTime * 0.16f;
+                Vector3 camPos = new Vector3(Mathf.Sin(t) * 18f - 4f, 25.5f + Mathf.Sin(t * 0.7f) * 2.2f, -54f + Mathf.Cos(t * 0.5f) * 6f);
+                Vector3 lookAt = new Vector3(Mathf.Sin(t * 0.5f) * 6f, 41.5f, 58f);
+                transform.position = Vector3.Lerp(transform.position, camPos, Mathf.Clamp01(dt * 3.5f));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation((lookAt - transform.position).normalized), Mathf.Clamp01(dt * 3.5f));
+                return;
+            }
+
             if (_cam != null)
             {
                 float targetFov = _baseFov;
+                // Smooth exhilarating dynamic Sprint FOV expansion (+4.2° at 7.8 m/s Sprint!)
+                var pcFov = NinjaPlayerController.Instance;
+                if (pcFov != null && !menuPanoramaMode && !cutsceneOverride)
+                {
+                    float sprint01 = Mathf.Clamp01((pcFov.PlanarSpeed - 4.6f) / 3.2f);
+                    targetFov += sprint01 * 4.2f;
+                }
                 if (_fovPulseTimer > 0f)
                 {
                     _fovPulseTimer = Mathf.Max(0f, _fovPulseTimer - dt);
                     float u = 1f - (_fovPulseTimer / Mathf.Max(0.01f, _fovPulseDur));
                     targetFov += _fovPulseDelta * Mathf.Sin(u * Mathf.PI);
                 }
-                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Mathf.Clamp01(dt * 14f));
+                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Mathf.Clamp01(dt * 8.5f));
             }
 
             if (cutsceneOverride || target == null) return;
 
-            bool uiOpen = (WorldMapAndMinimapUI.Instance != null && WorldMapAndMinimapUI.Instance.IsWorldMapOpen)
+            bool uiOpen = isPauseMenuOpen
+                       || (WorldMapAndMinimapUI.Instance != null && WorldMapAndMinimapUI.Instance.IsWorldMapOpen)
                        || (NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.inputLocked);
 
-            if (!uiOpen)
+            if (uiOpen)
             {
-                bool allowMouseOrbit = Cursor.lockState == CursorLockMode.Locked || Input.GetMouseButton(1);
-                if (allowMouseOrbit)
+                SetCursorLocked(false);
+                _cursorLockGraceFrames = 2;
+            }
+            else
+            {
+                // Auto-lock cursor in active gameplay so mouse ALWAYS smoothly rotates camera 360°!
+                if (Application.isFocused && Cursor.lockState != CursorLockMode.Locked)
                 {
-                    _yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-                    _pitch = Mathf.Clamp(_pitch - Input.GetAxis("Mouse Y") * mouseSensitivity, minPitch, maxPitch);
+                    SetCursorLocked(true);
+                    _cursorLockGraceFrames = 2; // Absorb Windows/Unity 1-frame cursor-lock delta spike!
+                }
+
+                // Re-lock on any click inside game window if focus returned
+                if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
+                {
+                    if (Cursor.lockState != CursorLockMode.Locked)
+                        _cursorLockGraceFrames = 2;
+                    SetCursorLocked(true);
+                }
+
+                // Validate Lock-On target (auto-release if destroyed, dead, or >32m out of combat range!)
+                if (lockOnTarget != null)
+                {
+                    var dmg = lockOnTarget.GetComponent<IDamageable>();
+                    bool invalid = !lockOnTarget.gameObject.activeInHierarchy
+                                || (dmg != null && !dmg.IsAlive)
+                                || Vector3.Distance(target.position, lockOnTarget.position) > 32f;
+                    if (invalid)
+                    {
+                        lockOnTarget = null;
+                        CombatController.Instance?.ClearLockOn();
+                    }
+                }
+
+                if (_cursorLockGraceFrames > 0)
+                {
+                    _cursorLockGraceFrames--;
+                }
+                else
+                {
+                    float mx = Mathf.Clamp(Input.GetAxisRaw("Mouse X"), -22f, 22f);
+                    float my = Mathf.Clamp(Input.GetAxisRaw("Mouse Y"), -22f, 22f);
+                    if (Cursor.lockState == CursorLockMode.Locked || Input.GetMouseButton(1))
+                    {
+                        // Soften horizontal mouse yaw during active Lock-On so cursor never jitter-fights target tracking!
+                        float yawScale = lockOnTarget != null ? 0.22f : 1.0f;
+                        _targetYaw += mx * mouseSensitivity * yawScale;
+                        float pitchDelta = invertY ? (my * mouseSensitivity) : (-my * mouseSensitivity);
+                        _targetPitch = Mathf.Clamp(_targetPitch + pitchDelta, minPitch, maxPitch);
+                    }
                 }
 
                 float scroll = Input.mouseScrollDelta.y;
@@ -158,54 +250,81 @@ namespace NarutoGame.Player
                     toLock.y = 0f;
                     if (toLock.sqrMagnitude > 0.25f)
                     {
-                        float targetYaw = Quaternion.LookRotation(toLock.normalized).eulerAngles.y;
-                        _yaw = Mathf.LerpAngle(_yaw, targetYaw, dt * 5.5f);
+                        float lockYaw = Quaternion.LookRotation(toLock.normalized).eulerAngles.y;
+                        _targetYaw = Mathf.LerpAngle(_targetYaw, lockYaw, 1f - Mathf.Exp(-7.5f * dt));
                     }
                 }
             }
 
-            // Dynamic context-aware camera distance (wider readability in combat, tighter on wall climbs!)
+            // Ultra-smooth exponential orbit interpolation (eliminates mouse micro-stutter!)
+            float orbitLerp = 1f - Mathf.Exp(-24f * dt);
+            _yaw = Mathf.LerpAngle(_yaw, _targetYaw, orbitLerp);
+            _pitch = Mathf.Lerp(_pitch, _targetPitch, orbitLerp);
+
             float desiredContextDist = 0f;
             var pc = NinjaPlayerController.Instance;
             if (pc != null && pc.mode == NinjaLocomotionMode.WallClimbing)
-                desiredContextDist = -0.60f;
+                desiredContextDist = -0.55f;
             else if (pc != null && pc.mode == NinjaLocomotionMode.Swimming)
                 desiredContextDist = +0.55f;
             else if (CombatController.Instance != null && CombatController.Instance.IsInCombat)
-                desiredContextDist = +0.85f;
+                desiredContextDist = +0.75f;
             _contextDistOffset = Mathf.Lerp(_contextDistOffset, desiredContextDist, Mathf.Clamp01(dt * 4.5f));
 
-            // Spring-damper landing vertical weight bounce
-            _landingDipVel += (-_landingDipOffset * 75f - _landingDipVel * 12f) * Mathf.Min(dt, 0.04f);
-            _landingDipOffset = Mathf.Clamp(_landingDipOffset + _landingDipVel * Mathf.Min(dt, 0.04f), -0.32f, 0.12f);
+            // Spring-damper landing bounce
+            _landingDipVel += (-_landingDipOffset * 78f - _landingDipVel * 13f) * Mathf.Min(dt, 0.04f);
+            _landingDipOffset = Mathf.Clamp(_landingDipOffset + _landingDipVel * Mathf.Min(dt, 0.04f), -0.28f, 0.10f);
 
             Vector3 rawPivot = target.position + Vector3.up * (pivotHeight + _landingDipOffset);
             if (!_pivotInit) { _smoothedPivot = rawPivot; _pivotInit = true; }
-            _smoothedPivot = Vector3.Lerp(_smoothedPivot, rawPivot, Mathf.Clamp01(dt * 18f));
+            // Decoupled XZ vs Y pivot damping: responsive horizontal tracking + ultra-smooth vertical glide over stairs/bridges!
+            float xzAlpha = 1f - Mathf.Exp(-18f * dt);
+            float yAlpha  = 1f - Mathf.Exp(-11f * dt);
+            _smoothedPivot = new Vector3(
+                Mathf.Lerp(_smoothedPivot.x, rawPivot.x, xzAlpha),
+                Mathf.Lerp(_smoothedPivot.y, rawPivot.y, yAlpha),
+                Mathf.Lerp(_smoothedPivot.z, rawPivot.z, xzAlpha)
+            );
 
             Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
             Vector3 desiredDir = rot * Vector3.back;
 
             float desiredTotalDist = Mathf.Clamp(distance + _contextDistOffset, minDistance, maxDistance + 1.2f);
-            float targetDist = desiredTotalDist;
-            if (Physics.SphereCast(_smoothedPivot, collisionRadius, desiredDir, out RaycastHit hit, desiredTotalDist, ~0, QueryTriggerInteraction.Ignore))
+            // Start on the player's side of a wall, even if the pivot is still
+            // catching up after a dash. Ease out of cover but retract immediately.
+            Vector3 boom = _smoothedPivot + desiredDir * desiredTotalDist - rawPivot;
+            float boomLength = boom.magnitude;
+            Vector3 castDir = boomLength > .001f ? boom / boomLength : desiredDir;
+            float targetDist = boomLength;
+            int hitCount = Physics.SphereCastNonAlloc(rawPivot, collisionRadius, castDir, _camHits, boomLength, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hitCount; i++)
             {
-                if (hit.transform != target && !hit.transform.IsChildOf(target))
-                    targetDist = Mathf.Clamp(hit.distance - 0.15f, 0.85f, desiredTotalDist);
+                var h = _camHits[i];
+                if (h.collider == null) continue;
+                if (NinjaPlayerController.IsCharacterCollider(h.transform, target)) continue;
+                if (Vector3.Dot(h.normal, castDir) >= 0f) continue;
+                float cand = Mathf.Max(0f, h.distance - 0.08f);
+                if (cand < targetDist) targetDist = cand;
             }
 
-            _currentDist = Mathf.Lerp(_currentDist, targetDist, Mathf.Clamp01(dt * 15f));
-            Vector3 finalPos = _smoothedPivot + desiredDir * _currentDist;
+            // Never interpolate through an obstruction, including the first frame after travel.
+            float safeDistance = Mathf.Max(0f, desiredTotalDist - (boomLength - targetDist));
+            _currentDist = Mathf.Min(safeDistance, Mathf.Lerp(_currentDist, safeDistance, 1f - Mathf.Exp(-8f * dt)));
+            float reach = Mathf.Max(0f, targetDist - (safeDistance - _currentDist));
+            Vector3 finalPos = rawPivot + castDir * reach;
 
             if (_shakeTimer > 0f)
             {
                 _shakeTimer -= dt;
-                finalPos += Random.insideUnitSphere * (_shakeAmp * Mathf.Clamp01(_shakeTimer * 4.5f));
+                float shake = _shakeAmp * Mathf.Clamp01(_shakeTimer * 4.5f);
+                if (targetDist < boomLength) shake = Mathf.Min(shake, 0.06f);
+                finalPos += Random.insideUnitSphere * shake;
                 if (_shakeTimer <= 0f) _shakeAmp = 0f;
             }
 
             transform.position = finalPos;
-            transform.LookAt(_smoothedPivot + Vector3.up * 0.12f);
+            // A very short boom must not flip the viewing or movement direction.
+            transform.rotation = Quaternion.LookRotation(-desiredDir + Vector3.up * (0.10f / Mathf.Max(1f, _currentDist)));
         }
     }
 }

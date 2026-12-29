@@ -2289,6 +2289,7 @@ GameObject:
   - component: {fileID: 778813219829524380}
   - component: {fileID: 2834279641395924857}
   - component: {fileID: 3748716550698201280}
+  - component: {fileID: 1667759813580286846}
   m_Layer: 0
   m_Name: Orochimaru
   m_TagString: Untagged
@@ -2338,7 +2339,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 75026347f53f0444082fd9bff4fce424, type: 3}
   m_Controller: {fileID: 9100000, guid: 0a6191b36e1b40a4aade5eb9eaba96ca, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -2447,6 +2448,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &1667759813580286846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3921927020137995785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &3960864722739889106
 GameObject:
   m_ObjectHideFlags: 0

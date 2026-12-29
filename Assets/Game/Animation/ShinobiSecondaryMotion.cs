@@ -27,6 +27,7 @@ namespace NarutoGame.Animation
             public float windScale;
             public float phaseOffset;
             public bool preventForwardFaceClip;
+            public bool isUpwardBone;
         }
 
         readonly List<SpringBone> _bones = new List<SpringBone>(12);
@@ -48,22 +49,25 @@ namespace NarutoGame.Animation
             _bones.Clear();
 
             // Register secondary bones with tuned Genshin-style soft weight & anti-clipping clamps
-            Register("HairCrown",       stiffness: 18f, damping: 0.78f, maxDeg: 14f, wind: 0.35f, noFaceClip: true);
-            Register("LeftSideHair",    stiffness: 16f, damping: 0.76f, maxDeg: 18f, wind: 0.45f, noFaceClip: true);
-            Register("RightSideHair",   stiffness: 16f, damping: 0.76f, maxDeg: 18f, wind: 0.45f, noFaceClip: true);
-            Register("HeadbandTailL1",  stiffness: 12f, damping: 0.72f, maxDeg: 34f, wind: 1.00f, noFaceClip: false);
-            Register("HeadbandTailL2",  stiffness: 10f, damping: 0.68f, maxDeg: 42f, wind: 1.35f, noFaceClip: false);
-            Register("HeadbandTailR1",  stiffness: 12f, damping: 0.72f, maxDeg: 34f, wind: 1.00f, noFaceClip: false);
-            Register("HeadbandTailR2",  stiffness: 10f, damping: 0.68f, maxDeg: 42f, wind: 1.35f, noFaceClip: false);
-            Register("JacketHemBack",   stiffness: 15f, damping: 0.76f, maxDeg: 24f, wind: 0.65f, noFaceClip: false);
-            Register("JacketHemL",      stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false);
-            Register("JacketHemR",      stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false);
+            // HairCrown points UP (+Y), unlike hanging tails/hems (-Y), so mark isUpward: true to invert pitch sign!
+            Register("HairCrown",       stiffness: 18f, damping: 0.78f, maxDeg: 12f, wind: 0.35f, noFaceClip: true,  isUpward: true);
+            Register("LeftSideHair",    stiffness: 16f, damping: 0.76f, maxDeg: 18f, wind: 0.45f, noFaceClip: true,  isUpward: false);
+            Register("RightSideHair",   stiffness: 16f, damping: 0.76f, maxDeg: 18f, wind: 0.45f, noFaceClip: true,  isUpward: false);
+            Register("HeadbandTailL1",  stiffness: 12f, damping: 0.72f, maxDeg: 34f, wind: 1.00f, noFaceClip: false, isUpward: false);
+            Register("HeadbandTailL2",  stiffness: 10f, damping: 0.68f, maxDeg: 42f, wind: 1.35f, noFaceClip: false, isUpward: false);
+            Register("HeadbandTailR1",  stiffness: 12f, damping: 0.72f, maxDeg: 34f, wind: 1.00f, noFaceClip: false, isUpward: false);
+            Register("HeadbandTailR2",  stiffness: 10f, damping: 0.68f, maxDeg: 42f, wind: 1.35f, noFaceClip: false, isUpward: false);
+            Register("JacketHemBack",   stiffness: 15f, damping: 0.76f, maxDeg: 24f, wind: 0.65f, noFaceClip: false, isUpward: false);
+            Register("JacketHemL",      stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false, isUpward: false);
+            Register("JacketHemR",      stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false, isUpward: false);
+            Register("LeftJacketHem",   stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false, isUpward: false);
+            Register("RightJacketHem",  stiffness: 17f, damping: 0.80f, maxDeg: 18f, wind: 0.50f, noFaceClip: false, isUpward: false);
 
             _prevWorldPos = transform.position;
             _prevYaw = transform.eulerAngles.y;
         }
 
-        void Register(string boneName, float stiffness, float damping, float maxDeg, float wind, bool noFaceClip)
+        void Register(string boneName, float stiffness, float damping, float maxDeg, float wind, bool noFaceClip, bool isUpward)
         {
             Transform t = FindDeep(transform, boneName);
             if (t == null) return;
@@ -71,32 +75,38 @@ namespace NarutoGame.Animation
             {
                 bone = t,
                 baseLocalRot = t.localRotation,
-                localAimAxis = Vector3.down,
+                localAimAxis = isUpward ? Vector3.up : Vector3.down,
                 stiffness = stiffness,
                 damping = damping,
                 maxAngleDeg = maxDeg,
                 windScale = wind,
                 phaseOffset = _bones.Count * 1.17f,
-                preventForwardFaceClip = noFaceClip
+                preventForwardFaceClip = noFaceClip,
+                isUpwardBone = isUpward
             });
         }
 
         void LateUpdate()
         {
             if (!_initialized) InitializeBones();
-            if (_bones.Count == 0) return;
+            if (_bones.Count == 0 || Time.deltaTime <= 0f) return;
 
             float dt = Mathf.Clamp(Time.deltaTime, 0.0001f, 0.05f);
             Vector3 curPos = transform.position;
             Vector3 rawVel = (curPos - _prevWorldPos) / dt;
             // Clamp teleport velocity spikes so fast travel never explodes spring bones!
-            if (rawVel.sqrMagnitude > 625f) rawVel = Vector3.zero;
-            _worldVelocity = Vector3.Lerp(_worldVelocity, rawVel, Mathf.Clamp01(dt * 12f));
+            if (rawVel.sqrMagnitude > 625f)
+            {
+                rawVel = _worldVelocity = Vector3.zero;
+                _prevYaw = transform.eulerAngles.y;
+                _yawRateDeg = 0f;
+            }
+            _worldVelocity = Vector3.Lerp(_worldVelocity, rawVel, 1f - Mathf.Exp(-14f * dt));
             _prevWorldPos = curPos;
 
             float curYaw = transform.eulerAngles.y;
             float dYaw = Mathf.DeltaAngle(_prevYaw, curYaw) / dt;
-            _yawRateDeg = Mathf.Lerp(_yawRateDeg, Mathf.Clamp(dYaw, -480f, 480f), Mathf.Clamp01(dt * 10f));
+            _yawRateDeg = Mathf.Lerp(_yawRateDeg, Mathf.Clamp(dYaw, -480f, 480f), 1f - Mathf.Exp(-12f * dt));
             _prevYaw = curYaw;
 
             // Regional wind intensity (stronger in Suna sandstorm, Kumo peaks, Ame rain!)
@@ -138,13 +148,19 @@ namespace NarutoGame.Animation
                 if (sb.preventForwardFaceClip && sb.smoothedDragLocal.z > 0.03f)
                     sb.smoothedDragLocal.z = 0.03f;
 
-                float pitchDeg = Mathf.Clamp(-sb.smoothedDragLocal.z * 48f - sb.smoothedDragLocal.y * 35f, -sb.maxAngleDeg, sb.maxAngleDeg);
-                float rollDeg  = Mathf.Clamp(sb.smoothedDragLocal.x * 46f, -sb.maxAngleDeg, sb.maxAngleDeg);
-                float yawDeg   = Mathf.Clamp(sb.smoothedDragLocal.x * 24f, -sb.maxAngleDeg * 0.65f, sb.maxAngleDeg * 0.65f);
+                // Upward-pointing HairCrown needs inverted pitch/roll sign so running forward sweeps crown BACKWARD instead of into eyes!
+                float dirSign = sb.isUpwardBone ? -1f : 1f;
+                float pitchDeg = Mathf.Clamp((-sb.smoothedDragLocal.z * 38f - sb.smoothedDragLocal.y * 26f) * dirSign, -sb.maxAngleDeg, sb.maxAngleDeg);
+                float rollDeg  = Mathf.Clamp(sb.smoothedDragLocal.x * 36f * dirSign, -sb.maxAngleDeg, sb.maxAngleDeg);
+                float yawDeg   = Mathf.Clamp(sb.smoothedDragLocal.x * 18f, -sb.maxAngleDeg * 0.60f, sb.maxAngleDeg * 0.60f);
 
-                // Layer additively on top of Animator's current pose rotation (never snaps to bind pose!)
-                Quaternion springDelta = Quaternion.Euler(pitchDeg, yawDeg, rollDeg);
-                sb.bone.localRotation = sb.bone.localRotation * springDelta;
+                // World-axis-safe additive rotation: immune to arbitrary Blender bone rolls!
+                // Running forward drags hair/tails/hems cleanly backward along -transform.forward, NEVER into face!
+                Quaternion worldSpring =
+                    Quaternion.AngleAxis(pitchDeg, transform.right) *
+                    Quaternion.AngleAxis(yawDeg, transform.up) *
+                    Quaternion.AngleAxis(rollDeg, transform.forward);
+                sb.bone.rotation = worldSpring * sb.bone.rotation;
             }
         }
 

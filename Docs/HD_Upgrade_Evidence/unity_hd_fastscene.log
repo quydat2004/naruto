@@ -1,0 +1,1232 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT" at "2026-12-25T07:01:01.05543Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 9324, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              a6e042ffd6b14708a9ff3e4cf724f207
+  Correlation Id:          b8bf379ab25dd24fe4d530b275c951cb
+  External correlation Id: 3537731464752017784
+  Machine Id:              F/EvvX2PHIxsuYHsZv0IDKi7e00=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-QUY DAT" (connect: 0.00s, validation: 0.02s, handshake: 0.15s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-QUY DAT-notifications" at "2026-12-25T07:01:01.2255502Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully updated license
+Built from '2022.3/respin/2022.3.62f2-4af31df585-v2' branch; Version is '2022.3.62f3 (96770f904ca7) revision 9860879'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit CoreSingleLanguage' Language: 'en' Physical Memory: 7876 MB
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Serial number assigned to: "18968370749958-UnityPersXXXX"
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 0
+[Licensing::Client] Successfully resolved entitlement details
+
+COMMAND LINE ARGUMENTS:
+D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Unity.exe
+-batchmode
+-quit
+-nographics
+-projectPath
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+-executeMethod
+NarutoGame.EditorTools.VerticalSliceSceneBuilder.RebuildSceneOnlyFast
+-logFile
+D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Docs\HD_Upgrade_Evidence\unity_hd_fastscene.log
+Successfully changed project path to: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto
+D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [15568]  Target information:
+
+Player connection [15568]  * "[IP] 192.168.1.52 [Port] 55504 [Flags] 2 [Guid] 3450769222 [EditorId] 3450769222 [Version] 1048832 [Id] WindowsEditor(7,DELL) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15568] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [15568] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+[Package Manager] UpmClient::Connect -- Connected to IPC stream "Upm-2920" after 0.8 seconds.
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.collab-proxy@2.12.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.collab-proxy@2.12.4)
+    com.unity.textmeshpro@3.0.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.textmeshpro@3.0.7)
+    com.unity.timeline@1.7.7 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.timeline@1.7.7)
+    com.unity.visualscripting@1.9.4 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.visualscripting@1.9.4)
+    com.unity.mathematics@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.mathematics@1.2.6)
+    com.unity.burst@1.8.21 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.burst@1.8.21)
+    com.unity.ide.visualstudio@2.0.22 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.visualstudio@2.0.22)
+    com.unity.ide.rider@3.0.36 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.rider@3.0.36)
+    com.unity.ide.vscode@1.2.5 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ide.vscode@1.2.5)
+    com.unity.editorcoroutines@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.editorcoroutines@1.0.0)
+    com.unity.performance.profile-analyzer@1.2.3 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.performance.profile-analyzer@1.2.3)
+    com.unity.test-framework@1.1.33 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.test-framework@1.1.33)
+    com.unity.testtools.codecoverage@1.2.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.testtools.codecoverage@1.2.6)
+    com.unity.nuget.newtonsoft-json@3.2.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.nuget.newtonsoft-json@3.2.1)
+    com.unity.searcher@4.9.2 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.searcher@4.9.2)
+    com.unity.settings-manager@2.1.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.settings-manager@2.1.0)
+    com.unity.ext.nunit@1.0.6 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ext.nunit@1.0.6)
+  Built-in packages:
+    com.unity.feature.development@1.0.1 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.feature.development@1.0.1)
+    com.unity.render-pipelines.universal@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal@14.0.12)
+    com.unity.ugui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.ugui@1.0.0)
+    com.unity.modules.ai@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ai@1.0.0)
+    com.unity.modules.androidjni@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.androidjni@1.0.0)
+    com.unity.modules.animation@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.animation@1.0.0)
+    com.unity.modules.assetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.assetbundle@1.0.0)
+    com.unity.modules.audio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.audio@1.0.0)
+    com.unity.modules.cloth@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.cloth@1.0.0)
+    com.unity.modules.director@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.director@1.0.0)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imageconversion@1.0.0)
+    com.unity.modules.imgui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.imgui@1.0.0)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.jsonserialize@1.0.0)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.particlesystem@1.0.0)
+    com.unity.modules.physics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics@1.0.0)
+    com.unity.modules.physics2d@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.physics2d@1.0.0)
+    com.unity.modules.screencapture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.screencapture@1.0.0)
+    com.unity.modules.terrain@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrain@1.0.0)
+    com.unity.modules.terrainphysics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.terrainphysics@1.0.0)
+    com.unity.modules.tilemap@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.tilemap@1.0.0)
+    com.unity.modules.ui@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.ui@1.0.0)
+    com.unity.modules.uielements@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.uielements@1.0.0)
+    com.unity.modules.umbra@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.umbra@1.0.0)
+    com.unity.modules.unityanalytics@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unityanalytics@1.0.0)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequest@1.0.0)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle@1.0.0)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestaudio@1.0.0)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequesttexture@1.0.0)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.unitywebrequestwww@1.0.0)
+    com.unity.modules.vehicles@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vehicles@1.0.0)
+    com.unity.modules.video@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.video@1.0.0)
+    com.unity.modules.vr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.vr@1.0.0)
+    com.unity.modules.wind@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.wind@1.0.0)
+    com.unity.modules.xr@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.xr@1.0.0)
+    com.unity.modules.subsystems@1.0.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.modules.subsystems@1.0.0)
+    com.unity.render-pipelines.core@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.core@14.0.12)
+    com.unity.shadergraph@14.0.12 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.shadergraph@14.0.12)
+    com.unity.render-pipelines.universal-config@14.0.10 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.unity.render-pipelines.universal-config@14.0.10)
+  Git packages:
+    com.coplaydev.unity-mcp@https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0 (location: D:\Dat\Vscode\Tu_hoc\Unity\Project\Naruto\Library\PackageCache\com.coplaydev.unity-mcp@aa5fc638d6)
+[Subsystems] No new subsystems found in resolved package list.
+Package Manager log level set to [2]
+[Package Manager] Done registering packages in 0.57 seconds
+Artifact Garbage Collection - Removed 56 unused hashed content files
+Refreshing native plugins compatible for Editor in 22.47 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.3.62f3 (96770f904ca7)
+[Subsystems] Discovering subsystems at path D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+[Licensing::Client] Successfully resolved entitlement details
+Initialize mono
+Mono path[0] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/Managed'
+Mono path[1] = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56920
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/Downloads/App/UnityHub/2022.3.62f3/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.003863 seconds.
+- Loaded All Assemblies, in  0.342 seconds
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.257 seconds
+Domain Reload Profiling: 599ms
+	BeginReloadAssembly (124ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (32ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (53ms)
+	LoadAllAssembliesAndSetupDomain (124ms)
+		LoadAssemblies (123ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (123ms)
+			TypeCache.Refresh (121ms)
+				TypeCache.ScanAssembly (108ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (257ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (212ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (11ms)
+			SetLoadedEditorAssemblies (6ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (2ms)
+			ProcessInitializeOnLoadAttributes (140ms)
+			ProcessInitializeOnLoadMethodAttributes (53ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/Dat/Vscode/Tu_hoc/Unity/Project/Naruto
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 3s617ms
+[505/642    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[638/642    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[639/642    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 117 defines and 271 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[640/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[641/642    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (3.52 seconds), 5 items updated, 642 evaluated
+AssetDatabase: script compilation time: 4.463002s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  2.186 seconds
+Refreshing native plugins compatible for Editor in 3.08 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Start importing Assets/Editor/VerticalSliceSceneBuilder.cs using Guid(173e965f1d262a14087191818de5b641) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '94990e5686154d19475a2f7873cfc611') in 0.011322 seconds
+Refreshing native plugins compatible for Editor in 3.36 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.241 seconds
+Domain Reload Profiling: 5429ms
+	BeginReloadAssembly (154ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (5ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (31ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (33ms)
+	LoadAllAssembliesAndSetupDomain (1962ms)
+		LoadAssemblies (1760ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (283ms)
+			TypeCache.Refresh (235ms)
+				TypeCache.ScanAssembly (213ms)
+			ScanForSourceGeneratedMonoScriptInfo (32ms)
+			ResolveRequiredComponents (12ms)
+	FinalizeReload (3241ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (3053ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (62ms)
+			ProcessInitializeOnLoadAttributes (2925ms)
+			ProcessInitializeOnLoadMethodAttributes (55ms)
+			AfterProcessingInitializeOnLoad (5ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (6ms)
+Start importing Assets/Game/VerticalSlice/Shaders/NarutoAnimeTriplanarCel.shader using Guid(c9d81983f4fde1f4f99549e43b570b7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.10 seconds
+ -> (artifact id: 'efc0e63f27cabf8dccff02a4b9b64d23') in 0.205934 seconds
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+Refreshing native plugins compatible for Editor in 10.68 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=44dad8baa9f119742a6de6f691669c49): Total: 13.405 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=301 (actual=1, local cache=300, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=3173 ms
+		Asset DB Callback time: managed=94 ms, native=90 ms
+		Scripting: domain reloads=1, domain reload time=5504 ms, compile time=4479 ms, other=58 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=0, changed=2, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeBeforeRefreshCallbacks: 0.263ms
+	ApplyChangesToAssetFolders: 0.075ms
+	Scan: 163.329ms
+	OnSourceAssetsModified: 5.686ms
+	GetAllGuidsForCategorization: 2.488ms
+	CategorizeAssets: 249.772ms
+	ImportOutOfDateAssets: 3551.294ms (-1210.342ms without children)
+		ImportManagerImport: 234.209ms (12.140ms without children)
+			ImportInProcess: 222.041ms
+			UpdateCategorizedAssets: 0.028ms
+		CompileScripts: 4478.667ms
+		ReloadNativeAssets: 0.052ms
+		UnloadImportedAssets: 36.775ms
+		ReloadImportedAssets: 5.885ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 4.197ms
+		InitializingProgressBar: 0.035ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 1.815ms
+	PostProcessAllAssets: 166.975ms
+	Hotreload: 12.195ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.980ms
+	PersistCurrentRevisions: 0.549ms
+	UnloadStreamsEnd: 0.170ms
+	GenerateScriptTypeHashes: 4.263ms
+	Untracked: 9251.053ms
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.11 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.14 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.16 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.17 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.18 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.16 seconds
+Shader Hidden/ProbeVolume/VoxelizeScene is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 8.793ms
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Naruto Open World
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ProgressiveSceneManager::Cancel()
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 95 unused Assets / (0.5 MB). Loaded Objects now: 6314.
+Memory consumption went from 151.7 MB to 151.1 MB.
+Total: 11.632300 ms (FindLiveObjects: 1.119700 ms CreateObjectMapping: 0.534900 ms MarkObjects: 9.011700 ms  DeleteObjects: 0.964600 ms)
+
+[VS_BUILDER] === Fast Rebuild Vertical Slice Scene (Cached Textures & FBX) ===
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:112)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 112)
+
+[VS_BUILDER] Created 223 rich URP Vertical Slice materials.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildKonohaMaterialsFromManifest () (at Assets/Editor/VerticalSliceSceneBuilder.cs:731)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:132)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 731)
+
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Unloading 291 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 201 unused Assets / (52.9 KB). Loaded Objects now: 6583.
+Memory consumption went from 250.0 MB to 250.0 MB.
+Total: 9.074700 ms (FindLiveObjects: 0.459300 ms CreateObjectMapping: 0.296800 ms MarkObjects: 7.189500 ms  DeleteObjects: 1.127200 ms)
+
+Refreshing native plugins compatible for Editor in 5.16 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=67835bb6fd4094c4a9fd44be30da8045): Total: 0.067 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/KonohaAnimePostProfile.asset using Guid(9670e322a462ecf45903f7f5ddebf513) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b09a08d51fdfeef8d08f866397686f39') in 0.003411 seconds
+Refreshing native plugins compatible for Editor in 3.15 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7644408f885bbd54ab2d481e38c87c1f): Total: 0.073 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_planks_b58a54.mat using Guid(004bb1f89ff53b44a9937a9005e5e9d9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '079875e89f7c18d93c5d61415456dd28') in 0.014604 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wire_Dark.mat using Guid(009b22c7b659d554cbdc65e8fc795a43) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5f58831335ae7ea38dc38ea2007be515') in 0.018174 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d9b179.mat using Guid(20dfed282246ae041b10bbc61fb4751b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a72ecde31b14543dc5ac20cd3c30a86b') in 0.017601 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_325561.mat using Guid(40149e8c9aa0bb44eb835c115fa128b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7b7558a09d589c5d6c6fa48502ad3f38') in 0.017548 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Suna.mat using Guid(408a50c49115b2e4692ed6785be53efd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'df8225f04902fa3dc54b35674bf87209') in 0.023468 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_pine0.mat using Guid(5044366c2951a37489740c4c22431ba1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5058778cf6b593433a22f697d2893cb7') in 0.018757 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_77ced0.mat using Guid(5029c41786d4c6f4fb403608ecce9de6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3d7d834ccaeb7c612d40a08846b9b5f4') in 0.019896 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_247f90.mat using Guid(600f43d0af2785143b5c29c87ede75a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9b121b2a9bfacc2984e1f21ac33e076e') in 0.021146 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_9b483b.mat using Guid(70c8690eea1c1864980e9cd95980a672) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '250924fcdeb6e068a9fd279191752ea9') in 0.019616 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_f6e5bd.mat using Guid(8026c57f799e6934fafc7ed275f9c185) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6d9ef7bdffef8e7a5593a496a6d26fe7') in 0.013218 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_ochre_2.mat using Guid(c0c5d6835d64d974aa78ff88a502f372) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '76120ecbaca8441dfa4461079ad0613d') in 0.017932 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a87354.mat using Guid(e0d5af2206d3f82428dfa481b399b1d4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '80e05cf4295854e24b52d7c408ea801e') in 0.018797 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_bb4430.mat using Guid(e0fa47bc3d7f60247be1e57d827d09d9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8544c7bd651f27108d7933051b605387') in 0.018105 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_48616a.mat using Guid(f001aa2a6a0e4f64ea12eff6757c83fd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f2a4e2d245482325002a894117c235bb') in 0.018282 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_398f9e.mat using Guid(f03183a1bb58ff44fbf094e4a8492b09) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6fb019e4906676054a3c1d713b27beea') in 0.016538 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_749842.mat using Guid(2158fdd9273a22d45864af3fbb7a1a77) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd27482e4732f0a7e968bcad530765970') in 0.024239 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_plaster_c7ded2.mat using Guid(413e3fc24d9792444991e8837152ae7d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bf21bd915b848d3f4c4523e57748aa1e') in 0.011873 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_plaster_f6e6ac.mat using Guid(5192219ce31fe57498592944369a989e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '865dfeff51e23690722def160f90baa2') in 0.007017 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_f2dca8.mat using Guid(610433bec32ff0f44885f4eae4c70527) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '91180f76fbc3ab4e3d76eed6dd37df5b') in 0.013881 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Sky_KonohaGoldenAfternoon.mat using Guid(61769c59661ad3544bc2084cc18325b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '96f455471eeaa462144feb24a6e9c4c6') in 0.017122 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Emblem_Red.mat using Guid(719cff55d52305544ba42527a52f4912) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b3d8de884dd2bb382663addf7d3361dc') in 0.020836 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_bamboo0.mat using Guid(b1d4bc65fbeb98e4ab06ff695040f398) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '055b2cfa9b73c56953d082d684bb4ffc') in 0.013732 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Hokage_Stack.mat using Guid(c1ba8a6b84b1bac438e22688edf5e8bc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e07c170111ffb51458f0f65ff8f551c4') in 0.015187 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Foliage_Olive.mat using Guid(d106892bc12c2374e867746d7782ddbe) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'af1cca2531710121a261d6e58c650ffb') in 0.020331 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_shrub0.mat using Guid(d1485f75a59d8df4abfffbf292bcb400) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0d5559733b32190e9a3d906f99fe44bb') in 0.010638 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_autumn0.mat using Guid(d15b2aaedaf8d824a8e61e318123583f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'be40d8d8e94816b9f0a30a0d09df49e1') in 0.017770 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_6e4332.mat using Guid(e10cb79efc830e347be1ab22cd2dedea) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4810dd8a5fddd2f95e740928210904ff') in 0.012344 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_bfbd61.mat using Guid(12afa4c8ffa6e6645840ed2dcdebf1dc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cc9f7d8660025894f3caae65a0dad7ad') in 0.017051 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Onsen.mat using Guid(423647934e8bc5445841e23e409c440a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '72c52feffa59ac056602a58f898e8c8b') in 0.011971 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Bamboo.mat using Guid(529f1fac9fc1533478cb7e2d56aa6327) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fce35c204ef3ceb18beb2c08b526449d') in 0.004115 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Cloth_White.mat using Guid(92b10b9d1c8c75c468645c853efc8712) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e6e8c8bbd03566ac029306df6f5fa09b') in 0.017316 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_grass1.mat using Guid(927ace58c807ad842b95cc22e2d01e06) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4b372114b290056b16663b9d883c5349') in 0.009353 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_3e665f.mat using Guid(a2f50485a44e4b243a76f5aeb07de4a0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5103b8cb8a7c67e4a78f5d180a4b9a7e') in 0.023526 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Iron.mat using Guid(c2ba129997bb91740b3c354ea753870b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2433b7a12b2346aa7690010e5f7b6528') in 0.014841 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e8c797.mat using Guid(e2cbe67a2ad09884a8cb0cd17e16023f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5dc1de5c5a1654d3b90829246e7f15d7') in 0.019636 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Kumo.mat using Guid(0336ce8b57fa93c4aadee85eb890f0fa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b330f655472674a23015b463522aa8b0') in 0.020059 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_447252.mat using Guid(030a301d51c94944f9ee0ebd42dbfe06) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2b123f4102ce1257fdc94df02356b895') in 0.018530 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_927651.mat using Guid(03cfc9ff7fb16e54eb79bcac6d8cada2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '44ba0d41fe2927ecb311c0dee8c34120') in 0.021386 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Water.mat using Guid(13262926b7dcdd240b03b8cae9e5bd78) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2aae57816c8423a0d9b604a0249a1761') in 0.011253 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_24525c.mat using Guid(13e9b83c43e615c43ae3d63afdac7fbd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2b6a20e42f62c5cdc45f5f326527d381') in 0.015217 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Waves.mat using Guid(230a7fa5fac59974c831c4402c8a3a25) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1f2ec9fd38f76d85b4e4ffbf5a14a3e6') in 0.010137 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Materials/NarutoV2_Face.mat using Guid(338fc5bc77991ea4d8d3f3ca5a7b0014) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '71cf03ea405195e41410aab11293f15b') in 0.018792 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_shrub1.mat using Guid(43a7e4359d0351d499c3d8aabd6bac12) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a168915eb2471dafe6e13d8d6f5c9a0b') in 0.011624 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Ame.mat using Guid(4369da39bfbb0dd4a876a3a9d5836814) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c449c10c678d46951fed1e82aac0c15c') in 0.021639 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e5f1e1.mat using Guid(6358f61f1fb4d314fb470593817934f7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e1ecd6ffed881dd12fee12ac0ccd67dc') in 0.019730 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_93713b.mat using Guid(731197f69d31df647a73d62038bfb383) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '388a2d9607ac312d633580541b3558b5') in 0.009978 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_blue_2.mat using Guid(73fc20f3b2a8f8d4283b6f7dba9d68ee) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '017a5bc4ff6f25464acf800a7a870c97') in 0.019612 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_pine1.mat using Guid(833750ae175132146a0d87ee41072869) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'abde620aa75b7bc73448ae89786cf9c2') in 0.020200 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Mountain_Near.mat using Guid(a35000b683c94844a8436716249e6b50) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '10eda780aaa1b5aabd36bec1b7bb576e') in 0.006104 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_ac634a.mat using Guid(b3717b2aee6361247b81092bf341f145) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b3a317cd62056ffc94bb7151ba4478e6') in 0.006726 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_65babc.mat using Guid(d31d19ec9e854cb4395556d5c8b049b5) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bfcd57a439e1b99aeaaa225218d3fde9') in 0.019827 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_plaster_647141.mat using Guid(e3729dadda91c4c40aaad26a2e63b591) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '571a2d79c1976557d97f49812a77accc') in 0.019195 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wall_Warm.mat using Guid(f300f590ed12bbf468bcc900e55c1a63) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '06862556094fe18cf08c457b15da1b8c') in 0.017555 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_8a6151.mat using Guid(f3159b5748f792440a33f5f6f5d64a38) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c912bb0d37ffcfe48b8ab966a394f05e') in 0.020417 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_756f66.mat using Guid(04426327cf6b9e748abeb7e1b33636f9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3f00a95e1a73a5a60c2f18ea31783286') in 0.008512 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mist_Kiri.mat using Guid(040f7005e7046dc42a1eca329ca8c1d3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3660f439b60dc3473c46888646830ea1') in 0.014405 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_metal_4e4945.mat using Guid(24d68e4ce388db442a386818962bbf80) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7fcd9377114b95c225b01d50877b7878') in 0.022732 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b77538.mat using Guid(34e4de3dced76f14f8aed61eeddb936a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6155ccdfb9bc7430dfec2210c1b2dd3a') in 0.004725 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b47f56.mat using Guid(343d6585be38e9a4785ce5bbd896e5e4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3fc3c2a9be4aa303e020b9b8b229aca4') in 0.016345 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_green_2.mat using Guid(542507c39b5c68543b4da3198026cade) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '620146c7329126986f2cf11c7fd38898') in 0.018478 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_91ae49.mat using Guid(6449fd0ef188f004e845a2bc4762a191) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0c861c123c5140896e6f803da24b9e2e') in 0.003365 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e4ac4c.mat using Guid(84a5f35c0942a8a4091b949ace8685c2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '61248f0bf2deb49ea43f6050af8d95e1') in 0.019706 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e2b37b.mat using Guid(947c6fc2d1c24e340962586b24be8ceb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'edaaedc9c1f0a2a46f138a009db81aa1') in 0.011399 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_825849.mat using Guid(a4784e9d5d8fb6c469d8144cf2c5f411) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd97d272d8ba1c92555f3d0bab4d47393') in 0.018604 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_94ddd1.mat using Guid(c45299afc51d574478aa912aab537edb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0b9ecbf262883d0b21f1a511e869e98e') in 0.017681 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wood_Mid.mat using Guid(c47afc9f7a9e31a4d889540ea8ca7111) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '51a45c70d97d0bfa58ca192db1a2d9b9') in 0.022500 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_565f59.mat using Guid(c48e2c36c95c1224383722227eea023f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'acc59607164e9f06b37cfe5702ab21f4') in 0.020059 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a96e46.mat using Guid(d42ff7ca08f6d8945b5be24ac22b47c2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd69fa23368d8632b38f8407680e09149') in 0.018128 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_529eae.mat using Guid(d48f98261c8c54c4e8724376bd24f45a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '24e65e930d3324d95a8189ff261d679f') in 0.022182 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Materials/NarutoV2_Cloth.mat using Guid(f4c43ec6079336446bb1dc290afd18c3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '77f15424c310dd7d62ecba984ff08b3b') in 0.015278 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_planks_916344.mat using Guid(159704ad471eff144b2553a58d1c2b5b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'faed16bc5e15ffc3a62a4b1d17d22964') in 0.020232 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_ochre_1.mat using Guid(35fbaa6c358d85841afccebc75e4a05e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b68adf040f022f7fcc0074432fdcd8ad') in 0.020938 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b48b5c.mat using Guid(45e6a983183b89a4ab623f2b344b0100) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'db60c1b9d0c13f3dc1144afa694adbda') in 0.018728 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wall_Red.mat using Guid(45f8112c7ac11c14aaf17608e48a8c85) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '470fd37c8f86f0f93bd6d7decb9ec0d5') in 0.021170 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Ground_Earth.mat using Guid(55b2cd3ec92b14641b807c38a8d93fb9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '20731805e9158f9a17d4de0d0e3764fd') in 0.020402 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_planks_964e27.mat using Guid(5539277653024f043a98ba8cf002dc1a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4963946a2e902cf310ba190bc69b6dd1') in 0.019884 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_willow0.mat using Guid(550bfe4da3469de4391124af0bdcfe46) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '375a522a4b61f4c99eb0422dbe2cf9ab') in 0.019725 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_ac5b3b.mat using Guid(6590cfb616e63c540bd22c6496f6d672) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5f8dc62c2dfe1e76fe79075632cf146f') in 0.002257 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Foundation.mat using Guid(75c1cd5a815e0db498579d431409651d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'baaf952a6999eaea7375d161c8676549') in 0.019026 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Lantern_Orange.mat using Guid(75a4557a558f0014e97a1c0bc7170551) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c416081ce2dd23c1d055e268821b279e') in 0.024005 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wall_Tan.mat using Guid(853197365dc7ed540a91f946f03a3ceb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'eed0d52cb4e22a83d8990c00830ddf6b') in 0.014420 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_648b3a.mat using Guid(85fae8664bdfeeb4881c78e457381979) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '98388f576ef0aba56a900b02db75b8a3') in 0.014274 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_2c533d.mat using Guid(95f5f83d9d758024394ef01d04eb918d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1cc8535ae8511f187484a55ba358bcd8') in 0.018213 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_af5a3d.mat using Guid(a5de77735e69163418db99307bd2901e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'caf8c592db7dacf367ab7fb76f735b76') in 0.021363 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Lantern_Cream.mat using Guid(162a673fa7d0f184599dda1119967157) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4c97d30ae3c5393218a5d57f62a0b6b8') in 0.012023 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_548461.mat using Guid(16cb7233cbebe3e49b9c2e652bc0edae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '27cc0a480b6476bb9839dc102edb58cd') in 0.002202 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a48068.mat using Guid(3633d1850f0659441b0688d03f4a7623) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cfe18a81e316a38c2e5b48eb677cbe73') in 0.010782 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e5ce9b.mat using Guid(463ce3c1855efba42a968b8bddb2963e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '42f01bc3ebb7a9bf137bc7c9b018d4e4') in 0.004962 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_cliff_968779.mat using Guid(5637ada73c12bc44990644cde48ccb5e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '46de1a73cd8bdc289dc21b1f24b57bd8') in 0.008877 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a97b54.mat using Guid(7616c255b326b03448af97b2763a581d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '82a383b9b50c69b05c998ce1202cedc4') in 0.010964 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c8693f.mat using Guid(766fea58f68ec0140bba0085fb935f9d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c1ed40b353f114432899a92faaf440a8') in 0.019430 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_bamboo1.mat using Guid(96a167ca402e09b4e9788a786bb12080) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e17c48f3292da2aca9ccfcc919226642') in 0.022007 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_577e43.mat using Guid(969204c8730235c46b315d79f798bd05) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6979bd6228144123256e7b37e619dbd7') in 0.002539 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_slate.mat using Guid(962bf745a235d114a98f400986e525d0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e3e8fe1f9bea24064d5f6c3c4354ba3a') in 0.020790 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_8c3d33.mat using Guid(c663645b220e4c94786e9986e0894edf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '69aa93a9f40f01b843a43a80103c9a21') in 0.017958 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b58765.mat using Guid(c6291037c68b57a4aaeab58640a8b370) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7040e300c6e7f6c6ac7b700260d60a66') in 0.009937 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_oak0.mat using Guid(e6b61e7a2f126064ab83262136232ec1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e530145e97dae1df580697c46e7a11a5') in 0.023075 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Emblem_Kanji.mat using Guid(e648698ba23b1b74a8c4ca49376407e6) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '892e73db26dc379474aa369f0b94ef38') in 0.012702 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d49a69.mat using Guid(f6f1e50d2a5e0e349b8468e99748ef7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b6e6dd05c8a7c07c03d4bd0af7712c68') in 0.011496 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_47acbd.mat using Guid(f6f26b5d9e931404c9857d32be128405) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '767d4af4c7b6a947b25511988ebdf21a') in 0.022605 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a8b9b5.mat using Guid(f6f6adffc56e5e84f8df80fa326ca51a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fadcdc82220dc71709e67e0f531f36c9') in 0.011864 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_cliff_rock.mat using Guid(f6d81e13119e61a4b8a46eb30b82d93d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'eb0d8bc372ccc64ab833538a8f8a871a') in 0.021774 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_blue_1.mat using Guid(275bcd9eb0f82e54b9b7eed22e79a464) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '660f96d2b262931410e0fb197271f9d0') in 0.002635 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_cfb185.mat using Guid(27db1d602423f42429c3652bd905f8c9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c7ca5f999211dc67b1f94af394e0d67a') in 0.011477 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_81a44d.mat using Guid(278e47f0e369fba4aabeccf60131f2ab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '70e43a97d2ec811891427183eb5df99a') in 0.020648 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_snow1.mat using Guid(4755810b41e3c2f44a4b8380c3d0cf59) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3f3bf108bc199953e9abdb03dea8af74') in 0.023513 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_657578.mat using Guid(5754760f958cba140a0bd4b5440fd95d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '82c0273c0e6e4f4be69a48c4108e7f09') in 0.015813 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_382e30.mat using Guid(67d189b6ee307b44290442b057d4b29b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5d54fb6ff3efd83481c1b58a80a7a236') in 0.019067 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_aa5935.mat using Guid(8751452fd48c39f4ca33b630639a9f31) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '582f3af8dc0830bc38c5bb8695af2f54') in 0.019237 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d2d8bc.mat using Guid(87fe48f315356f1448ffe8443cc0f40b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '59852404ca1295fe61f34fa43e6ab0ec') in 0.013540 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_bfe6dc.mat using Guid(b7e1299a91f159741b9523faf0cc4caa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '577ad0eb4954bed5a5814c70bdc3f3a9') in 0.024388 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_837761.mat using Guid(b7e2c0a8d49c4e845836bba6768f0424) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'bbb9b12f9c9dbcebe0f53d8f0e961457') in 0.014599 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_metal_9f6942.mat using Guid(b7638c5b8fd86364f93bb40a086c6878) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a4ac8b71718e647d36f4e0a304565999') in 0.018390 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_autumn1.mat using Guid(b714453f3bea6db438831e6b76c06422) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '479c7bac8c246afa03994bc42eacd622') in 0.021607 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_4a3030.mat using Guid(c71d6ba3804bef240a3a079fd6954cac) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '66da2e2ece20159a174a30de8530ee67') in 0.016451 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_oak1.mat using Guid(e77b37f843677f5489e4b0def6021dcb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e822580e39ab33d19f4f92d8d1eda5f1') in 0.024087 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_85ced3.mat using Guid(0835b0e91b0b55744a4bab254c7b261a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3cda0d68336cff0a0a80f63fab249410') in 0.016372 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Bridge_Red.mat using Guid(3849ca9cbf65f534c9433356e05c4a29) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2443495a039aa8b56c1031a89a2ca6e5') in 0.015266 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_ccaa78.mat using Guid(38bfa0699c3feaa4097f5df845e1e115) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '924ef0eab8b48b20bc43c31ba1ea518b') in 0.016154 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_696f66.mat using Guid(48a382ca91d47a8449a97c99253d2311) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'eee1848329f62ec67dfad11e6024e774') in 0.005004 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_649846.mat using Guid(9857e88fa0966c14d8381859b711497f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5f4cc0456587aaa060cf2dc9a94f2863') in 0.020451 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_a6c8ca.mat using Guid(a8cc11fc664b34f41b6b4e709d69bbb9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7a1c53ec66c14bba7792c965018af31d') in 0.019455 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wall_Grey.mat using Guid(c8b7f3afe34235a4cb1f1a6b0598b571) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8103b79d49ad149a24767ee27dfd7889') in 0.013564 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Metal_Grey.mat using Guid(c84d501ae3c03704ab37cf09b5af6f52) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b0669261b617e8a72274bbfdfa911180') in 0.019547 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wall_Cream.mat using Guid(f88775888e84697428bf1f2496453284) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0776b200b066cda59de7fad99a30b897') in 0.021322 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_93573f.mat using Guid(f8a996c793e442d4f8dbc4916d67628b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9bf42711216121c4a5de9e74d2b779a4') in 0.014518 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_294837.mat using Guid(09812389811917344a42fc4ed2500e03) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd874e31770eb85abacea5d27864f9429') in 0.020647 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_bd935e.mat using Guid(092dfb7e8a2590847a98476d9a2f6d2e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '287863e6ae7e410a78451afb69a8afd2') in 0.018442 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c1e4d8.mat using Guid(290a5e058a6685644a8284594706bd04) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '94e91b97bb6e49b0e13dcb445069e99d') in 0.018928 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_85b5bb.mat using Guid(59aadc51a3b59de40a0e4d0d1b69a04e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5dcfdff5a90ac50d436c9e00b0c4fac8') in 0.024449 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_698092.mat using Guid(69e4b32c110ea09499e2cb133e51d12c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9680055271bab7686c72659e56f7fe7f') in 0.007195 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Stone_Coping.mat using Guid(693f3e8b1359561409c0957076b01fef) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f111d92293d73f56af4b9e6bf2adbaca') in 0.011360 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_91694c.mat using Guid(79570bae4ce2741418373d96f885f47d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '5b9bf6833852839b0a862cc77e88d881') in 0.013627 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c07948.mat using Guid(99ab9145f6d9ec947a28e7d37afe6d37) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'df3b4a91064b6d9a413322b456a40ed0') in 0.002396 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Cloth_Red.mat using Guid(a930f0034a80b41499f68c85c73fc18c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9b33995e2fcc67ed1ca1dd18bf6a247f') in 0.002156 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Cloth_Navy.mat using Guid(a9c3a2b7f57f1f545a6deeb53bc8b19b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b98959e41777478214b3ada7bc1a06c3') in 0.013357 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d28a51.mat using Guid(b959c9360f70a774ca190cfdc255e530) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0ab17e035090aabbc3ed29771ab6631f') in 0.002632 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_cliff_face.mat using Guid(b9eb16a9d95ba30449b2cfaa24956f04) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0096fd1b7e3a29c461c93e35855ae24c') in 0.016873 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_919d61.mat using Guid(c9510edbe02d1374eb1712bbd1446b7b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b6fc680cd90023bff6c2f43c006ba218') in 0.020629 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b2ded6.mat using Guid(c9c540ed376e63d4aa5d5b5e561eb733) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '992b1031aee71527b89f3049c0176e47') in 0.010481 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_9a694d.mat using Guid(d97813edacc33ea409c1c3a2dd8c154a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b0330af0445ee53265e6c351cc3b6b9b') in 0.018155 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_566d3f.mat using Guid(d9ba6566f5c6341428f2699872d46a11) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a10ac0c174c7df4c6f0baea483002f59') in 0.018577 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_73907a.mat using Guid(e923d051e8f3c644581dbc8ebcb53f91) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '98f9da757b775279be980f5ca50f7f51') in 0.013038 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_red_3.mat using Guid(1afc02c7eed342047b3acfd08a080046) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '18852bec5d4a424e9b6308623a776306') in 0.020557 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d8e3e4.mat using Guid(2a6c74b11003bd04bafc90758160c0a3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '505b7fa2f23d46b6aec7c09549f3d251') in 0.019036 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_445e37.mat using Guid(5a8608c7ef692704c84a541ea80667db) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0835fd1dfa86a4565bf6cf84e976242e') in 0.018738 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_937458.mat using Guid(5a1d704c5b43434418696eee9a07421a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e67feff341c5a2c91053967d5d351d00') in 0.019369 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Stone_Wall.mat using Guid(6a05c24ff0582a84e95399bf4c1c9d42) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cb0361d3d309fcb26284fc29940df3d6') in 0.022039 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_stone_a87555.mat using Guid(7a3284b3fcd364e49add24e298bfb9ab) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c8aa9468fe7d7973e05e6eb5d2618c9b') in 0.024601 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c99162.mat using Guid(8a2a29d13716e2f47abed41bd724bfc2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4e5c7d0bf1af5e25ee3d89a437364858') in 0.016804 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_snow0.mat using Guid(8a0d38141f8f83c4099c479e4398690b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '56f8867520eb2f4ae6869290a503d351') in 0.019537 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_827d71.mat using Guid(8adfb9915226db241ae1f980df3da0ec) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2945fba6e724a81b83bf2b0a28ff66d0') in 0.021325 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Bronze_Dark.mat using Guid(caea5811dd92a4c41be914d6190bb50b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd12b239045e251c2d729a191d2ee904b') in 0.010533 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_536271.mat using Guid(daa651e4426a07b49801a34c5e4e1968) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a99bc96cd835289d322842b25242171e') in 0.024907 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_77919b.mat using Guid(0bb4ff7aafd942d40ae7a0cae71956a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9f1ba4b01853d768dfd0a8727c2435e8') in 0.018384 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_bb905f.mat using Guid(1b05961fab97cd74d9027b2b588e8546) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c0e6af0599c6b2d25f3e70e37f5a6644') in 0.013436 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_80f6cf.mat using Guid(2b7e16e6e1bdd2a4a897c4daad932ac7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd97540b7dbb8e3c682c9d1b2c91e04c9') in 0.007982 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_df9954.mat using Guid(5b59fc86ad288874294142c08a7e65b1) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0f0c4c4dcfdffa17f235262d27fd7303') in 0.016804 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_red_1.mat using Guid(6b7a6618840064449b58d757eb328f9a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '92cc64b56407ddcfc64f15ed38912fd8') in 0.018003 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_435765.mat using Guid(7b591f356aeddd44da398f26685466ae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a5cd87d6bdaac18881ce967fc90757a7') in 0.015877 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_365467.mat using Guid(8b6bae6944d38474d88c89e7d2b70958) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c929dc6ca5eaa22550f2312f5c4bec1b') in 0.007512 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_274d44.mat using Guid(9b913582cab52314080e6f7fed74bda8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'db85da6708dd16bf773842e6f230b3a7') in 0.023724 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_willow1.mat using Guid(9b795a3f2bb2fd744881d29abf777ebb) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd086d3523efa6645c98891fb7aa1a4e2') in 0.016961 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_93d2d5.mat using Guid(9b6b5a5c90069874aa5ec059dc1bcee9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2c376bd8f8076b5bb38936e3c4deb6e2') in 0.019013 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_535850.mat using Guid(db1a90305a6625b4796513fdf49e8f83) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '13d463af354694e8d6d07e05b9c41587') in 0.022762 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Ground_Grass.mat using Guid(dbce6ae4575f8994eb4590d25ee75a9b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0585cbff862c61307bab06e6f97228a2') in 0.003088 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_253544.mat using Guid(0cf62af139f60e942ab19257f5aaf358) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd59a9eb71dc1ed0c5bb15d96c3dfa972') in 0.017542 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_49575a.mat using Guid(1c3a811b30dd7114f9e4568614256b9e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '76d868afea75878466761975db68087d') in 0.021817 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_cfab82.mat using Guid(1c4f7ee8113abcc4ebac20b0933332af) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7ceb8aad3d251d2af7ce7b4bdb1dbddd') in 0.017085 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_ffc35c.mat using Guid(2c10d54b9a0b6994a9126c4b0982091e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'd2a7a0de586a55a832738e62d63cdbd0') in 0.017468 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_604338.mat using Guid(2c1195e9e287da445a674d73f1c5a533) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ab67752844f0161c2d181da9616d39eb') in 0.020964 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_cda77d.mat using Guid(2c3c0f25fb097d04e9068327766450fa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '514f9f08d1bd7c9386608ac69fd6566e') in 0.017896 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_56b9bd.mat using Guid(4c5ea2ca987609e4a9866c9f107cc473) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6bdddb1f8077304c68604ee280d8475d') in 0.022104 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_green_1.mat using Guid(5cc981b20ea54ea4b947f890b99b1462) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '500106fd77dc2c3e445b80dfd4abc8d2') in 0.002495 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c4ebdd.mat using Guid(7c1e951e6ea128a4ba63250f90bda8ff) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4c83fa1cbcab3c8951b845a57f593a20') in 0.018111 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_bark_76533a.mat using Guid(ccba266c2569d204db024846f52cd0c7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ba8f93161e19ad35149e651cb499965a') in 0.009887 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Hokage_Red.mat using Guid(dc0eb9801ca4cbc4ca91e9c9f38b8bc3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1088468266e507446acbad77ee6a29fa') in 0.021203 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_c96943.mat using Guid(ec9ee212cb8089848b5d9951dd0234ac) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b0f3abc069efd9a19d2efd63844ca533') in 0.017025 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_green_3.mat using Guid(0d7c65a39174ca2448fa74848bd1b160) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '44806d33622c556b7f9791de320f66c7') in 0.006341 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Window_Warm.mat using Guid(4df6d197fc0179643ab93a15f9a42c53) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b219332070f8bca4a47a2469553c11a0') in 0.016775 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_329398.mat using Guid(5d10505036e76214ab0df1d90c5009fa) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '40d3cab9b9c91f8869c81dddfb53be1f') in 0.020357 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Hokage_Trim.mat using Guid(5d2c3a29aab11544283d81492afd80b2) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '59b3633aab36364de74d8f5055c42058') in 0.015858 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Window_Shoji.mat using Guid(6d398a1b2273cdf468a57207e382cc6b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9bbd98c9b2af8aad32a6b402532e12f3') in 0.013945 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_e7f4f9.mat using Guid(6deb09763fb6017428da813266ca11a3) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fc3a1ab29777996682ea7d8384a6f996') in 0.022280 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Emblem_Rim.mat using Guid(6d7c89cc10a0143458e139b6f6e99a2b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3bef1c55852d5fc0d7727f620bad3ba3') in 0.022508 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Road_Stone.mat using Guid(7d80d89fff9bf9d4288f79c92566a45c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9fa49aa3a6d62913488b07a94f19be5e') in 0.029171 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_d7e9d8.mat using Guid(7d91dc707b3b9644ca11adb265ce043e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1ebc8280fa9aa0f353479a4b7f9ee353') in 0.023669 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_b95638.mat using Guid(7d9e48fb69fef7544907842bc657bd9b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '87ff47d1966965d142041e4c71f2164e') in 0.004844 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Relief___weathered_gold_sandstone.mat using Guid(9d7a1be3cdf6e1c44b07e9c8cf4b0d95) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '33d50c34e9b38482839504611026f765') in 0.024911 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_daaa69.mat using Guid(ad02948ee032855439f96796f80c8e10) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b116ea85952ead1b6659fa639dff4b20') in 0.019252 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wood_Dark.mat using Guid(ad236eb49f8be834b878b5a782f63004) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8e74aa3e0bb2735f77230d06623854aa') in 0.024740 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_stone_968170.mat using Guid(ade4de0a3046eff41abc6d836ad6457c) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1d90304c332e9b74772f9c50b70ec0ae') in 0.021201 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_97b4b4.mat using Guid(bd5364ab86177334286e5e3dba9d321f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6aa4d772c60a8b23d62a1a1f833e126c') in 0.024502 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Wood_Plank.mat using Guid(cdf7963f6789bdc4c922b43c80691cd7) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3e6af00594dadb82cdc705d173b9abe7') in 0.019659 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_3c795d.mat using Guid(cdf963be8b124ad49bd1474ea7b1a86b) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b992da7e6fe2c25877689703b28187b5') in 0.019503 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_plaster_697746.mat using Guid(ddf884594ff58874b890891b74bc17bf) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '1b6d0134455754233aec10bdedb2bd2e') in 0.023687 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_ad7339.mat using Guid(dd5d02814e1c9f24db5cd5bea21f27ae) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'cf77b5a524c8ced6ed1ea4a2b0793f98') in 0.017822 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_498098.mat using Guid(dd5eacda4648805478005d8b7e4b240a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '93d060fb7492fa941bd27c7b679b7f15') in 0.022272 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_938873.mat using Guid(ed45ac08ed0ffda4dae333965314e69a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9cf15e5b1d1c77c131dcd40ccb9c87f3') in 0.019448 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_438a78.mat using Guid(edf82da252d53cc4688f39e4f13e31b0) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a81a69cd08aa426632ff9da27259867e') in 0.014235 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_cf965f.mat using Guid(edcc2909d0954c141aeede8520826a9d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3353d9bb5dde93207ed9af5d653a2fee') in 0.022024 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_brown.mat using Guid(fd96af6ce29ce2a43ba197d529efd4a8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fe67c0061a553754ca1b754c485d39b8') in 0.021661 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Window_Dark.mat using Guid(0ec3bf0cded529f46a4f5adf11e94c19) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '01476b713ea2187315ea11d3b620036d') in 0.019334 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Hokage_Roof.mat using Guid(0e97a01bb83caa74188b6ff768b06623) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0048990eb47aa3f48d8597a2cb910fef') in 0.027546 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_486635.mat using Guid(1e160eff0fdfa7e4983770c3d19f7605) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '8235c51a8e9385ebec8fa289c0869bce') in 0.020400 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_495863.mat using Guid(4ec16d3916501334db8a50e35f359912) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c346aa1d8f1d552209c244d4e01e77bc') in 0.005095 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_68645b.mat using Guid(6ee0b58011345cf40880c2ce7c7d4bcd) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'eb828f979a70ed768b45d6f4d91ed2d7') in 0.023887 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_land_7b8054.mat using Guid(6ebbb52a3699b8e4385e499d3508eddc) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'b8aca9fb7fcd5ecaa806f9b8d1b4e0f8') in 0.019767 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_7e7469.mat using Guid(8e5171cfa59fb724895abc11e95a84e8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e7609c46fe757cf3c8c848d107bd4b01') in 0.019013 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_6799ac.mat using Guid(8eb4e64dd801ff24c88f64c25f4f730d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '0e75de57a503099fe2e18900c1e76a67') in 0.016392 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_50afb3.mat using Guid(ae8f3785b0c1ec8479e6763890fa4e67) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '22c0af92134dc735862125f93f7e1412') in 0.005107 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_829851.mat using Guid(bee2825314ca48a4d8f8127050e695b8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'a7cc3aa156aa535907a02a4843c01725') in 0.025144 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_476039.mat using Guid(fe92eb672e07ba54ea6202f780132666) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '7347a2feb6a236f20da70de82efadaed') in 0.016066 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_4a593b.mat using Guid(1fe190436de12ac42b5e31bf1571ed18) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c23ef9e2999e4968becbe5d4cc539eeb') in 0.015955 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Materials/NarutoV2_Hair.mat using Guid(1ff245e80246e2849af2375ff195d76a) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'fd4dff6f10accb2c655c34fb66c3f09e') in 0.025259 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Canopy_grass0.mat using Guid(3f8ee8aa4b2aa654ca103828524e8ed8) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '3547e6bcee28b3f1ed96ce2e6e1a32d9') in 0.021268 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_6c7877.mat using Guid(4fdeb1e140d04d24abac5dcbe6a61a53) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2dd6eef1afac70f4a956df8a96983b96') in 0.019790 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_f1d09b.mat using Guid(5f62b754236087544904afa001089796) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '2b3784906b1fad71ea3be799d2b38f6d') in 0.019205 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_475943.mat using Guid(6f72e880815408b46b5fe0ad690f187d) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '24b25b092b47cd7a743c7fee7c0ae738') in 0.016907 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_8dadab.mat using Guid(7f4120be9c0ebbe4b8e2971c441335d9) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'ac08ad526ac101317df5a2c00be80baa') in 0.017149 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_plaster_9ca552.mat using Guid(7fad39ae39d6815408b70a7982082132) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '746b1bd8f38c58df0bb85448db9f29c3') in 0.012961 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_roof_red_2.mat using Guid(8fe3f679452ae974a81b546c41f1bdb4) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'f0638b7e27a0523f86a1207fa60ae3a2') in 0.016725 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Mat_Mountain_Far.mat using Guid(bf42a3854cda1574998c6334f64dd968) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9ac149ab36a6579f6aaa6975ae19a091') in 0.010297 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_718089.mat using Guid(bfc716f76f5f27a4584ff27ee274b596) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'c8347b80135e7357baf747af40ab9a3f') in 0.023303 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_tile_53616a.mat using Guid(cf3b1efad890ad848803da7d48491023) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6106f2d4349dfbe23515ba27b34ce41c') in 0.012439 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_Nature_planks_53392c.mat using Guid(dfb0e937f742de945afed67ed2686325) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '89692c9dcc90c223bfc2f7e50e162700') in 0.015216 seconds
+Start importing Assets/Game/VerticalSlice/Konoha/Materials/VS_OW_799e4d.mat using Guid(ef94e0e9001364d4cb10100249b2015f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: 'e84337c52868301ff74b321f3fc70165') in 0.019666 seconds
+Start importing Assets/Game/VerticalSlice/KonohaAnimePostProfile.asset using Guid(9670e322a462ecf45903f7f5ddebf513) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '4422077a9fb887ba3cc3e0e1fdd11f57') in 0.001593 seconds
+Refreshing native plugins compatible for Editor in 3.69 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2915e45663c698f44958e7925106a794): Total: 4.395 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=228 (actual=228, local cache=0, cache server=0)
+		Asset DB Process Time: managed=15 ms, native=4275 ms
+		Asset DB Callback time: managed=96 ms, native=6 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=6926, non-scripts=3096
+		Asset File Changes: new=0, changed=204, moved=0, deleted=0
+		Scan Filter Count: 235
+	InvokeBeforeRefreshCallbacks: 0.002ms
+	ApplyChangesToAssetFolders: 0.173ms
+	Scan: 15.334ms
+	OnSourceAssetsModified: 0.488ms
+	GetAllGuidsForCategorization: 1.027ms
+	CategorizeAssets: 16.370ms
+	ImportOutOfDateAssets: 4235.776ms (0.891ms without children)
+		ImportManagerImport: 4230.813ms (214.757ms without children)
+			ImportInProcess: 4014.975ms
+			UpdateCategorizedAssets: 1.081ms
+		ReloadNativeAssets: 0.224ms
+		UnloadImportedAssets: 0.222ms
+		ReloadImportedAssets: 0.055ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.473ms
+		InitializingProgressBar: 0.008ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.006ms
+		OnDemandSchedulerStart: 2.084ms
+	PostProcessAllAssets: 98.650ms
+	Hotreload: 4.748ms
+	GatherAllCurrentPrimaryArtifactRevisions: 2.257ms
+	UnloadStreamsBegin: 0.229ms
+	PersistCurrentRevisions: 1.860ms
+	UnloadStreamsEnd: 1.418ms
+	Untracked: 16.208ms
+[VS_BUILDER] Placed VS_Konoha_TerrainRoads.fbx: 18 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:873)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+[VS_BUILDER] Placed VS_Konoha_Architecture.fbx: 84 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:874)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+[VS_BUILDER] Placed VS_Konoha_HokageCliff.fbx: 21 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:875)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+[VS_BUILDER] Placed VS_Konoha_Foliage.fbx: 14 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:876)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+[VS_BUILDER] Placed VS_Konoha_Water.fbx: 1 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:877)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+[VS_BUILDER] Placed VS_Konoha_HeroProps.fbx: 12 mapped materials, 0 fallbacks.
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:InstantiateKonohaPart (string,UnityEngine.Transform,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>,UnityEngine.Material,bool,bool) (at Assets/Editor/VerticalSliceSceneBuilder.cs:1079)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:878)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 1079)
+
+The Animator Controller (NarutoHeroV2) you have used is not valid. Animations will not play
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.PrefabUtility:InstantiatePrefab_internal (UnityEngine.Object,UnityEngine.SceneManagement.Scene,UnityEngine.Transform)
+UnityEditor.PrefabUtility:InstantiatePrefab (UnityEngine.Object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:933)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 133]
+
+The Animator Controller (NarutoHeroV2) you have used is not valid. Animations will not play
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.PrefabUtility:InstantiatePrefab_internal (UnityEngine.Object,UnityEngine.SceneManagement.Scene,UnityEngine.Transform)
+UnityEditor.PrefabUtility:InstantiatePrefab (UnityEngine.Object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildCohesiveRivalShinobi (UnityEngine.GameObject,UnityEngine.Vector3) (at Assets/Editor/VerticalSliceSceneBuilder.cs:976)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:955)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+[Assets/Editor/VerticalSliceSceneBuilder.cs line 133]
+
+Start importing Assets/Game/VerticalSlice/NarutoV2/Materials/RivalJonin_Cloth.mat using Guid(8a911bfd40c34064989a4b22113d424e) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '6b34d349f20112332f252c4b56f01917') in 0.019387 seconds
+Start importing Assets/Game/VerticalSlice/NarutoV2/Materials/RivalJonin_Hair.mat using Guid(0fc1882ee8ae48b489f084b5f7e2d48f) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '9f900d2c0d87b408da229175ba69856b') in 0.018597 seconds
+Refreshing native plugins compatible for Editor in 4.62 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9a038d9411a1f42429e6368572bb8978): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity using Guid(1dfd349ee4c24ce44a274fee73f79335) Importer(-1,00000000000000000000000000000000) [PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+ -> (artifact id: '17cd35bb9ad7e6d91e4b055ee98d35c5') in 0.019173 seconds
+Refreshing native plugins compatible for Editor in 3.52 ms, found 4 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=97974c92b835911429a2515bd78b3137): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[VS_BUILDER] Saved scene -> Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:BuildScene (UnityEngine.GameObject,System.Collections.Generic.Dictionary`2<string, UnityEngine.Material>) (at Assets/Editor/VerticalSliceSceneBuilder.cs:971)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:133)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 971)
+
+[VS_BUILDER] Fast Rebuild Scene complete!
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NarutoGame.EditorTools.VerticalSliceSceneBuilder:RebuildSceneOnlyFast () (at Assets/Editor/VerticalSliceSceneBuilder.cs:135)
+
+(Filename: Assets/Editor/VerticalSliceSceneBuilder.cs Line: 135)
+
+Batchmode quit successfully invoked - shutting down!
+[PhysX] Initialized MultithreadedTaskDispatcher with 12 workers.
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-QUY DAT-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-QUY DAT channel disconnected successfully.
+Cleanup mono
+[Performance] WinEditorMain                                                                                                        :        1 samples, Peak.   818 ms (1.0x), Avg.   818 ms, Total. 818.4 ms (2.4%)
+[Performance] WinEditorMain.ConfigureCrashHandler                                                                                  :        1 samples, Peak.   168 us (1.0x), Avg.   168 us, Total. 168.0 us (0.0%)
+[Performance] WinEditorMain.CurlRequestInitialize                                                                                  :        1 samples, Peak.  2.17 ms (1.0x), Avg.  2.17 ms, Total. 2.169 ms (0.0%)
+[Performance] WinEditorMain.SetupLogFile                                                                                           :        1 samples, Peak.   591 us (1.0x), Avg.   591 us, Total. 590.6 us (0.0%)
+[Performance] WinEditorMain.RunNativeTestsIfRequiredAndExit                                                                        :        1 samples, Peak.   300 ns (1.0x), Avg.   300 ns, Total. 300.0 ns (0.0%)
+[Performance] WinEditorMain.Licensing                                                                                              :        1 samples, Peak.   793 ms (1.0x), Avg.   793 ms, Total. 793.3 ms (2.3%)
+[Performance] WinEditorMain.InitializeCrashHandler                                                                                 :        1 samples, Peak.  15.8 ms (1.0x), Avg.  15.8 ms, Total. 15.82 ms (0.0%)
+[Performance] WinEditorMain.CreateApplication                                                                                      :        1 samples, Peak.   332 us (1.0x), Avg.   332 us, Total. 332.5 us (0.0%)
+[Performance] Application.InitializeProject                                                                                        :        1 samples, Peak.  18.6 s (1.0x), Avg.  18.6 s, Total. 18.60 s (54.6%)
+[Performance] Application.PackageManager.StartServer                                                                               :        1 samples, Peak.  11.0 ms (1.0x), Avg.  11.0 ms, Total. 10.97 ms (0.0%)
+[Performance] Application.AcquireProjectLock                                                                                       :        1 samples, Peak.  16.2 ms (1.0x), Avg.  16.2 ms, Total. 16.16 ms (0.0%)
+[Performance] Application.InitializeEngineNoGraphics                                                                               :        1 samples, Peak.   103 ms (1.0x), Avg.   103 ms, Total. 103.2 ms (0.3%)
+[Performance] Application.PackageManager.Initialize                                                                                :        1 samples, Peak.   791 ms (1.0x), Avg.   791 ms, Total. 791.5 ms (2.3%)
+[Performance] Connecting to Package Manager                                                                                        :       80 samples, Peak.   746 us (46.2x), Avg.  16.1 us, Total. 1.291 ms (0.0%)
+[Performance] Application.EngineGraphics.Initialize                                                                                :        1 samples, Peak.   144 ms (1.0x), Avg.   144 ms, Total. 144.4 ms (0.4%)
+[Performance] Application.GI.Initialize                                                                                            :        1 samples, Peak.  9.63 ms (1.0x), Avg.  9.63 ms, Total. 9.633 ms (0.0%)
+[Performance] Application.LoadAllDefaultResourcesFromEditor                                                                        :        1 samples, Peak.  2.47 ms (1.0x), Avg.  2.47 ms, Total. 2.467 ms (0.0%)
+[Performance] Application.LoadMonoAssemblies                                                                                       :        1 samples, Peak.   616 ms (1.0x), Avg.   616 ms, Total. 615.8 ms (1.8%)
+[Performance] RestoreManagedReferences                                                                                             :        2 samples, Peak.  74.4 ms (2.0x), Avg.  37.2 ms, Total. 74.38 ms (0.2%)
+[Performance] InitializeOnLoad DrivenRectTransformUndo                                                                             :        2 samples, Peak.   401 us (1.0x), Avg.   399 us, Total. 798.0 us (0.0%)
+[Performance] InitializeOnLoad SceneSearch                                                                                         :        2 samples, Peak.   141 us (1.2x), Avg.   116 us, Total. 233.0 us (0.0%)
+[Performance] InitializeOnLoad CloudBuild                                                                                          :        2 samples, Peak.  4.50 us (1.2x), Avg.  3.65 us, Total. 7.300 us (0.0%)
+[Performance] InitializeOnLoad NativeFormatImporterUtility                                                                         :        2 samples, Peak.  2.83 ms (1.1x), Avg.  2.57 ms, Total. 5.133 ms (0.0%)
+[Performance] InitializeOnLoad SearchService                                                                                       :        2 samples, Peak.   228 us (1.2x), Avg.   184 us, Total. 367.4 us (0.0%)
+[Performance] InitializeOnLoad SettingsService                                                                                     :        2 samples, Peak.  12.5 us (1.2x), Avg.  10.2 us, Total. 20.40 us (0.0%)
+[Performance] InitializeOnLoad WindowLayout                                                                                        :        2 samples, Peak.  1.13 ms (1.3x), Avg.   873 us, Total. 1.747 ms (0.0%)
+[Performance] InitializeOnLoad AssetStoreContext                                                                                   :        2 samples, Peak.  25.2 ms (1.0x), Avg.  24.3 ms, Total. 48.64 ms (0.1%)
+[Performance] InitializeOnLoad PoolManager                                                                                         :        2 samples, Peak.   745 us (1.2x), Avg.   618 us, Total. 1.236 ms (0.0%)
+[Performance] InitializeOnLoad MixerEffectDefinitionReloader                                                                       :        2 samples, Peak.  3.51 ms (1.4x), Avg.  2.44 ms, Total. 4.887 ms (0.0%)
+[Performance] InitializeOnLoad ProjectSearch                                                                                       :        2 samples, Peak.  63.9 us (1.0x), Avg.  63.7 us, Total. 127.3 us (0.0%)
+[Performance] InitializeOnLoad UISystemProfilerRenderService                                                                       :        2 samples, Peak.  8.40 us (1.0x), Avg.  8.25 us, Total. 16.50 us (0.0%)
+[Performance] InitializeOnLoad EditMode                                                                                            :        2 samples, Peak.   461 us (1.0x), Avg.   448 us, Total. 895.6 us (0.0%)
+[Performance] InitializeOnLoad UnityConnect                                                                                        :        2 samples, Peak.  63.2 us (1.1x), Avg.  57.2 us, Total. 114.4 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebugger                                                                                     :        2 samples, Peak.   507 us (1.6x), Avg.   312 us, Total. 623.8 us (0.0%)
+[Performance] InitializeOnLoad ShortcutIntegration                                                                                 :        2 samples, Peak.  85.2 us (1.1x), Avg.  78.8 us, Total. 157.6 us (0.0%)
+[Performance] InitializeOnLoad AddComponentWindow                                                                                  :        2 samples, Peak.   124 us (1.1x), Avg.   108 us, Total. 216.5 us (0.0%)
+[Performance] InitializeOnLoad ManagedDebuggerWindow                                                                               :        2 samples, Peak.   130 us (1.1x), Avg.   114 us, Total. 228.5 us (0.0%)
+[Performance] InitializeOnLoad CacheServerWindow                                                                                   :        2 samples, Peak.  8.80 us (1.2x), Avg.  7.30 us, Total. 14.60 us (0.0%)
+[Performance] InitializeOnLoad PlayModeDownload                                                                                    :        2 samples, Peak.  5.51 ms (1.9x), Avg.  2.83 ms, Total. 5.659 ms (0.0%)
+[Performance] InitializeOnLoad MenuItems                                                                                           :        2 samples, Peak.   100 us (1.1x), Avg.  90.7 us, Total. 181.3 us (0.0%)
+[Performance] InitializeOnLoad PrefabInstanceChangedListener                                                                       :        2 samples, Peak.   127 us (1.1x), Avg.   115 us, Total. 229.1 us (0.0%)
+[Performance] InitializeOnLoad ObjectSelectorSearch                                                                                :        2 samples, Peak.  82.7 us (1.5x), Avg.  56.4 us, Total. 112.9 us (0.0%)
+[Performance] InitializeOnLoad EditorMonitor                                                                                       :        2 samples, Peak.  1.23 ms (1.5x), Avg.   811 us, Total. 1.622 ms (0.0%)
+[Performance] InitializeOnLoad RetainedMode                                                                                        :        2 samples, Peak.  4.62 ms (1.2x), Avg.  3.82 ms, Total. 7.642 ms (0.0%)
+[Performance] InitializeOnLoad EditorShaderLoader                                                                                  :        2 samples, Peak.  1.05 ms (1.3x), Avg.   825 us, Total. 1.649 ms (0.0%)
+[Performance] InitializeOnLoad EditorDelegateRegistration                                                                          :        2 samples, Peak.   804 us (1.4x), Avg.   570 us, Total. 1.140 ms (0.0%)
+[Performance] InitializeOnLoad UIDocumentHierarchyWatcher                                                                          :        2 samples, Peak.   160 us (1.5x), Avg.   108 us, Total. 216.8 us (0.0%)
+[Performance] InitializeOnLoad LiveReloadTrackerCreator                                                                            :        2 samples, Peak.   249 us (1.4x), Avg.   181 us, Total. 362.4 us (0.0%)
+[Performance] InitializeOnLoad UxmlObjectEditorFactories                                                                           :        2 samples, Peak.  1.30 ms (1.6x), Avg.   809 us, Total. 1.617 ms (0.0%)
+[Performance] InitializeOnLoad UXMLEditorFactories                                                                                 :        2 samples, Peak.  61.3 ms (1.1x), Avg.  56.6 ms, Total. 113.3 ms (0.3%)
+[Performance] InitializeOnLoad PurchasingService                                                                                   :        2 samples, Peak.  10.6 ms (1.1x), Avg.  9.19 ms, Total. 18.38 ms (0.1%)
+[Performance] InitializeOnLoad CloudBuildPoller                                                                                    :        2 samples, Peak.   451 us (1.6x), Avg.   285 us, Total. 570.1 us (0.0%)
+[Performance] InitializeOnLoad EditorGameServicesAnalytics                                                                         :        2 samples, Peak.  4.96 ms (1.5x), Avg.  3.36 ms, Total. 6.714 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsService                                                                                    :        2 samples, Peak.   195 us (1.0x), Avg.   192 us, Total. 383.7 us (0.0%)
+[Performance] InitializeOnLoad BuildService                                                                                        :        2 samples, Peak.   124 us (1.0x), Avg.   120 us, Total. 239.2 us (0.0%)
+[Performance] InitializeOnLoad AdsService                                                                                          :        2 samples, Peak.   436 us (1.1x), Avg.   397 us, Total. 793.7 us (0.0%)
+[Performance] InitializeOnLoad UDPService                                                                                          :        2 samples, Peak.   122 us (1.0x), Avg.   120 us, Total. 239.1 us (0.0%)
+[Performance] InitializeOnLoad CrashService                                                                                        :        2 samples, Peak.   119 us (1.1x), Avg.   109 us, Total. 217.6 us (0.0%)
+[Performance] InitializeOnLoad ServicesRepository                                                                                  :        2 samples, Peak.   700 ns (1.3x), Avg.   550 ns, Total. 1.100 us (0.0%)
+[Performance] InitializeOnLoad SearchWindow                                                                                        :        2 samples, Peak.   130 us (1.2x), Avg.   107 us, Total. 214.6 us (0.0%)
+[Performance] InitializeOnLoad CustomIndexers                                                                                      :        2 samples, Peak.  17.3 ms (1.2x), Avg.  14.9 ms, Total. 29.80 ms (0.1%)
+[Performance] InitializeOnLoad SearchMonitor                                                                                       :        2 samples, Peak.   934 us (1.2x), Avg.   808 us, Total. 1.616 ms (0.0%)
+[Performance] InitializeOnLoad ParameterControllerEditor                                                                           :        2 samples, Peak.  17.1 us (1.1x), Avg.  16.2 us, Total. 32.40 us (0.0%)
+[Performance] InitializeOnLoad LayerSettingsWindow                                                                                 :        2 samples, Peak.  26.8 us (1.8x), Avg.  15.0 us, Total. 30.00 us (0.0%)
+[Performance] InitializeOnLoad PackageManagerHookGUIDConverter.RegisterPackagesEventHandler                                        :        2 samples, Peak.  1.64 ms (1.8x), Avg.   897 us, Total. 1.793 ms (0.0%)
+[Performance] InitializeOnLoad EditorDragAndDrop.RegisterEditorClient                                                              :        2 samples, Peak.   481 us (1.3x), Avg.   384 us, Total. 768.0 us (0.0%)
+[Performance] InitializeOnLoad EditorEventCallbacks.InitializeFontAssetResourceChangeCallBacks                                     :        2 samples, Peak.  2.48 ms (1.4x), Avg.  1.77 ms, Total. 3.549 ms (0.0%)
+[Performance] InitializeOnLoad SceneTemplateService.Init                                                                           :        2 samples, Peak.  1.12 ms (1.1x), Avg.  1.01 ms, Total. 2.016 ms (0.0%)
+[Performance] InitializeOnLoad DiagnosticSwitchesConsoleMessage.Init                                                               :        2 samples, Peak.  7.08 ms (1.8x), Avg.  3.88 ms, Total. 7.764 ms (0.0%)
+[Performance] InitializeOnLoad PackageManagerWindow.EditorInitializedInSafeMode                                                    :        2 samples, Peak.  26.6 ms (2.0x), Avg.  13.4 ms, Total. 26.79 ms (0.1%)
+[Performance] InitializeOnLoad ToolShortcutContext.Init                                                                            :        2 samples, Peak.   155 us (1.1x), Avg.   136 us, Total. 271.4 us (0.0%)
+[Performance] InitializeOnLoad MemoryProfilerCompilationGuard.InjectCompileGuard                                                   :        2 samples, Peak.   136 us (1.5x), Avg.  89.4 us, Total. 178.8 us (0.0%)
+[Performance] InitializeOnLoad AssetPostprocessingInternal.RefreshCustomDependencies                                               :        2 samples, Peak.  4.20 ms (1.5x), Avg.  2.72 ms, Total. 5.432 ms (0.0%)
+[Performance] InitializeOnLoad SysrootManager.Initialize                                                                           :        2 samples, Peak.  1.17 ms (1.3x), Avg.   911 us, Total. 1.822 ms (0.0%)
+[Performance] InitializeOnLoad ScopedRegistryAddedPopup.SubscribeToRegistriesAdded                                                 :        2 samples, Peak.  8.91 ms (2.0x), Avg.  4.51 ms, Total. 9.029 ms (0.0%)
+[Performance] InitializeOnLoad SceneVisibilityManager.Initialize                                                                   :        2 samples, Peak.  5.55 ms (1.7x), Avg.  3.35 ms, Total. 6.705 ms (0.0%)
+[Performance] InitializeOnLoad EditorWindow.Initialize                                                                             :        2 samples, Peak.   225 us (1.0x), Avg.   225 us, Total. 449.8 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.AfterAssemblyReload         :        2 samples, Peak.  3.94 ms (1.9x), Avg.  2.10 ms, Total. 4.203 ms (0.0%)
+[Performance] ProcessService.EditorAfterLoadAllAssemblies                                                                          :        2 samples, Peak.   338 us (1.2x), Avg.   282 us, Total. 564.5 us (0.0%)
+[Performance] Application.ReadLicenseInfo                                                                                          :        1 samples, Peak.  21.6 ms (1.0x), Avg.  21.6 ms, Total. 21.63 ms (0.1%)
+[Performance] Application.InitialRefresh                                                                                           :        1 samples, Peak.  13.4 s (1.0x), Avg.  13.4 s, Total. 13.41 s (39.4%)
+[Performance] ShaderImporter.SourceAssetModified                                                                                   :        7 samples, Peak.  2.16 ms (5.3x), Avg.   406 us, Total. 2.841 ms (0.0%)
+[Performance] UpgradeShaderAsset                                                                                                   :        2 samples, Peak.  2.11 ms (1.5x), Avg.  1.39 ms, Total. 2.776 ms (0.0%)
+[Performance] ShaderIncludeImporter.SourceAssetModified                                                                            :        7 samples, Peak.  8.10 us (3.1x), Avg.  2.64 us, Total. 18.50 us (0.0%)
+[Performance] Compiling Scripts                                                                                                    :        1 samples, Peak.  4.46 s (1.0x), Avg.  4.46 s, Total. 4.463 s (13.1%)
+[Performance] AssemblyReloadEvents.beforeAssemblyReload: UnityEditor.SceneTemplate.SceneTemplateService.BeforeAssemblyReload       :        1 samples, Peak.   576 us (1.0x), Avg.   576 us, Total. 576.0 us (0.0%)
+[Performance] PresetManagerPostProcessor.OnPreprocessAsset                                                                         :      234 samples, Peak.  1.30 ms (54.2x), Avg.  24.0 us, Total. 5.617 ms (0.0%)
+[Performance] CancelSplashScreenOnAssetChange.OnPreprocessAsset                                                                    :      234 samples, Peak.   154 us (38.2x), Avg.  4.03 us, Total. 942.0 us (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPreprocessAsset                                                                      :      234 samples, Peak.   194 us (44.0x), Avg.  4.41 us, Total. 1.032 ms (0.0%)
+[Performance] InitializeOnLoad BurstLoader                                                                                         :        1 samples, Peak.  1.90 s (1.0x), Avg.  1.90 s, Total. 1.902 s (5.6%)
+[Performance] InitializeOnLoad ShadowCasterGroup2DManager                                                                          :        1 samples, Peak.   146 us (1.0x), Avg.   146 us, Total. 146.3 us (0.0%)
+[Performance] InitializeOnLoad Gate0Verification                                                                                   :        1 samples, Peak.   621 us (1.0x), Avg.   621 us, Total. 621.2 us (0.0%)
+[Performance] InitializeOnLoad VSUsageUtility                                                                                      :        1 samples, Peak.   332 ms (1.0x), Avg.   332 ms, Total. 332.4 ms (1.0%)
+[Performance] InitializeOnLoad ProbeGIBaking                                                                                       :        1 samples, Peak.  2.94 ms (1.0x), Avg.  2.94 ms, Total. 2.939 ms (0.0%)
+[Performance] InitializeOnLoad FilterWindow                                                                                        :        1 samples, Peak.  87.4 us (1.0x), Avg.  87.4 us, Total. 87.40 us (0.0%)
+[Performance] InitializeOnLoad RealtimeProbeSubdivisionDebug                                                                       :        1 samples, Peak.   343 us (1.0x), Avg.   343 us, Total. 343.0 us (0.0%)
+[Performance] InitializeOnLoad NodeClassCache                                                                                      :        1 samples, Peak.  22.2 us (1.0x), Avg.  22.2 us, Total. 22.20 us (0.0%)
+[Performance] InitializeOnLoad ShaderGraphMaterialsUpdater                                                                         :        2 samples, Peak.   599 us (1.7x), Avg.   348 us, Total. 695.1 us (0.0%)
+[Performance] InitializeOnLoad BackgroundWatcher                                                                                   :        1 samples, Peak.   334 us (1.0x), Avg.   334 us, Total. 334.3 us (0.0%)
+[Performance] InitializeOnLoad UnityTestProtocolStarter                                                                            :        1 samples, Peak.   237 us (1.0x), Avg.   237 us, Total. 236.6 us (0.0%)
+[Performance] InitializeOnLoad TestStarter                                                                                         :        1 samples, Peak.   680 us (1.0x), Avg.   680 us, Total. 679.6 us (0.0%)
+[Performance] InitializeOnLoad RerunCallbackInitializer                                                                            :        1 samples, Peak.  6.62 ms (1.0x), Avg.  6.62 ms, Total. 6.619 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor                                                                                  :        1 samples, Peak.  21.0 ms (1.0x), Avg.  21.0 ms, Total. 21.03 ms (0.1%)
+[Performance] InitializeOnLoad TestRunnerApiListener                                                                               :        1 samples, Peak.  2.01 ms (1.0x), Avg.  2.01 ms, Total. 2.010 ms (0.0%)
+[Performance] InitializeOnLoad VisualStudioIntegration                                                                             :        1 samples, Peak.  6.58 ms (1.0x), Avg.  6.58 ms, Total. 6.580 ms (0.0%)
+[Performance] InitializeOnLoad PrefabLayoutRebuilder                                                                               :        1 samples, Peak.   623 us (1.0x), Avg.   623 us, Total. 622.7 us (0.0%)
+[Performance] InitializeOnLoad RiderScriptEditor                                                                                   :        1 samples, Peak.  14.5 ms (1.0x), Avg.  14.5 ms, Total. 14.49 ms (0.0%)
+[Performance] InitializeOnLoad CallbackInitializer                                                                                 :        1 samples, Peak.  2.15 ms (1.0x), Avg.  2.15 ms, Total. 2.149 ms (0.0%)
+[Performance] InitializeOnLoad PackageEntryPoint                                                                                   :        1 samples, Peak.   197 ms (1.0x), Avg.   197 ms, Total. 197.3 ms (0.6%)
+[Performance] InitializeOnLoad UnityInternalsInjector                                                                              :        1 samples, Peak.  2.63 ms (1.0x), Avg.  2.63 ms, Total. 2.628 ms (0.0%)
+[Performance] InitializeOnLoad UVCSToolbarBoostrap                                                                                 :        1 samples, Peak.  76.8 ms (1.0x), Avg.  76.8 ms, Total. 76.78 ms (0.2%)
+[Performance] InitializeOnLoad CoverageReporterStarter                                                                             :        1 samples, Peak.  17.0 ms (1.0x), Avg.  17.0 ms, Total. 17.04 ms (0.1%)
+[Performance] InitializeOnLoad LegacyServerSrcMigration                                                                            :        1 samples, Peak.  2.21 ms (1.0x), Avg.  2.21 ms, Total. 2.206 ms (0.0%)
+[Performance] InitializeOnLoad TestRunnerNoThrottle                                                                                :        1 samples, Peak.  3.92 ms (1.0x), Avg.  3.92 ms, Total. 3.921 ms (0.0%)
+[Performance] InitializeOnLoad TransportCommandDispatcher                                                                          :        1 samples, Peak.  8.00 ms (1.0x), Avg.  8.00 ms, Total. 8.004 ms (0.0%)
+[Performance] InitializeOnLoad TestJobManager                                                                                      :        1 samples, Peak.  4.08 ms (1.0x), Avg.  4.08 ms, Total. 4.085 ms (0.0%)
+[Performance] InitializeOnLoad ProjectIdentityUtility                                                                              :        1 samples, Peak.   777 us (1.0x), Avg.   777 us, Total. 776.5 us (0.0%)
+[Performance] InitializeOnLoad HttpAutoStartHandler                                                                                :        1 samples, Peak.   211 us (1.0x), Avg.   211 us, Total. 211.3 us (0.0%)
+[Performance] InitializeOnLoad HttpBridgeReloadHandler                                                                             :        1 samples, Peak.   752 us (1.0x), Avg.   752 us, Total. 751.9 us (0.0%)
+[Performance] InitializeOnLoad StartupConfigRewrite                                                                                :        1 samples, Peak.   204 us (1.0x), Avg.   204 us, Total. 204.1 us (0.0%)
+[Performance] InitializeOnLoad StdIoVersionMigration                                                                               :        1 samples, Peak.   103 us (1.0x), Avg.   103 us, Total. 103.0 us (0.0%)
+[Performance] InitializeOnLoad StdioBridgeReloadHandler                                                                            :        1 samples, Peak.   262 us (1.0x), Avg.   262 us, Total. 261.6 us (0.0%)
+[Performance] InitializeOnLoad AssetGenJobManager                                                                                  :        1 samples, Peak.  2.98 ms (1.0x), Avg.  2.98 ms, Total. 2.976 ms (0.0%)
+[Performance] InitializeOnLoad PlayModeOptionsGuard                                                                                :        1 samples, Peak.   843 us (1.0x), Avg.   843 us, Total. 842.5 us (0.0%)
+[Performance] InitializeOnLoad EditorStateCache                                                                                    :        1 samples, Peak.   167 ms (1.0x), Avg.   167 ms, Total. 166.7 ms (0.5%)
+[Performance] InitializeOnLoad StdioBridgeHost                                                                                     :        1 samples, Peak.   753 us (1.0x), Avg.   753 us, Total. 753.1 us (0.0%)
+[Performance] InitializeOnLoad SetupWindowService                                                                                  :        1 samples, Peak.  63.0 us (1.0x), Avg.  63.0 us, Total. 63.00 us (0.0%)
+[Performance] InitializeOnLoad McpEditorShutdownCleanup                                                                            :        1 samples, Peak.   751 us (1.0x), Avg.   751 us, Total. 750.6 us (0.0%)
+[Performance] InitializeOnLoad VSCodeScriptEditor                                                                                  :        1 samples, Peak.  3.15 ms (1.0x), Avg.  3.15 ms, Total. 3.148 ms (0.0%)
+[Performance] InitializeOnLoad Renderer2DAnalytics                                                                                 :        1 samples, Peak.  85.7 us (1.0x), Avg.  85.7 us, Total. 85.70 us (0.0%)
+[Performance] InitializeOnLoad EditorToolManager                                                                                   :        1 samples, Peak.  1.92 ms (1.0x), Avg.  1.92 ms, Total. 1.918 ms (0.0%)
+[Performance] InitializeOnLoad MaterialReimporter.RegisterUpgraderReimport                                                         :        2 samples, Peak.   213 us (1.6x), Avg.   135 us, Total. 269.2 us (0.0%)
+[Performance] InitializeOnLoad ExecuteCode.OnDomainReload                                                                          :        1 samples, Peak.   543 us (1.0x), Avg.   543 us, Total. 543.0 us (0.0%)
+[Performance] InitializeOnLoad GetMenuItems.BuildCache                                                                             :        1 samples, Peak.  5.66 ms (1.0x), Avg.  5.66 ms, Total. 5.661 ms (0.0%)
+[Performance] InitializeOnLoad McpLogRecord.RefreshFromPrefs                                                                       :        1 samples, Peak.   443 us (1.0x), Avg.   443 us, Total. 443.0 us (0.0%)
+[Performance] InitializeOnLoad UnityReflect.OnLoad                                                                                 :        1 samples, Peak.   550 us (1.0x), Avg.   550 us, Total. 550.1 us (0.0%)
+[Performance] InitializeOnLoad TestJobDataHolder.ResumeRunningJobs                                                                 :        1 samples, Peak.  2.97 ms (1.0x), Avg.  2.97 ms, Total. 2.966 ms (0.0%)
+[Performance] InitializeOnLoad AnalyticsReporter.RegisterCallbacks                                                                 :        1 samples, Peak.   554 us (1.0x), Avg.   554 us, Total. 553.9 us (0.0%)
+[Performance] InitializeOnLoad DebugManagerWindowLifetimeAnalytic.SubscribeToDebugManagerOpenCloseWindows                          :        1 samples, Peak.   666 us (1.0x), Avg.   666 us, Total. 665.5 us (0.0%)
+[Performance] InitializeOnLoad CoreRenderPipelinePreferences.InitPreferenceProviders                                               :        1 samples, Peak.  21.4 ms (1.0x), Avg.  21.4 ms, Total. 21.35 ms (0.1%)
+[Performance] InitializeOnLoad VolumeGizmoDrawer.InitVolumeGizmoCallbacks                                                          :        1 samples, Peak.   393 us (1.0x), Avg.   393 us, Total. 393.3 us (0.0%)
+[Performance] InitializeOnLoad VisualStudioEditor.LegacyVisualStudioCodePackageDisabler                                            :        1 samples, Peak.  4.35 ms (1.0x), Avg.  4.35 ms, Total. 4.347 ms (0.0%)
+[Performance] DidReloadScriptsTestRunnerWindow.CompilationCallback                                                                 :        1 samples, Peak.   218 us (1.0x), Avg.   218 us, Total. 218.0 us (0.0%)
+[Performance] DidReloadScriptsTestListCache.ScriptReloaded                                                                         :        1 samples, Peak.  1.56 ms (1.0x), Avg.  1.56 ms, Total. 1.557 ms (0.0%)
+[Performance] DidReloadScriptsLookDev.OnEditorReload                                                                               :        1 samples, Peak.   229 us (1.0x), Avg.   229 us, Total. 228.8 us (0.0%)
+[Performance] DidReloadScriptsDebugWindow.OnEditorReload                                                                           :        1 samples, Peak.  9.74 ms (1.0x), Avg.  9.74 ms, Total. 9.737 ms (0.0%)
+[Performance] DidReloadScriptsVolumeComponentEditor.OnEditorReload                                                                 :        1 samples, Peak.  15.5 ms (1.0x), Avg.  15.5 ms, Total. 15.49 ms (0.0%)
+[Performance] DidReloadScriptsAdvancedDropdownWindow.OnScriptReload                                                                :        1 samples, Peak.   272 us (1.0x), Avg.   272 us, Total. 272.0 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Services.HttpBridgeReloadHandler.OnAfterAssemblyReload  :        1 samples, Peak.   353 us (1.0x), Avg.   353 us, Total. 353.0 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Services.StdioBridgeReloadHandler.OnAfterAssemblyReload :        1 samples, Peak.   994 us (1.0x), Avg.   994 us, Total. 994.2 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: callback in MCPForUnity.Editor.Services.EditorStateCache                   :        1 samples, Peak.   560 us (1.0x), Avg.   560 us, Total. 559.5 us (0.0%)
+[Performance] AssemblyReloadEvents.afterAssemblyReload: MCPForUnity.Editor.Tools.UnityReflect.InvalidateCache                      :        1 samples, Peak.   421 us (1.0x), Avg.   421 us, Total. 420.9 us (0.0%)
+[Performance] ShaderImporter.Import                                                                                                :        1 samples, Peak.   198 ms (1.0x), Avg.   198 ms, Total. 198.3 ms (0.6%)
+[Performance] EditorApplication.projectChanged: UnityEditor.Audio.MixerEffectDefinitionReloader.OnProjectChanged                   :        5 samples, Peak.   624 us (1.3x), Avg.   491 us, Total. 2.453 ms (0.0%)
+[Performance] EditorApplication.projectChanged: MCPForUnity.Editor.Helpers.ProjectIdentityUtility.ScheduleCacheRefresh             :        5 samples, Peak.  2.70 us (1.6x), Avg.  1.72 us, Total. 8.600 us (0.0%)
+[Performance] AssetDatabase.ImportAssets                                                                                           :       14 samples, Peak.  4.40 s (13.7x), Avg.   320 ms, Total. 4.483 s (13.2%)
+[Performance] VersionControl.Task.Wait                                                                                             :        1 samples, Peak.   128 us (1.0x), Avg.   128 us, Total. 127.8 us (0.0%)
+[Performance] TMPro_TexturePostProcessor.OnPostprocessAllAssets                                                                    :       12 samples, Peak.   838 us (3.7x), Avg.   229 us, Total. 2.747 ms (0.0%)
+[Performance] UVCSAssetPostprocessor.OnPostprocessAllAssets                                                                        :       12 samples, Peak.   575 us (5.8x), Avg.  99.5 us, Total. 1.194 ms (0.0%)
+[Performance] BuilderAssetPostprocessor.OnPostprocessAllAssets                                                                     :       12 samples, Peak.  3.52 ms (3.1x), Avg.  1.15 ms, Total. 13.78 ms (0.0%)
+[Performance] ArtifactBrowserPostProcessor.OnPostprocessAllAssets                                                                  :       12 samples, Peak.  1.31 ms (5.9x), Avg.   221 us, Total. 2.651 ms (0.0%)
+[Performance] AssetEvents.OnPostprocessAllAssets                                                                                   :       24 samples, Peak.   316 us (6.5x), Avg.  48.9 us, Total. 1.173 ms (0.0%)
+[Performance] AudioMixerPostprocessor.OnPostprocessAllAssets                                                                       :       12 samples, Peak.   770 us (5.9x), Avg.   130 us, Total. 1.560 ms (0.0%)
+[Performance] StyleCatalogPostProcessor.OnPostprocessAllAssets                                                                     :       12 samples, Peak.  34.2 ms (6.0x), Avg.  5.71 ms, Total. 68.51 ms (0.2%)
+[Performance] BuildCatalog                                                                                                         :        1 samples, Peak.  31.7 ms (1.0x), Avg.  31.7 ms, Total. 31.67 ms (0.1%)
+[Performance] ModelImporterPostProcessor.OnPostprocessAllAssets                                                                    :       12 samples, Peak.  73.3 ms (5.8x), Avg.  12.7 ms, Total. 152.3 ms (0.4%)
+[Performance] MaterialPostprocessor.OnPostprocessAllAssets                                                                         :       24 samples, Peak.  4.93 ms (4.9x), Avg.  1.01 ms, Total. 24.13 ms (0.1%)
+[Performance] UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets                                            :       12 samples, Peak.  6.95 ms (5.9x), Avg.  1.17 ms, Total. 14.09 ms (0.0%)
+[Performance] RetainedModeAssetPostprocessor.OnPostprocessAllAssets                                                                :       12 samples, Peak.  3.96 ms (5.6x), Avg.   712 us, Total. 8.547 ms (0.0%)
+[Performance] AssetChangedListener.OnPostprocessAllAssets                                                                          :       12 samples, Peak.  1.80 ms (3.9x), Avg.   465 us, Total. 5.581 ms (0.0%)
+[Performance] PostProcessor.OnPostprocessAllAssets                                                                                 :       12 samples, Peak.  1.38 ms (4.6x), Avg.   299 us, Total. 3.583 ms (0.0%)
+[Performance] ShaderGraphAssetPostProcessor.OnPostprocessAllAssets                                                                 :       12 samples, Peak.  6.57 ms (3.8x), Avg.  1.72 ms, Total. 20.60 ms (0.1%)
+[Performance] SpeedTreePostProcessor.OnPostprocessAllAssets                                                                        :       12 samples, Peak.   659 us (3.6x), Avg.   185 us, Total. 2.219 ms (0.0%)
+[Performance] TextAssetPostProcessor.OnPostprocessAllAssets                                                                        :       12 samples, Peak.   925 us (3.9x), Avg.   237 us, Total. 2.842 ms (0.0%)
+[Performance] SyncVS.PostprocessSyncProject                                                                                        :        6 samples, Peak.  8.54 ms (5.0x), Avg.  1.70 ms, Total. 10.19 ms (0.0%)
+[Performance] Application.ImportPackagesAndSetTemplateWhenCreatingProject                                                          :        1 samples, Peak.  28.8 ms (1.0x), Avg.  28.8 ms, Total. 28.84 ms (0.1%)
+[Performance] Application.SyncCurrentColorSpace                                                                                    :        1 samples, Peak.  1.17 s (1.0x), Avg.  1.17 s, Total. 1.168 s (3.4%)
+[Performance] Application.OnUsbDevicesChanged                                                                                      :        1 samples, Peak.  8.89 ms (1.0x), Avg.  8.89 ms, Total. 8.892 ms (0.0%)
+[Performance] Application.AssetInstanceCacheUpdate                                                                                 :        1 samples, Peak.  3.70 us (1.0x), Avg.  3.70 us, Total. 3.700 us (0.0%)
+[Performance] Application.UnityExtensions.Initialize                                                                               :        1 samples, Peak.  17.9 ms (1.0x), Avg.  17.9 ms, Total. 17.88 ms (0.1%)
+[Performance] CodeEditorProjectSync.SyncEditorProject                                                                              :        1 samples, Peak.   272 ms (1.0x), Avg.   272 ms, Total. 272.1 ms (0.8%)
+[Performance] Application.ExecuteStartups                                                                                          :        1 samples, Peak.   124 ms (1.0x), Avg.   124 ms, Total. 124.4 ms (0.4%)
+[Performance] Menu.RegisterMenuInterface                                                                                           :       26 samples, Peak.  3.70 us (9.2x), Avg.   404 ns, Total. 10.50 us (0.0%)
+[Performance] Gizmo.RebuildRenderers                                                                                               :        1 samples, Peak.   121 ms (1.0x), Avg.   121 ms, Total. 120.9 ms (0.4%)
+[Performance] Gizmo.AddGizmoRenderers                                                                                              :       89 samples, Peak.  5.36 ms (62.0x), Avg.  86.5 us, Total. 7.696 ms (0.0%)
+[Performance] Application.editorInitializingProject                                                                                :        1 samples, Peak.   516 ms (1.0x), Avg.   516 ms, Total. 515.7 ms (1.5%)
+[Performance] Application.InitializeMenu                                                                                           :        1 samples, Peak.   349 ms (1.0x), Avg.   349 ms, Total. 349.0 ms (1.0%)
+[Performance] Menu.RebuildAll                                                                                                      :        1 samples, Peak.   349 ms (1.0x), Avg.   349 ms, Total. 349.0 ms (1.0%)
+[Performance] Menu.BuildRegisteredMenuInterfaces                                                                                   :        1 samples, Peak.   339 ms (1.0x), Avg.   339 ms, Total. 338.6 ms (1.0%)
+[Performance] Menu.FilterMenuItem                                                                                                  :      729 samples, Peak.   183 ms (691.3x), Avg.   265 us, Total. 192.9 ms (0.6%)
+[Performance] UpdateAllMenus                                                                                                       :        1 samples, Peak.  4.00 ms (1.0x), Avg.  4.00 ms, Total. 4.005 ms (0.0%)
+[Performance] Menu.RebuildOSMainMenu                                                                                               :        2 samples, Peak.  7.25 ms (1.1x), Avg.  6.38 ms, Total. 12.76 ms (0.0%)
+[Performance] EditorSceneManager.sceneClosing: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneClosing                 :        2 samples, Peak.   815 us (2.0x), Avg.   411 us, Total. 822.9 us (0.0%)
+[Performance] GUIView.RepaintAll.PlayerLoopController                                                                              :        2 samples, Peak.  5.20 us (1.6x), Avg.  3.25 us, Total. 6.500 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneTemplate.SceneTemplateService.OnNewSceneCreated                 :        2 samples, Peak.   915 us (2.0x), Avg.   462 us, Total. 923.2 us (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnNewSceneCreated           :        2 samples, Peak.  1.34 ms (1.9x), Avg.   695 us, Total. 1.389 ms (0.0%)
+[Performance] EditorSceneManager.newSceneCreated: UnityEditor.SceneManagement.StageNavigationManager.OnNewSceneCreated             :        2 samples, Peak.   221 us (1.9x), Avg.   114 us, Total. 227.1 us (0.0%)
+[Performance] Application.InvokeFinishedLoadingProject                                                                             :        1 samples, Peak.  25.3 ms (1.0x), Avg.  25.3 ms, Total. 25.30 ms (0.1%)
+[Performance] ProcessService.OnProjectLoaded                                                                                       :        1 samples, Peak.   194 us (1.0x), Avg.   194 us, Total. 193.6 us (0.0%)
+[Performance] AssetDatabase.DeleteAssets                                                                                           :        1 samples, Peak.  73.7 ms (1.0x), Avg.  73.7 ms, Total. 73.71 ms (0.2%)
+[Performance] BuilderAssetModificationProcessor.OnWillDeleteAsset                                                                  :        1 samples, Peak.   477 us (1.0x), Avg.   477 us, Total. 477.4 us (0.0%)
+[Performance] TMP_FontAssetPostProcessor.OnWillDeleteAsset                                                                         :        1 samples, Peak.   289 us (1.0x), Avg.   289 us, Total. 288.9 us (0.0%)
+[Performance] CancelSplashScreenOnAssetDelete.OnWillDeleteAsset                                                                    :        1 samples, Peak.   110 us (1.0x), Avg.   110 us, Total. 110.1 us (0.0%)
+[Performance] MaterialModificationProcessor.OnWillCreateAsset                                                                      :        6 samples, Peak.   226 us (3.1x), Avg.  72.5 us, Total. 434.8 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillCreateAsset                                                                  :        3 samples, Peak.   237 us (2.7x), Avg.  86.6 us, Total. 259.7 us (0.0%)
+[Performance] StateMacroSavedEvent.OnWillSaveAssets                                                                                :        4 samples, Peak.   906 us (3.7x), Avg.   242 us, Total. 969.7 us (0.0%)
+[Performance] UnityCloudProjectLinkMonitor.OnWillSaveAssets                                                                        :        4 samples, Peak.   470 us (3.9x), Avg.   119 us, Total. 475.7 us (0.0%)
+[Performance] UVCSAssetModificationProcessor.OnWillSaveAssets                                                                      :        4 samples, Peak.   285 us (3.9x), Avg.  72.3 us, Total. 289.0 us (0.0%)
+[Performance] FlowMacroSavedEvent.OnWillSaveAssets                                                                                 :        4 samples, Peak.   702 us (3.9x), Avg.   178 us, Total. 713.4 us (0.0%)
+[Performance] BuilderAssetModificationProcessor.OnWillSaveAssets                                                                   :        4 samples, Peak.   187 us (3.8x), Avg.  48.8 us, Total. 195.2 us (0.0%)
+[Performance] TerrainModificationProcessor.OnWillSaveAssets                                                                        :        4 samples, Peak.   684 us (4.0x), Avg.   173 us, Total. 690.3 us (0.0%)
+[Performance] SceneDataContainer.TransformHierarchyChangedSetParentCallback                                                        :       27 samples, Peak.  15.5 us (8.5x), Avg.  1.82 us, Total. 49.10 us (0.0%)
+[Performance] SceneVisibilityState.IsFlagSetInParents                                                                              :       27 samples, Peak.  2.60 us (2.7x), Avg.   959 ns, Total. 25.90 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaving                         :        1 samples, Peak.   315 us (1.0x), Avg.   315 us, Total. 314.9 us (0.0%)
+[Performance] EditorSceneManager.sceneSaving: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaving                   :        1 samples, Peak.   477 us (1.0x), Avg.   477 us, Total. 476.9 us (0.0%)
+[Performance] AssetDatabase.ImportAsset                                                                                            :        1 samples, Peak.  65.0 ms (1.0x), Avg.  65.0 ms, Total. 65.04 ms (0.2%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneTemplate.SceneTemplateService.OnSceneSaved                           :        1 samples, Peak.   144 ms (1.0x), Avg.   144 ms, Total. 143.7 ms (0.4%)
+[Performance] EditorSceneManager.sceneSaved: UnityEditor.SceneVisibilityManager.EditorSceneManagerOnSceneSaved                     :        1 samples, Peak.   287 us (1.0x), Avg.   287 us, Total. 287.5 us (0.0%)
+[Performance] EditorApplication.quitting: Unity.Burst.Editor.BurstLoader.OnEditorApplicationQuitting                               :        1 samples, Peak.  57.0 us (1.0x), Avg.  57.0 us, Total. 57.00 us (0.0%)
+[Performance] EditorApplication.quitting: UnityEditor.SettingsManagement.FileSettingsRepository.Save                               :        1 samples, Peak.  3.47 ms (1.0x), Avg.  3.47 ms, Total. 3.466 ms (0.0%)
+[Performance] EditorApplication.quitting: MCPForUnity.Editor.Services.StdioBridgeReloadHandler.CancelRetries                       :        1 samples, Peak.   242 us (1.0x), Avg.   242 us, Total. 242.2 us (0.0%)
+[Performance] EditorApplication.quitting: MCPForUnity.Editor.Services.McpEditorShutdownCleanup.OnEditorQuitting                    :        1 samples, Peak.   700 us (1.0x), Avg.   700 us, Total. 699.9 us (0.0%)
+[Performance] EditorApplication.quitting: callback in UnityEditor.TextCore.Text.EditorEventCallbacks                               :        1 samples, Peak.  22.6 ms (1.0x), Avg.  22.6 ms, Total. 22.63 ms (0.1%)
+[Performance] Application.Shutdown.PauseProfilerSession                                                                            :        1 samples, Peak.   946 us (1.0x), Avg.   946 us, Total. 945.7 us (0.0%)
+[Performance] Application.Shutdown.PauseAssetImportWorkers                                                                         :        1 samples, Peak.   404 us (1.0x), Avg.   404 us, Total. 403.7 us (0.0%)
+[Performance] Application.Shutdown.SaveAssets                                                                                      :        1 samples, Peak.  9.66 ms (1.0x), Avg.  9.66 ms, Total. 9.661 ms (0.0%)
+[Performance] Application.Shutdown.CleanupRenderPipeline                                                                           :        1 samples, Peak.  18.2 us (1.0x), Avg.  18.2 us, Total. 18.20 us (0.0%)
+[Performance] Application.Shutdown.StopPreloadManager                                                                              :        1 samples, Peak.  10.0 ms (1.0x), Avg.  10.0 ms, Total. 10.02 ms (0.0%)
+[Performance] Application.Shutdown.DestroyWorld                                                                                    :        1 samples, Peak.  12.4 ms (1.0x), Avg.  12.4 ms, Total. 12.41 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAfterLoad                                                                                :        1 samples, Peak.   433 ms (1.0x), Avg.   433 ms, Total. 433.3 ms (1.3%)
+[Performance] Application.Shutdown.Progress                                                                                        :        1 samples, Peak.   297 us (1.0x), Avg.   297 us, Total. 296.9 us (0.0%)
+[Performance] Application.Shutdown.GICleanupManagers                                                                               :        1 samples, Peak.  6.58 ms (1.0x), Avg.  6.58 ms, Total. 6.581 ms (0.0%)
+[Performance] Application.Shutdown.MenuCleanupClass                                                                                :        1 samples, Peak.   365 us (1.0x), Avg.   365 us, Total. 365.4 us (0.0%)
+[Performance] Application.Shutdown.ADBSaveStateBeforeShutdown                                                                      :        1 samples, Peak.  16.4 us (1.0x), Avg.  16.4 us, Total. 16.40 us (0.0%)
+[Performance] Application.Shutdown.RemoteShutdown                                                                                  :        1 samples, Peak.  1.90 us (1.0x), Avg.  1.90 us, Total. 1.900 us (0.0%)
+[Performance] Application.Shutdown.CleanupVCProvider                                                                               :        1 samples, Peak.   296 us (1.0x), Avg.   296 us, Total. 296.0 us (0.0%)
+[Performance] Application.Shutdown.InputShutdown                                                                                   :        1 samples, Peak.   800 ns (1.0x), Avg.   800 ns, Total. 800.0 ns (0.0%)
+[Performance] Application.Shutdown.GizmoManagerDestroy                                                                             :        1 samples, Peak.   761 us (1.0x), Avg.   761 us, Total. 760.7 us (0.0%)
+[Performance] Application.Shutdown.ProfilerSession                                                                                 :        1 samples, Peak.  1.70 ms (1.0x), Avg.  1.70 ms, Total. 1.705 ms (0.0%)
+[Performance] Application.Shutdown.ReleaseGfxWindowOnAllGUIViews                                                                   :        1 samples, Peak.  2.30 us (1.0x), Avg.  2.30 us, Total. 2.300 us (0.0%)
+[Performance] Application.Shutdown.CleanupEngine                                                                                   :        1 samples, Peak.   239 ms (1.0x), Avg.   239 ms, Total. 239.3 ms (0.7%)
+[Performance] Application.Shutdown.CleanupAssetDatabase                                                                            :        1 samples, Peak.  39.3 ms (1.0x), Avg.  39.3 ms, Total. 39.29 ms (0.1%)
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                        :        1 samples, Peak.  23.3 ms (1.0x), Avg.  23.3 ms, Total. 23.26 ms (0.1%)
+[Performance] Application.Shutdown.DestroyJobSystem                                                                                :        1 samples, Peak.  1.68 ms (1.0x), Avg.  1.68 ms, Total. 1.685 ms (0.0%)
+[Performance] Application.Shutdown.CleanupPersistentManager                                                                        :        1 samples, Peak.  5.70 ms (1.0x), Avg.  5.70 ms, Total. 5.699 ms (0.0%)
+[Performance] Application.Shutdown.CleanupAsyncReadManager                                                                         :        1 samples, Peak.  1.66 ms (1.0x), Avg.  1.66 ms, Total. 1.664 ms (0.0%)
+[Performance] Application.Shutdown.CleanupProgressBar                                                                              :        1 samples, Peak.  1.10 us (1.0x), Avg.  1.10 us, Total. 1.100 us (0.0%)
+[Performance] Application.Shutdown.CleanupMono                                                                                     :        1 samples, Peak.   217 ms (1.0x), Avg.   217 ms, Total. 217.2 ms (0.6%)
+[Performance] Application.Shutdown.CleanupStdConverters                                                                            :        1 samples, Peak.  19.7 us (1.0x), Avg.  19.7 us, Total. 19.70 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportModuleNativeDlls                                                        :        1 samples, Peak.  1.20 us (1.0x), Avg.  1.20 us, Total. 1.200 us (0.0%)
+[Performance] Application.Shutdown.UnloadAllPlatformSupportNativeLibraries                                                         :        1 samples, Peak.   100 ns (1.0x), Avg.   100 ns, Total. 100.0 ns (0.0%)
+[Performance] Application.Shutdown.CleanupAutoDocumentation                                                                        :        1 samples, Peak.  1.70 ms (1.0x), Avg.  1.70 ms, Total. 1.697 ms (0.0%)
+[Performance] Application.Shutdown.ShaderNameManagerDestroy                                                                        :        1 samples, Peak.  83.8 us (1.0x), Avg.  83.8 us, Total. 83.80 us (0.0%)
+[Performance] Application.Shutdown.CleanupCacheServer                                                                              :        1 samples, Peak.  5.10 us (1.0x), Avg.  5.10 us, Total. 5.100 us (0.0%)
+[Performance] Application.Shutdown.Virtualization_Shutdown                                                                         :        1 samples, Peak.   500 ns (1.0x), Avg.   500 ns, Total. 500.0 ns (0.0%)
+[Performance] Application.Shutdown.DevConnections                                                                                  :        1 samples, Peak.   268 us (1.0x), Avg.   268 us, Total. 267.8 us (0.0%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

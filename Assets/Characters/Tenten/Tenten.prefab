@@ -4149,6 +4149,7 @@ GameObject:
   - component: {fileID: 5118909424035972801}
   - component: {fileID: 5388920165113785778}
   - component: {fileID: 6651388139170567702}
+  - component: {fileID: 1079500674981938553}
   m_Layer: 0
   m_Name: Tenten
   m_TagString: Untagged
@@ -4207,7 +4208,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: f097324d457d10d429f269337a148094, type: 3}
   m_Controller: {fileID: 9100000, guid: cbcf1a431fa314a41a84964464e26ccb, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -4334,6 +4335,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &1079500674981938553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5863120071989876920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &5969358062528235908
 GameObject:
   m_ObjectHideFlags: 0

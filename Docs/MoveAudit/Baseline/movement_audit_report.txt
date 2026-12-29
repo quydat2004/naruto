@@ -1,0 +1,11 @@
+[MOVETEST][PASS] T01_GROUND_FLOAT: cc.skinWidth=0.080, cc.centerY=0.830, rootFloat=+0.020m, LsoleErr=-0.018m, RsoleErr=+0.010m
+[MOVETEST][FAIL] T02_BRIDGE_SPRINT: startZ=-66 -> endZ=-21.0 (maxY=2.90), minSpd=7.80, airFlickers=9, fallFlickers=0, climbHijacks=0, stuckFrames=0
+[MOVETEST][PASS] T03_REVERSAL_STOP: maxYawMismatchAfter180=0.6deg, stopSpeed=0.000, stopMoveParam=0.000, slowAnimFrames=0
+[MOVETEST][PASS] T04_JUMP_LAND_SPRINT: leftGround=True, landed=True, idleSnapOnLand=0, postLandStuckFall=0, endState=Land
+[MOVETEST][FAIL] T05_NO_WALLCLIMB_HIJACK: enemyClimbHijacks=12 (dy=0.81m), wallGlanceHijacks=0 (maxY=0.27m)
+[MOVETEST][PASS] T06_WATER_WALKING: waterFrames=54/55, groundFlickerInWater=0, waterY=[-2.59..-2.59] vs surface=-2.80
+[MOVETEST][PASS] T07_DASH_EXIT_SMOOTH: dashIdleSnaps=0, endMode=Grounded, endMoveSpeed=1.00
+[MOVETEST][FAIL] T08_COMBAT_HANDOFF: maxSlideDuringSeal=7.80m/s, minActionAnimSpd=1.00, resumedSprintSpd=0.00m/s
+[MOVETEST][FAIL] T09_AI_CLONE_GROUNDING: rivalFloorErr=0.183m, cloneMaxFloorErr=0.046m (clones=3)
+[MOVETEST][FAIL] T10_RESPAWN_GROUNDING: respawnY=-1.79m vs gateFloor=1.82m
+=== SUMMARY: 5/10 PASSED, 5 FAILED ===

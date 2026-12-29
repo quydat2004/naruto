@@ -20,8 +20,12 @@ from build_hero_naruto import (
 )
 
 
-def create_scaled_armature(collection, name_prefix, scale_factor):
+def create_scaled_armature(collection, name_prefix, scale_factor, style="sasuke"):
     bones = build_skeleton_spec()
+    # Wandering Sasuke wears no headband, so omit unused headband ribbon bones -> ZERO zero-weight bones!
+    if style == "sasuke":
+        for bn in ("HeadbandTailL1", "HeadbandTailL2", "HeadbandTailR1", "HeadbandTailR2"):
+            bones.pop(bn, None)
     arm_data = bpy.data.armatures.new(f"{name_prefix}Hero_Rig")
     arm_obj = bpy.data.objects.new("Armature", arm_data)
     collection.objects.link(arm_obj)
@@ -345,14 +349,15 @@ def build_custom_hair(mat_hair, style):
             p1 = p0.lerp(p3, 0.35) + Vector((0.02, 0.0, 0.03))
             p2 = p0.lerp(p3, 0.72) + Vector((0.02, 0.0, 0.02))
             add_lock(p0, p1, p2, p3, width=w, thickness=0.015, bone_tip="HairCrown", tip_w=0.55)
-        # Back nape silver tufts
+        # Back nape silver tufts (outer tufts weighted to LeftSideHair / RightSideHair for crisp wind sway!)
         for idx in range(9):
             f = (idx / 8.0) * 2.0 - 1.0
             ang = PI + f * 1.05
             sa, ca = math.sin(ang), math.cos(ang)
+            sb = "LeftSideHair" if sa > 0.25 else ("RightSideHair" if sa < -0.25 else "HairCrown")
             add_lock((sa * 0.082, 0.005 - ca * 0.086, 1.515), (sa * 0.105, 0.005 - ca * 0.110, 1.472),
                      (sa * 0.118, 0.005 - ca * 0.125, 1.438), (sa * 0.122, 0.005 - ca * 0.132, 1.405),
-                     width=0.022, thickness=0.009, bone_tip="HairCrown", tip_w=0.30)
+                     width=0.022, thickness=0.009, bone_tip=sb, tip_w=0.38)
 
     return part
 
@@ -430,11 +435,16 @@ def build_custom_body_outfit_gear(mat_cloth, style):
                 return Vector((0.100 * s + r * math.sin(ang), lerp(-0.018, -0.008, smoothstep(0, 0.25, v)) - r * 0.96 * math.cos(ang), z))
             outfit.add_grid(16, 10, boot_pos, lambda u, v: (0.36 + u * 0.24, 0.02 + v * 0.20), lambda p, u, v: weight_leg(p), closed_u=True)
 
-        # Sakura Red Headband wrapping crown + Steel Konoha Plate
+        # Sakura Red Headband wrapping crown + Steel Konoha Plate + Flowing Red Headband Ribbon Tails
         gear.add_grid(32, 4, lambda u, v: Vector((0.102 * math.sin((u - 0.5) * TAU), 0.006 - 0.110 * math.cos((u - 0.5) * TAU), lerp(1.545, 1.585, v))),
                       lambda u, v: (0.66 + u * 0.12, 0.28 + v * 0.20), lambda p, u, v: "Head", closed_u=True)
         gear.add_grid(14, 4, lambda u, v: Vector((0.104 * math.sin(lerp(-0.46, 0.46, u)), 0.006 - 0.112 * math.cos(lerp(-0.46, 0.46, u)), lerp(1.552, 1.582, v))),
                       lambda u, v: (0.805 + u * 0.190, 0.268 + v * 0.224), lambda p, u, v: "Head")
+        for s_t, sfx in ((1.0, "L"), (-1.0, "R")):
+            gear.add_grid(6, 8,
+                lambda u, v, s_t=s_t: Vector((s_t * lerp(0.018, 0.068, v) + (u - 0.5) * 0.024, lerp(0.104, 0.260, v), lerp(1.550, 1.415, v))),
+                lambda u, v: (0.66 + u * 0.12, 0.28 + v * 0.20),
+                lambda p, u, v, sfx=sfx: w_blend(f"HeadbandTail{sfx}1", f"HeadbandTail{sfx}2", smoothstep(0.32, 0.72, v)))
 
     elif style == "sasuke":
         # Sasuke Pale Inner Shirt + Iconic Dark Flowing Cloak (z = 0.26..1.38!) + Thick Purple Rope Obi + Kusanagi Sword!
@@ -479,8 +489,9 @@ def build_custom_body_outfit_gear(mat_cloth, style):
         def cloak_w(p, u, v):
             if p.z > 0.92:
                 return weight_torso(p)
-            # Lower cloak smoothly follows hips + CoatBack so legs never shred cloak!
-            return w_blend("Hips", "JacketHemBack", smoothstep(0.92, 0.35, p.z) * 0.65)
+            # Lower cloak smoothly follows hips + Back/Left/Right hem bones for rich directional cloak physics!
+            hem_b = "JacketHemBack" if p.y > 0.04 else ("LeftJacketHem" if p.x >= 0.0 else "RightJacketHem")
+            return w_blend("Hips", hem_b, smoothstep(0.92, 0.35, p.z) * 0.65)
 
         # Put cloak on Gear_LOD0 named Mantle? Keep on Outfit_LOD0 with clean shadow/cloth!
         gear.add_grid(32, 16, cloak_pos, lambda u, v: (0.02 + u * 0.46, 0.52 + v * 0.46), cloak_w)
@@ -529,7 +540,7 @@ def build_custom_body_outfit_gear(mat_cloth, style):
             rx = lerp(vest_prof[i0][1], vest_prof[i0 + 1][1], t)
             ry = lerp(vest_prof[i0][2], vest_prof[i0 + 1][2], t)
             return Vector((rx * math.sin(ang), -ry * math.cos(ang), z))
-        outfit.add_grid(32, 14, v_pos, lambda u, v: (0.02 + u * 0.46, 0.52 + v * 0.46), lambda p, u, v: weight_torso(p), closed_u=True)
+        outfit.add_grid(32, 14, v_pos, lambda u, v: (0.02 + u * 0.46, 0.52 + v * 0.46), lambda p, u, v: weight_jacket(p), closed_u=True)
 
         # Dark Navy Combat Sleeves & Fingerless Armored Gloves
         for s, side in ((1.0, "Left"), (-1.0, "Right")):
@@ -572,6 +583,12 @@ def build_custom_body_outfit_gear(mat_cloth, style):
         gear.add_grid(36, 4, khb_pos, lambda u, v: (0.66 + u * 0.12, 0.28 + v * 0.20), lambda p, u, v: "Head", closed_u=True)
         gear.add_grid(16, 5, lambda u, v: Vector((0.104 * math.sin(lerp(-0.54, 0.54, u)), 0.005 - 0.114 * math.cos(lerp(-0.54, 0.54, u)), lerp(1.504, 1.542, v) - 0.024 * math.sin(lerp(-0.54, 0.54, u)))),
                       lambda u, v: (0.805 + u * 0.190, 0.268 + v * 0.224), lambda p, u, v: "Head")
+        # Kakashi back headband knot tails (weighted cleanly to HeadbandTailL1/2 & R1/2 -> lively wind sway & 0 zero-weight bones!)
+        for s_t, sfx in ((1.0, "L"), (-1.0, "R")):
+            gear.add_grid(6, 8,
+                lambda u, v, s_t=s_t: Vector((s_t * lerp(0.018, 0.068, v) + (u - 0.5) * 0.024, lerp(0.116, 0.285, v), lerp(1.522, 1.390, v))),
+                lambda u, v: (0.66 + u * 0.12, 0.28 + v * 0.20),
+                lambda p, u, v, sfx=sfx: w_blend(f"HeadbandTail{sfx}1", f"HeadbandTail{sfx}2", smoothstep(0.32, 0.72, v)))
 
     return body, outfit, gear
 
@@ -599,12 +616,12 @@ def build_hero(repo_root, prefix, style, target_height_m):
     scale_factor = target_height_m / max(0.5, (max_z - min_z))
 
     # Scale armature & all vertices identically so exact height == target_height_m (168 / 161 / 181 cm)!
-    arm_obj = create_scaled_armature(col, prefix, scale_factor)
+    arm_obj = create_scaled_armature(col, prefix, scale_factor, style=style)
     for p in all_parts:
         scale_part_verts(p, scale_factor)
 
     lod0_objs = [p.build_object(col, arm_obj) for p in all_parts]
-    clips = author_all_18_animations(arm_obj)
+    clips = author_all_18_animations(arm_obj, scale_factor=scale_factor)
     lod1_objs = [create_lod_copy(o, "_LOD1", 0.52, col) for o in lod0_objs]
     lod2_objs = [create_lod_copy(o, "_LOD2", 0.28, col) for o in lod0_objs]
 
@@ -651,7 +668,7 @@ def build_hero(repo_root, prefix, style, target_height_m):
         bake_anim_use_all_actions=False,
         bake_anim_force_startend_keying=True,
         bake_anim_step=1.0,
-        bake_anim_simplify_factor=0.25,
+        bake_anim_simplify_factor=0.0,
         path_mode='AUTO',
         axis_forward='-Z',
         axis_up='Y'

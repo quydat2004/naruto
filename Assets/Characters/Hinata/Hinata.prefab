@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: 8287449601123951627}
   - component: {fileID: 2776282184387274553}
   - component: {fileID: 7866680307745656250}
+  - component: {fileID: 5676080864244779743}
   m_Layer: 0
   m_Name: Hinata
   m_TagString: Untagged
@@ -244,7 +245,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 5e180ba99deae094b8e078c2cc7ebdd4, type: 3}
   m_Controller: {fileID: 9100000, guid: 39d6028904e315f4fbc3fb5316e7ddaa, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -360,6 +361,27 @@ MonoBehaviour:
   breathingAmp: 1.6
   glanceRange: 7.5
   cullDistance: 42
+--- !u!114 &5676080864244779743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 628274650307656660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70febf934dbe7ec4c8a9c87f3e560182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walkNativeSpeed: 1.95
+  jogNativeSpeed: 4.5
+  runNativeSpeed: 7.8
+  enableFootIK: 1
+  enableLookAtIK: 1
+  footSoleOffset: 0.004
+  minAnkleSoleHeight: 0.088
+  maxTurnBankDeg: 9.5
+  maxBrakePitchDeg: 5.5
 --- !u!1 &739828019389540523
 GameObject:
   m_ObjectHideFlags: 0

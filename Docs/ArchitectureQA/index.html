@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiến trúc sáu làng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#142125;color:#fff4db;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1290px;margin:auto;padding:3vh 3vw}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{letter-spacing:.16em;color:#efba79;font-weight:700}
+h1{font:normal clamp(26px,3vw,44px) Georgia,serif;margin:.23em 0}
+button,select{font:inherit;background:#23363a;color:#fff4db;border:1px solid #4d6060;border-radius:7px;padding:.55em .85em;cursor:pointer}
+button:hover,select:hover{border-color:#efba79}
+figure{margin:1em 0;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:10px;background:#09151a;--split:40%}
+img,input{width:100%;height:100%;position:absolute;inset:0;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid #efba79}
+span{position:absolute;bottom:4%;left:2%;background:#132023dd;border-radius:5px;padding:4px 13px}
+span+span{left:auto;right:2%}
+i{position:absolute;height:100%;border-left:2px solid white;left:var(--split);filter:drop-shadow(0 1px 4px #263137)}
+i:after{content:"↔";font:23px system-ui;position:absolute;top:50%;transform:translate(-52%,-50%);background:#fff;color:#263137;border-radius:50%;padding:4px 9px}
+footer{color:#bec9c8;font-size:14px}a{color:#efba79}
+</style>
+<main>
+<header>
+<div><small>KIẾN TRÚC SÁU LÀNG</small><h1 id="title"></h1></div>
+<nav><button aria-label="Góc chụp trước" id="prev">←</button><select id="house" aria-label="Công trình"></select><button aria-label="Góc chụp tiếp theo" id="next">→</button></nav>
+</header>
+<figure id="compare">
+<img id="fresh" alt="Khi bật các chi tiết mới">
+<img id="old" alt="Kiến trúc gốc">
+<span>Trước</span><span>Sau</span><i></i>
+<input type="range" min="0" max="100" value="40" aria-label="Tỷ lệ hiển thị kiến trúc gốc">
+</figure>
+<footer>
+<div>Kéo vạch trắng hoặc dùng các phím mũi tên để so sánh.</div>
+<div>Unity Win64 · 1600 × 900 · Trung bình · <a id="full">Mở ảnh mới</a></div>
+</footer>
+</main>
+<script>
+const folder=location.search==='?updated'?'../VisualQA/Arch/':'Views/'
+const views=[
+ ['Narutos_Apartment','Làng Lá','Căn hộ Naruto'],
+ ['Konoha_Ninja_Academy','Làng Lá','Học viện Ninja'],
+ ['Konoha_Weapon_Shop','Làng Lá','Cửa hàng nhẫn cụ'],
+ ['House_Hero_BridgeLeft','Làng Lá','Nhà ven cầu'],
+ ['Suna_Puppet_Workshop','Làng Cát','Xưởng rối'],
+ ['Kiri_Mist_Academy','Làng Sương Mù','Học viện'],
+ ['Kumo_Cloud_Library','Làng Mây','Thư viện'],
+ ['Iwa_Blacksmith_Forge','Làng Đá','Lò rèn'],
+ ['Ame_Intel_Tower','Làng Mưa','Tháp tình báo']
+]
+const get=id=>document.getElementById(id)
+const menu=get('house')
+for(const [id,zone,name] of views) menu.add(new Option(zone+' · '+name,id))
+function show(offset){
+ menu.selectedIndex=(menu.selectedIndex+offset+views.length)%views.length
+ const [id,zone,name]=views[menu.selectedIndex]
+ get('title').textContent=name+' · '+zone
+ get('old').src=folder+id+'_before.png'
+ get('full').href=get('fresh').src=folder+id+'_after.png'
+}
+menu.onchange=()=>show(0)
+get('prev').onclick=()=>show(-1)
+get('next').onclick=()=>show(1)
+document.querySelector('input').oninput=e=>get('compare').style.setProperty('--split',e.target.value+'%')
+show(0)
+</script>
+</html>

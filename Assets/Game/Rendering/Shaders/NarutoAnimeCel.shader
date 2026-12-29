@@ -7,12 +7,17 @@ Shader "Naruto/AnimeCel"
         _ILMMap("ILM Map (R:Metal G:AO B:Spec/Sheen A:Outline)", 2D) = "gray" {}
         _FaceSDFMap("Face Shadow SDF Map", 2D) = "gray" {}
 
+        [Header(Detail Normal Map)]
+        [Toggle(_NORMALMAP_ON)] _UseNormalMap("Enable Detail Normal Map", Float) = 0
+        [Normal] _BumpMap("Detail Normal Map", 2D) = "bump" {}
+        _BumpScale("Normal Strength", Range(0, 2)) = 0.80
+
         [Header(Cel Shading)]
-        _ShadowColor("Shadow Tint", Color) = (0.76, 0.67, 0.78, 1)
-        _DeepShadowColor("Deep Shadow Tint", Color) = (0.60, 0.50, 0.65, 1)
+        _ShadowColor("Shadow Tint", Color) = (0.74, 0.65, 0.78, 1)
+        _DeepShadowColor("Deep Shadow Tint", Color) = (0.56, 0.46, 0.62, 1)
         _ShadowThreshold("Cel Step Threshold", Range(-0.5, 0.8)) = 0.08
-        _ShadowSmooth("Cel Step Smoothness", Range(0.005, 0.25)) = 0.045
-        _ShadowStrength("Cast Shadow Blend", Range(0, 1)) = 0.85
+        _ShadowSmooth("Cel Step Smoothness", Range(0.005, 0.25)) = 0.038
+        _ShadowStrength("Cast Shadow Blend", Range(0, 1)) = 0.88
 
         [Header(Face SDF)]
         [Toggle(_FACE_SDF_ON)] _IsFace("Use Face Shadow SDF", Float) = 0
@@ -22,20 +27,20 @@ Shader "Naruto/AnimeCel"
 
         [Header(Hair And Specular)]
         [Toggle(_HAIR_SHEEN_ON)] _IsHair("Enable Hair Angel Ring", Float) = 0
-        _SpecColor("Specular / Sheen Color", Color) = (1.0, 0.95, 0.84, 1)
-        _SpecPower("Specular Tightness", Range(4, 128)) = 32
-        _SpecIntensity("Specular Intensity", Range(0, 2)) = 0.55
-        _HairSheenIntensity("Hair Sheen Intensity", Range(0, 1.5)) = 0.42
+        _SpecColor("Specular / Sheen Color", Color) = (1.0, 0.96, 0.86, 1)
+        _SpecPower("Specular Tightness", Range(4, 128)) = 40
+        _SpecIntensity("Specular Intensity", Range(0, 2)) = 0.65
+        _HairSheenIntensity("Hair Sheen Intensity", Range(0, 1.5)) = 0.48
 
         [Header(Rim Light)]
-        _RimColor("Rim Color", Color) = (1.0, 0.94, 0.86, 1)
-        _RimThreshold("Rim Threshold", Range(0.1, 0.95)) = 0.64
-        _RimSmooth("Rim Smoothness", Range(0.02, 0.4)) = 0.18
-        _RimIntensity("Rim Intensity", Range(0, 1.5)) = 0.28
+        _RimColor("Rim Color", Color) = (1.0, 0.95, 0.86, 1)
+        _RimThreshold("Rim Threshold", Range(0.1, 0.95)) = 0.62
+        _RimSmooth("Rim Smoothness", Range(0.02, 0.4)) = 0.14
+        _RimIntensity("Rim Intensity", Range(0, 1.5)) = 0.34
 
         [Header(Outline)]
-        _OutlineColor("Outline Tint", Color) = (0.24, 0.16, 0.22, 1)
-        _OutlineWidth("Outline Width (mm)", Range(0, 5)) = 1.65
+        _OutlineColor("Outline Tint", Color) = (0.20, 0.14, 0.19, 1)
+        _OutlineWidth("Outline Width (mm)", Range(0, 5)) = 1.35
         [Toggle(_USE_BAKED_OUTLINE_NORMALS)] _UseBakedNormals("Use Smoothed Normals (VertexColor)", Float) = 1
 
         [Header(Chakra Glow)]
@@ -58,10 +63,13 @@ Shader "Naruto/AnimeCel"
         TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
         TEXTURE2D(_ILMMap);     SAMPLER(sampler_ILMMap);
         TEXTURE2D(_FaceSDFMap); SAMPLER(sampler_FaceSDFMap);
+        TEXTURE2D(_BumpMap);    SAMPLER(sampler_BumpMap);
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor;
+            half _UseNormalMap;
+            half _BumpScale;
             half4 _ShadowColor;
             half4 _DeepShadowColor;
             half _ShadowThreshold;
@@ -93,18 +101,19 @@ Shader "Naruto/AnimeCel"
             float3 normalOS   : NORMAL;
             float4 tangentOS  : TANGENT;
             float2 uv         : TEXCOORD0;
-            half4  color      : COLOR; // RGB = Smoothed Outline Normal in Object Space (0..1 -> -1..1), A = Outline Width Mask
+            half4  color      : COLOR;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
         struct Varyings
         {
-            float4 positionCS : SV_POSITION;
-            float3 positionWS : TEXCOORD0;
-            half3  normalWS   : TEXCOORD1;
-            float2 uv         : TEXCOORD2;
-            half4  color      : COLOR;
-            half   fogFactor  : TEXCOORD3;
+            float4 positionCS  : SV_POSITION;
+            float3 positionWS  : TEXCOORD0;
+            half3  normalWS    : TEXCOORD1;
+            float2 uv          : TEXCOORD2;
+            half4  color       : COLOR;
+            half   fogFactor   : TEXCOORD3;
+            half4  tangentWS   : TEXCOORD4;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -116,6 +125,8 @@ Shader "Naruto/AnimeCel"
             output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
             output.positionCS = TransformWorldToHClip(output.positionWS);
             output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+            half3 tWS = TransformObjectToWorldDir(input.tangentOS.xyz);
+            output.tangentWS = half4(tWS, input.tangentOS.w * GetOddNegativeScale());
             output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
             output.color = input.color;
             output.fogFactor = ComputeFogFactor(output.positionCS.z);
@@ -123,7 +134,7 @@ Shader "Naruto/AnimeCel"
         }
         ENDHLSL
 
-        // Pass 1: Smoothed Inverted-Hull Anime Outline
+        // Pass 1: Razor-Crisp Smoothed Inverted-Hull Anime Outline
         Pass
         {
             Name "Contour"
@@ -145,6 +156,7 @@ Shader "Naruto/AnimeCel"
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
+                output.tangentWS = half4(1, 0, 0, 1);
 
                 #if defined(_LEAF_OUTLINE_OFF)
                     output.positionCS = float4(0, 0, 0, 0);
@@ -179,17 +191,17 @@ Shader "Naruto/AnimeCel"
 
                 float3 normalWS = normalize(TransformObjectToWorldNormal(smoothNormalOS));
                 half widthMask = input.color.a;
-                float distScale = clamp(clipPos.w * 0.42, 0.55, 2.4);
+                // Distance-compensated razor-clean manga ink width (thin in close-up, crisp at gameplay distance)
+                float distScale = clamp(clipPos.w * 0.35, 0.42, 1.90);
                 float extrude = 0.001 * _OutlineWidth * widthMask * distScale;
 
                 worldPos += normalWS * extrude;
                 clipPos = TransformWorldToHClip(worldPos);
 
-                // Subtle depth bias so outline never Z-fights with front surface
                 #if UNITY_REVERSED_Z
-                    clipPos.z -= 0.000035;
+                    clipPos.z -= 0.000032;
                 #else
-                    clipPos.z += 0.000035;
+                    clipPos.z += 0.000032;
                 #endif
 
                 output.positionWS = worldPos;
@@ -205,13 +217,15 @@ Shader "Naruto/AnimeCel"
             {
                 clip(input.color.a - 0.08h);
                 half3 baseCol = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
-                half3 inkCol = baseCol * baseCol * 0.42h + _OutlineColor.rgb * baseCol * 0.65h;
+                // Crisp, clean Storm-4 manga ink outline (clearly visible on jawline, bangs, collar & sleeves!)
+                half3 tintedInk = baseCol * _OutlineColor.rgb * 0.85h;
+                half3 inkCol = lerp(tintedInk, _OutlineColor.rgb, 0.52h);
                 return half4(MixFog(inkCol, input.fogFactor), 1.0h);
             }
             ENDHLSL
         }
 
-        // Pass 2: Main Anime Cel Shading Forward Pass
+        // Pass 2: Main High-Definition Anime Cel Shading Forward Pass (w/ Tangent Detail Normals!)
         Pass
         {
             Name "AnimeCelForward"
@@ -226,13 +240,24 @@ Shader "Naruto/AnimeCel"
             #pragma fragment CelFrag
             #pragma shader_feature_local _FACE_SDF_ON
             #pragma shader_feature_local _HAIR_SHEEN_ON
+            #pragma shader_feature_local _NORMALMAP_ON
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
 
             half4 CelFrag(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
             {
-                half3 n = normalize(input.normalWS) * IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                half3 geomN = normalize(input.normalWS) * IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                half3 n = geomN;
+
+                #if defined(_NORMALMAP_ON) && !defined(_FACE_SDF_ON)
+                    half3 tWS = normalize(input.tangentWS.xyz);
+                    half3 bWS = normalize(cross(geomN, tWS) * input.tangentWS.w);
+                    half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
+                    n = normalize(nTS.x * tWS + nTS.y * bWS + nTS.z * geomN);
+                #endif
+
                 half3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
                 half4 ilm = SAMPLE_TEXTURE2D(_ILMMap, sampler_ILMMap, input.uv);
@@ -249,7 +274,6 @@ Shader "Naruto/AnimeCel"
                 half deepFactor = 1.0h;
 
                 #if defined(_FACE_SDF_ON)
-                    // Genshin-style Face Shadow SDF: sweeps cleanly across anime face without nose/cheek polygon artifacts
                     float3 headFwd = normalize(float3(_FaceForward.x, 0.0, _FaceForward.z) + float3(0, 0, 1e-5));
                     float3 headRight = normalize(float3(_FaceRight.x, 0.0, _FaceRight.z) + float3(1e-5, 0, 0));
                     float3 lightXZ = normalize(float3(lightDir.x, 0.0, lightDir.z) + float3(0, 0, 1e-5));
@@ -258,70 +282,107 @@ Shader "Naruto/AnimeCel"
                     float rDotL = dot(headRight, lightXZ);
 
                     float2 sdfUV = input.uv;
-                    // Mirror SDF map horizontally when light comes from left side
                     if (rDotL < 0.0)
                         sdfUV.x = 1.0 - sdfUV.x;
 
                     half sdfThreshold = SAMPLE_TEXTURE2D(_FaceSDFMap, sampler_FaceSDFMap, sdfUV).r;
-                    // Map fDotL from [-1..1] -> [0..1] lighting progression
                     half lightProg = saturate(fDotL * 0.5 + 0.5);
                     half sdfLit = smoothstep(sdfThreshold - _FaceSDFSmooth, sdfThreshold + _FaceSDFSmooth, lightProg);
-                    // Eye & iris atlas region (v < 0.28) stays clean luminous anime white/sapphire (Genshin trick!)
                     if (input.uv.y < 0.28h)
                     {
-                        litFactor = lerp(0.82h, 1.0h, shadowAtten);
+                        litFactor = lerp(0.86h, 1.0h, shadowAtten);
                         deepFactor = 1.0h;
                     }
                     else
                     {
-                        litFactor = sdfLit * lerp(0.55h, 1.0h, shadowAtten);
+                        litFactor = sdfLit * lerp(0.58h, 1.0h, shadowAtten);
                         deepFactor = smoothstep(0.05h, 0.45h, litFactor);
                     }
                 #else
                     half ndotl = dot(n, lightDir);
                     half halfLambert = ndotl * 0.5h + 0.5h;
-                    // Permanent AO pushes crevices smoothly into shadow
-                    half celCoord = (halfLambert * lerp(0.55h, 1.0h, aoMask)) * lerp(0.35h, 1.0h, shadowAtten);
+                    // Crisp 2-tier anime cel shading modulated by baked AO + real shadow map!
+                    half celCoord = (halfLambert * lerp(0.50h, 1.0h, aoMask)) * lerp(0.28h, 1.0h, shadowAtten);
                     half thresh = _ShadowThreshold * 0.5h + 0.45h;
                     litFactor = smoothstep(thresh - _ShadowSmooth, thresh + _ShadowSmooth, celCoord);
-                    deepFactor = smoothstep(thresh - 0.24h, thresh - 0.12h, celCoord);
+                    deepFactor = smoothstep(thresh - 0.22h, thresh - 0.10h, celCoord);
                 #endif
 
                 half3 shadowTint = lerp(_DeepShadowColor.rgb, _ShadowColor.rgb, deepFactor);
-                half3 lightTint = lerp(shadowTint, half3(1.02h, 1.00h, 0.98h), litFactor);
-                half3 envSun = lerp(half3(1.0h, 1.0h, 1.0h), clamp(mainLight.color, 0.35h, 1.25h), 0.45h);
+                half3 lightTint = lerp(shadowTint, half3(1.05h, 1.02h, 0.97h), litFactor);
+                // AAA Genshin/Storm-4 Warm Subsurface Terminator Band along cel shadow boundary (alive glowing skin & vivid cloth!)
+                half sssBand = litFactor * (1.0h - litFactor) * 4.0h;
+                #if defined(_FACE_SDF_ON)
+                    lightTint += half3(0.24h, 0.07h, 0.04h) * sssBand * 0.58h;
+                #else
+                    lightTint += half3(0.14h, 0.06h, 0.02h) * sssBand * 0.34h;
+                #endif
+                half3 envSun = lerp(half3(1.0h, 1.0h, 1.0h), clamp(mainLight.color, 0.35h, 1.28h), 0.50h);
                 half3 rgb = albedo * lightTint * envSun;
 
-                // Stylized Specular & Metal Highlight (Headband steel, kunai, zipper)
+                // Balanced sky/warm ambient fill for luminous shadow readability
+                rgb += albedo * SampleSH(n) * (0.16h * aoMask);
+
+                // Crisp Stylized Specular strictly on metallic/high-spec parts + soft velvety wrap sheen on matte cloth!
+                // Eliminates ugly glossy grey oval smudges on matte black tracksuit fabric while keeping steel headband razor-crisp!
                 half3 halfVec = SafeNormalize(lightDir + viewDir);
                 half ndoth = saturate(dot(n, halfVec));
-                half specStep = smoothstep(0.82h, 0.92h, pow(ndoth, max(4.0h, _SpecPower * lerp(0.5h, 1.5h, metalMask))));
-                rgb += specStep * _SpecColor.rgb * (_SpecIntensity * (metalMask * 1.4h + specMask * 0.35h)) * litFactor;
+                half sharpMask = smoothstep(0.18h, 0.34h, max(metalMask, specMask));
+                half specSharp = pow(ndoth, max(8.0h, _SpecPower * lerp(0.75h, 1.85h, metalMask)));
+                half specStep = smoothstep(0.78h, 0.89h, specSharp) * sharpMask;
+                half3 metalTint = lerp(_SpecColor.rgb, half3(0.88h, 0.94h, 1.00h) * (albedo + 0.35h), metalMask);
+                rgb += specStep * metalTint * (_SpecIntensity * (metalMask * 1.65h + specMask * 0.32h)) * lerp(0.25h, 1.0h, litFactor);
+                // Delicate soft cotton/skin sheen only on sunlit side (never produces hard plastic blob!)
+                half softSheen = pow(ndoth, 10.0h) * specMask * (1.0h - sharpMask) * 0.14h * _SpecIntensity * litFactor;
+                rgb += softSheen * _SpecColor.rgb;
 
-                // Genshin-style Hair Angel-Ring Sheen
+                // Subtle brushed-steel sky reflection sheen on headband plate even when turned slightly from sun
+                if (metalMask > 0.45h)
+                {
+                    half3 refl = reflect(-viewDir, n);
+                    half skyRefl = saturate(refl.y * 0.5h + 0.5h);
+                    rgb += metalMask * lerp(half3(0.10h, 0.12h, 0.16h), half3(0.32h, 0.38h, 0.46h), skyRefl) * aoMask * 0.42h;
+                }
+
+                // Crisp Genshin / Storm Connections Hair Angel-Ring Halo
                 #if defined(_HAIR_SHEEN_ON)
-                    half viewLift = saturate(1.0h - abs(dot(n, viewDir) - 0.55h) * 2.2h);
-                    half sheenBand = specMask * smoothstep(0.45h, 0.78h, ndoth) * viewLift;
+                    half viewLift = saturate(1.0h - abs(dot(n, viewDir) - 0.54h) * 2.4h);
+                    half sheenBand = specMask * smoothstep(0.42h, 0.72h, ndoth) * viewLift;
                     rgb += sheenBand * _SpecColor.rgb * _HairSheenIntensity * lerp(0.35h, 1.0h, litFactor);
                 #endif
 
-                // Subtle Anime Rim Light on sunlit silhouette edge
-                half fresnel = 1.0h - saturate(dot(n, viewDir));
-                half rim = smoothstep(_RimThreshold, _RimThreshold + _RimSmooth, fresnel) * saturate(dot(n, lightDir) + 0.45h) * shadowAtten;
+                // Additional warm point lights (Ichiraku lanterns & Konoha street glow!)
+                #ifdef _ADDITIONAL_LIGHTS
+                    uint lightCount = GetAdditionalLightsCount();
+                    for (uint li = 0u; li < lightCount; ++li)
+                    {
+                        Light addL = GetAdditionalLight(li, input.positionWS);
+                        half addNdl = saturate(dot(n, addL.direction) * 0.5h + 0.5h);
+                        rgb += albedo * addL.color * (addL.distanceAttenuation * addNdl * 0.65h);
+                    }
+                #endif
+
+                // Crisp Anime Silhouette Rim Light
+                half fresnel = 1.0h - saturate(dot(geomN, viewDir));
+                half rim = smoothstep(_RimThreshold, _RimThreshold + _RimSmooth, fresnel) * saturate(dot(geomN, lightDir) + 0.48h) * lerp(0.35h, 1.0h, shadowAtten);
                 #if defined(_FACE_SDF_ON)
-                    rim *= 0.35h; // Keep face rim gentle
+                    rim *= 0.32h;
                 #endif
                 rgb += rim * _RimColor.rgb * _RimIntensity;
 
-                // Chakra / Technique Glow (Sage / Kurama / Rasengan feedback)
-                rgb += _GlowColor.rgb * _GlowIntensity * (albedo * 0.45h + 0.15h);
+                // Dynamic Fresnel Chakra Aura Glow (sleek silhouette rim without washing out character face/outfit!)
+                if (_GlowIntensity > 0.005h)
+                {
+                    half auraEdge = pow(fresnel, 3.0h) * 1.25h + 0.015h;
+                    rgb += _GlowColor.rgb * (_GlowIntensity * auraEdge);
+                }
 
                 return half4(MixFog(rgb, input.fogFactor), 1.0h);
             }
             ENDHLSL
         }
 
-        // Pass 3: One-Sided Shadow Caster by default (Two-Sided overridden by Renderer only on hair/thin cloth)
+        // Pass 3: Shadow Caster
         Pass
         {
             Name "ShadowCaster"
@@ -375,7 +436,6 @@ Shader "Naruto/AnimeCel"
         }
     }
 
-    // Built-in fallback preview
     SubShader
     {
         Tags { "RenderType" = "Opaque" }

@@ -127,8 +127,8 @@ namespace NarutoGame.Progression
                 new InventoryItem { itemId = "ichiraku_ramen", nameVi = "Mì Ramen Ichiraku", descVi = "Hồi 450 HP cho nhân vật đang điều khiển", category = ItemCategory.FoodHeal, count = 4, buyPriceRyo = 120, healHp = 450 },
                 new InventoryItem { itemId = "chakra_pill",    nameVi = "Binh Lương Hoàn (Chakra)", descVi = "Hồi 140 Chakra ngay lập tức", category = ItemCategory.ChakraPill, count = 3, buyPriceRyo = 140, restoreChakra = 140 },
                 new InventoryItem { itemId = "kunai_steel",    nameVi = "Thép Rèn Nhẫn Cụ", descVi = "Nguyên liệu chế tạo & nâng cấp vũ khí/giáp", category = ItemCategory.UpgradeMaterial, count = 3, buyPriceRyo = 180 },
-                new InventoryItem { itemId = "anbu_blade",     nameVi = "Đoản Đao Anbu", descVi = "Trang bị tăng +18 Công toàn đội", category = ItemCategory.WeaponGear, count = 1, buyPriceRyo = 420, bonusAtk = 18 },
-                new InventoryItem { itemId = "jonin_vest",     nameVi = "Giáp Hộ Thân Jonin", descVi = "Trang bị tăng +16 Thủ toàn đội", category = ItemCategory.ArmorGear, count = 1, buyPriceRyo = 380, bonusDef = 16 },
+                new InventoryItem { itemId = "anbu_blade",     nameVi = "Đoản Đao Anbu", descVi = "Trang bị tăng 18 điểm Công", category = ItemCategory.WeaponGear, count = 1, buyPriceRyo = 420, bonusAtk = 18 },
+                new InventoryItem { itemId = "jonin_vest",     nameVi = "Giáp Hộ Thân Jonin", descVi = "Trang bị tăng 16 điểm Thủ", category = ItemCategory.ArmorGear, count = 1, buyPriceRyo = 380, bonusDef = 16 },
             };
 
             skillTree = new List<SkillNode>
@@ -180,7 +180,7 @@ namespace NarutoGame.Progression
                 currentXp -= XpToNextLevel;
                 level++;
                 skillPoints++;
-                WorldMapAndMinimapUI.Instance?.ShowBanner($"THĂNG CẤP! Cấp {level}", "+1 Điểm Kỹ Năng • Tăng chỉ số toàn đội!");
+                WorldMapAndMinimapUI.Instance?.ShowBanner($"THĂNG CẤP! Cấp {level}", "+1 Điểm Kỹ Năng • Chỉ số của Naruto tăng lên!");
             }
             if (level >= 5) UnlockAchievement("ach_level5");
             ApplyBonusesToParty();
@@ -254,6 +254,9 @@ namespace NarutoGame.Progression
         {
             var party = PartyManager.Instance;
             if (party == null) return;
+            // The six-village character has its own fixed combat stats. Buying food
+            // must not replace them with the legacy campaign's starting stats.
+            if (party.gameObject.scene.name == "VerticalSlice_KonohaNaruto") return;
 
             float bonusAtk = (level - 1) * 8f + (equippedWeaponLevel - 1) * 14f;
             float bonusDef = (level - 1) * 4f + (equippedArmorLevel - 1) * 10f;

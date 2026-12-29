@@ -4,12 +4,12 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
     {
         [MainTexture] _BaseMap("Foliage Leaf Cluster (RGBA)", 2D) = "white" {}
         [MainColor] _BaseColor("Leaf Tint", Color) = (1, 1, 1, 1)
-        _ShadowTint("Foliage Shadow Tint", Color) = (0.42, 0.58, 0.50, 1)
-        _SubsurfaceColor("Backlit Sunlit Leaf Glow", Color) = (0.82, 0.96, 0.42, 1)
-        _Cutoff("Alpha Clip Cutoff", Range(0.05, 0.85)) = 0.36
+        _ShadowTint("Foliage Shadow Tint", Color) = (0.34, 0.52, 0.48, 1)
+        _SubsurfaceColor("Backlit Sunlit Leaf Glow", Color) = (0.86, 0.98, 0.40, 1)
+        _Cutoff("Alpha Clip Cutoff", Range(0.05, 0.85)) = 0.38
         _WindStrength("Gentle Wind Sway", Range(0, 0.5)) = 0.14
         _WindSpeed("Wind Speed", Range(0.2, 4.0)) = 1.65
-        _SubsurfaceIntensity("Sun Translucency", Range(0, 1.0)) = 0.36
+        _SubsurfaceIntensity("Sun Translucency", Range(0, 1.0)) = 0.42
     }
 
     SubShader
@@ -28,6 +28,7 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
@@ -83,7 +84,6 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
                     posWS.x += sway * edgeWeight;
                     posWS.z += sway * 0.65 * edgeWeight;
 
-                    // Living brush-through when Naruto runs past shrubs/grass
                     float3 fromP = posWS - _PlayerWorldPos.xyz;
                     float hDist = length(fromP.xz);
                     if (hDist < 1.75 && abs(fromP.y) < 1.8)
@@ -106,28 +106,28 @@ Shader "Naruto/VerticalSlice/AnimeFoliageCard"
             {
                 UNITY_SETUP_INSTANCE_ID(IN);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
-                clip(tex.a - _Cutoff);
+                // Screen-space derivative alpha sharpening -> razor-crisp leaf silhouettes!
+                half sharpAlpha = (tex.a - _Cutoff) / max(fwidth(tex.a), 0.001h) + 0.5h;
+                clip(sharpAlpha - 0.5h);
 
                 half3 N = normalize(IN.normalWS) * IS_FRONT_VFACE(facing, 1.0h, -1.0h);
-                // Blend leaf normal slightly upward for lush unified Ghibli/Genshin canopy volume!
-                half3 canopyN = normalize(lerp(N, half3(0, 1, 0), 0.48h));
+                half3 canopyN = normalize(lerp(N, half3(0, 1, 0), 0.46h));
                 half3 V = normalize(GetWorldSpaceViewDir(IN.positionWS));
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(IN.positionWS));
                 half3 L = normalize(mainLight.direction);
 
                 half ndl = dot(canopyN, L) * 0.5h + 0.5h;
-                half cel = smoothstep(0.34h, 0.58h, ndl) * lerp(0.55h, 1.0h, mainLight.shadowAttenuation);
+                half cel = smoothstep(0.32h, 0.54h, ndl) * lerp(0.36h, 1.0h, mainLight.shadowAttenuation);
 
-                // Subtle lush per-position hue warmth so trees feel painted by hand!
                 float tintVar = 0.94 + 0.12 * sin(IN.positionWS.x * 0.13 + IN.positionWS.z * 0.17);
                 half3 albedo = tex.rgb * _BaseColor.rgb * (half)tintVar;
-                half3 sunBand = lerp(_ShadowTint.rgb, half3(1.06h, 1.02h, 0.92h), cel);
-                half3 litCol = albedo * (mainLight.color * sunBand + SampleSH(canopyN) * 0.38h);
+                half3 sunBand = lerp(_ShadowTint.rgb, half3(1.08h, 1.03h, 0.90h), cel);
+                half3 litCol = albedo * (mainLight.color * sunBand + SampleSH(canopyN) * 0.28h);
 
-                // Sunlit translucent leaf rim glow when looking toward sun
-                half backLit = pow(saturate(dot(-L, V)), 3.0h) * _SubsurfaceIntensity;
-                half crownGlow = smoothstep(0.45h, 0.95h, IN.uv.y) * 0.12h * cel;
+                // Sunlit translucent leaf rim glow + upper canopy crown warmth
+                half backLit = pow(saturate(dot(-L, V)), 2.8h) * _SubsurfaceIntensity;
+                half crownGlow = smoothstep(0.42h, 0.95h, IN.uv.y) * 0.16h * cel;
                 litCol += _SubsurfaceColor.rgb * (backLit + crownGlow) * albedo;
 
                 litCol = MixFog(litCol, IN.fogFactor);

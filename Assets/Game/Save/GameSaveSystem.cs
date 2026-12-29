@@ -101,11 +101,13 @@ namespace NarutoGame.Save
         public static int PendingLoadSlotOnSceneStart = -1; // -1 = New Game, 0..3 = Load Slot
         public static UserSettingsData CachedSettings { get; private set; }
 
+        internal static string AuditSaveDirectory { get; set; }
+
         public static string SavesDirectory
         {
             get
             {
-                string dir = Path.Combine(Application.persistentDataPath, "Saves");
+                string dir = AuditSaveDirectory ?? Path.Combine(Application.persistentDataPath, "Saves");
                 Directory.CreateDirectory(dir);
                 return dir;
             }
@@ -274,10 +276,12 @@ namespace NarutoGame.Save
             var party = PartyManager.Instance;
             if (party != null)
             {
-                for (int i = 0; i < data.party.Count && i < party.members.Count; i++)
+                foreach (var member in party.members)
                 {
-                    party.members[i].currentHp = Mathf.Clamp(data.party[i].hp, 1f, party.members[i].maxHp);
-                    party.members[i].currentChakra = Mathf.Clamp(data.party[i].chakra, 0f, party.members[i].maxChakra);
+                    var saved = data.party.Find(s => s.id == member.characterId);
+                    if (saved == null) continue;
+                    member.currentHp = Mathf.Clamp(saved.hp, 1f, member.maxHp);
+                    member.currentChakra = Mathf.Clamp(saved.chakra, 0f, member.maxChakra);
                 }
                 party.SwitchToIndex(Mathf.Clamp(data.activePartyIndex, 0, Mathf.Max(0, party.members.Count - 1)));
             }
@@ -370,6 +374,7 @@ namespace NarutoGame.Save
             if (GraphicsQualityManager.Instance != null)
             {
                 GraphicsQualityManager.Instance.ApplyTier((GraphicsQualityTier)Mathf.Clamp(s.graphicsTier, 0, 2));
+                GraphicsQualityManager.Instance.SetDisplayMode(s.fullscreen, s.resolutionWidth, s.resolutionHeight, savePref: false);
                 GraphicsQualityManager.Instance.SetVSync(s.vsync);
                 GraphicsQualityManager.Instance.SetTargetFrameRate(s.fpsCap > 0 ? s.fpsCap : -1);
             }

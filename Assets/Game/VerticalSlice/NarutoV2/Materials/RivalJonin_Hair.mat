@@ -13,6 +13,7 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _HAIR_SHEEN_ON
+  - _NORMALMAP_ON
   - _USE_BAKED_OUTLINE_NORMALS
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -26,7 +27,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 5a668f86c3218c141aa56c9beacdfe9f, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5207c90367a281449be39424e1ee21ea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 9ea9a8382d0939c4e99a90d34ffbc057, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FaceSDFMap:
@@ -39,31 +44,33 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Cull: 0
+    - _BumpScale: 0.16
+    - _Cull: 2
     - _FaceSDFSmooth: 0.04
     - _GlowIntensity: 0
-    - _HairSheenIntensity: 0.32
+    - _HairSheenIntensity: 0.8
     - _IsFace: 0
     - _IsHair: 1
-    - _OutlineWidth: 1.15
-    - _RimIntensity: 0.28
+    - _OutlineWidth: 0.5
+    - _RimIntensity: 0.5
     - _RimSmooth: 0.18
     - _RimThreshold: 0.64
-    - _ShadowCull: 0
+    - _ShadowCull: 2
     - _ShadowSmooth: 0.045
     - _ShadowStrength: 0.85
     - _ShadowThreshold: 0.08
-    - _SpecIntensity: 0.28
+    - _SpecIntensity: 0.42
     - _SpecPower: 32
     - _UseBakedNormals: 1
+    - _UseNormalMap: 1
     m_Colors:
-    - _BaseColor: {r: 0.22, g: 0.24, b: 0.36, a: 1}
-    - _DeepShadowColor: {r: 0.68, g: 0.48, b: 0.3, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DeepShadowColor: {r: 0.1, g: 0.12, b: 0.22, a: 1}
     - _FaceForward: {r: 0, g: 0, b: 1, a: 0}
     - _FaceRight: {r: 1, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 1, g: 0.54999995, b: 0.14999998, a: 1}
-    - _OutlineColor: {r: 0.38, g: 0.22, b: 0.09, a: 1}
+    - _OutlineColor: {r: 0.1, g: 0.1, b: 0.18, a: 1}
     - _RimColor: {r: 1, g: 0.94, b: 0.86, a: 1}
-    - _ShadowColor: {r: 0.12, g: 0.14, b: 0.24, a: 1}
+    - _ShadowColor: {r: 0.18, g: 0.2, b: 0.32, a: 1}
     - _SpecColor: {r: 1, g: 0.95, b: 0.8399999, a: 1}
   m_BuildTextureStacks: []

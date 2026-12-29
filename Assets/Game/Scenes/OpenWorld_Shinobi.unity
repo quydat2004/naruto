@@ -329,6 +329,8 @@ MonoBehaviour:
   reduceCameraShake: 0
   enableGamepadRumble: 1
   cutsceneOverride: 0
+  menuPanoramaMode: 0
+  isPauseMenuOpen: 0
 --- !u!1 &186253738
 GameObject:
   m_ObjectHideFlags: 0
@@ -410,6 +412,7 @@ MonoBehaviour:
   timeOfDayHours: 14.5
   daySpeedHoursPerMinute: 0.65
   autoAdvanceTime: 1
+  preserveSceneLighting: 0
   sunLight: {fileID: 1071209880}
   mainCamera: {fileID: 122701521}
   weatherParticleMaterial: {fileID: 2100000, guid: 62de762537ead4a439423886719dcba2, type: 2}
@@ -1268,6 +1271,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   walkSpeed: 4.6
+  jogSpeed: 4.5
   runSpeed: 9.2
   acceleration: 28
   deceleration: 22

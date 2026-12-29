@@ -256,7 +256,7 @@ namespace NarutoGame.UI
             NinjaPlayerController.Instance?.TeleportTo(best.fastTravelPos);
             if (_defeatOverlay != null) _defeatOverlay.SetActive(false);
             _respawnTriggered = false;
-            WorldMapAndMinimapUI.Instance?.ShowBanner($"Hồi Sinh Tại {best.displayNameVi}", "Toàn đội đã phục hồi HP & Chakra đầy đủ!");
+            WorldMapAndMinimapUI.Instance?.ShowBanner($"Hồi Sinh Tại {best.displayNameVi}", "Naruto đã hồi đầy HP và chakra.");
         }
 
         void CheckPartyDefeatState()
@@ -285,7 +285,7 @@ namespace NarutoGame.UI
                     var m = party.members[i];
                     bool isActive = (i == party.activeIndex);
                     _partyFrames[i].color = isActive ? new Color(0.88f, 0.56f, 0.14f, 0.90f) : new Color(0.08f, 0.10f, 0.16f, 0.76f);
-                    _partySlotTexts[i].text = $"[{i + 1}] {m.characterId}  HP {(int)m.currentHp}/{(int)m.maxHp}  CK {(int)m.currentChakra}";
+                    _partySlotTexts[i].text = $"{m.characterId}  HP {(int)m.currentHp}/{(int)m.maxHp}  CK {(int)m.currentChakra}";
                     float targetHp = Mathf.Clamp01(m.currentHp / Mathf.Max(1f, m.maxHp));
                     float targetCk = Mathf.Clamp01(m.currentChakra / Mathf.Max(1f, m.maxChakra));
                     _partyHpSmooth[i]  = Mathf.Lerp(_partyHpSmooth[i], targetHp, Mathf.Clamp01(Time.unscaledDeltaTime * 14f));
@@ -427,7 +427,7 @@ namespace NarutoGame.UI
 
             var tutBg = Panel(cgo.transform, "TutorialHint", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-235, -200), new Vector2(440, 62), new Color(0.14f, 0.22f, 0.32f, 0.84f));
             _tutorialHintText = Label(tutBg.transform, "TutText", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-14, -8), 14, TextAnchor.MiddleLeft, new Color(0.92f, 0.98f, 1f));
-            _tutorialHintText.text = "Hướng dẫn nhanh: [WASD] Đi • [Shift] Chạy/Leo tường • [1-4] Đổi Đội 7 • [M] Bản đồ • [B] Cửa hàng • [Esc] Menu";
+            _tutorialHintText.text = "[WASD] Đi • [Shift] Chạy/Leo tường • [G] Trò chuyện • [M] Bản đồ • [B] Cửa hàng • [Esc] Menu";
 
             // 2. BOTTOM-LEFT: 4-Slot Party HUD
             for (int i = 0; i < 4; i++)
@@ -485,7 +485,7 @@ namespace NarutoGame.UI
             // 5. DEFEAT / RESPAWN OVERLAY
             _defeatOverlay = Panel(cgo.transform, "DefeatOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.08f, 0.02f, 0.02f, 0.86f));
             var dt = Label(_defeatOverlay.transform, "DefeatTxt", new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(720, 70), 38, TextAnchor.MiddleCenter, new Color(1f, 0.35f, 0.30f));
-            dt.text = "TOÀN ĐỘI ĐÃ GỤC NGÃ";
+            dt.text = "NARUTO ĐÃ GỤC NGÃ";
             var respBtn = Btn(_defeatOverlay.transform, "RespawnBtn", new Vector2(0.5f, 0.42f), new Vector2(360, 56), "Hồi Sinh Tại Làng Gần Nhất", new Color(0.84f, 0.48f, 0.14f));
             respBtn.onClick.AddListener(RespawnAtNearestVillageShrine);
             _defeatOverlay.SetActive(false);
@@ -501,7 +501,7 @@ namespace NarutoGame.UI
                 (PauseMenuTab.Inventory,    "Túi Đồ"),
                 (PauseMenuTab.ShopCraft,    "Cửa Hàng / Rèn"),
                 (PauseMenuTab.SkillTree,    "Kỹ Năng"),
-                (PauseMenuTab.PartyCast,    "Đội Hình (49 NV)"),
+                (PauseMenuTab.PartyCast,    "Naruto & bạn bè"),
                 (PauseMenuTab.Achievements, "Thành Tựu"),
                 (PauseMenuTab.SaveLoad,     "Lưu / Tải"),
                 (PauseMenuTab.Settings,     "Cài Đặt"),
@@ -632,7 +632,7 @@ namespace NarutoGame.UI
                     break;
 
                 case PauseMenuTab.PartyCast:
-                    _tabHeaderText.text = "ĐỘI HÌNH ĐỘI 7 & DANH SÁCH 49 NHÂN VẬT NHẪN GIỚI";
+                    _tabHeaderText.text = "HÀNH TRÌNH CỦA NARUTO";
                     var party = PartyManager.Instance;
                     if (party != null)
                     {
@@ -640,19 +640,13 @@ namespace NarutoGame.UI
                         {
                             var m = party.members[i];
                             var r = Label(_tabContentRoot, $"PM_{i}", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-120, y), new Vector2(1180, 48), 19, TextAnchor.MiddleLeft, i == party.activeIndex ? new Color(1f, 0.88f, 0.36f) : Color.white);
-                            r.text = $"Vị trí [{i + 1}]: {m.displayName}  |  HP: {(int)m.currentHp}/{(int)m.maxHp}  |  Công: {(int)m.attackPower}  |  Thủ: {(int)m.defense}";
-                            int idx = i;
-                            var sw = Btn(_tabContentRoot, $"Sw_{i}", new Vector2(0.5f, 0.5f), new Vector2(170, 38), "Điều Khiển", new Color(0.24f, 0.46f, 0.74f));
-                            sw.GetComponent<RectTransform>().anchoredPosition = new Vector2(610, y);
-                            sw.onClick.AddListener(() => { party.SwitchToIndex(idx); ShowToast($"Đang điều khiển: {m.displayName}"); RebuildTabContent(); });
+                            r.text = $"{m.displayName}  |  HP {(int)m.currentHp}/{(int)m.maxHp}  |  Công {(int)m.attackPower}  |  Thủ {(int)m.defense}";
                             y -= 62f;
                         }
                     }
-                    var roster = Resources.Load<CharacterRosterDatabase>("CharacterRosterDatabase");
                     var summary = Label(_tabContentRoot, "CastSum", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, y - 90), new Vector2(1460, 220), 17, TextAnchor.UpperLeft, new Color(0.84f, 0.90f, 0.98f));
-                    summary.text = $"Nhân vật đã mở khóa đội hình ({prog?.unlockedCharacters.Count}): {string.Join(", ", prog?.unlockedCharacters ?? new List<string>())}\n" +
-                                   $"Tổng số nhân vật trong thế giới mở: {(roster != null ? roster.entries.Count : 49)}/49 nhân vật phân bổ đủ 13 vùng làng (Konoha, Suna, Iwa, Kumo, Kiri, Ame, Oto, Kusa, Taki, Yu, Iron, Waves, Uzushio).\n" +
-                                   "Ghi chú: Toàn bộ nhân vật giữ đúng mã hội thoại dialogueGroupId (TODO_SUBTITLE — chưa chèn phụ đề ở giai đoạn này).";
+                    summary.text = $"Bạn bè trong hành trình   •   {string.Join(", ", prog?.unlockedCharacters ?? new List<string>())}\n\n" +
+                                   "Qua cầu phía nam Làng Lá, rẽ phải để ghé quán mì Ichiraku. Đến gần quầy và nhấn G để mua mì.";
                     break;
 
                 case PauseMenuTab.Achievements:
@@ -699,12 +693,10 @@ namespace NarutoGame.UI
                         "  • [W / A / S / D] hoặc Cần Trái Tay Cầm: Di chuyển • Giữ [Shift]: Chạy nhanh Nhẫn giả & Leo tường/vách đá bằng Chakra\n" +
                         "  • [Space] / Nút A: Nhảy & Nhảy kép trên không • Chạy xuống mặt nước khi còn Chakra để Chạy Trên Nước (hết Chakra tự Bơi)\n" +
                         "  • [Chuột Phải giữ] + Kéo chuột: Xoay Camera • Cuộn chuột: Thu phóng Camera\n\n" +
-                        "CHIẾN ĐẤU & ĐỘI HÌNH:\n" +
+                        "CHIẾN ĐẤU\n" +
                         "  • [Chuột Trái / J]: Combo 3 đòn thường • [K]: Đòn nặng phá giáp • [R]: Ném Kunai tầm xa\n" +
-                        "  • [E]: Kỹ năng đặc trưng (Rasengan / Chidori / Anh Hoa Xung Kích / Raikiri)\n" +
-                        "  • [X / V]: Chiêu cuối (Ảnh Phân Thân / Thiên Điểu Lưu / Chưởng Tiên Hồi Máu / Kamui)\n" +
-                        "  • [F / Ctrl]: Đỡ & Phản đòn đúng nhịp (Parry) • [C]: Né Dash bất tử (i-frame) • [Q]: Khóa mục tiêu nhẹ\n" +
-                        "  • [1 / 2 / 3 / 4] hoặc [Tab]: Đổi tức thì thành viên Đội 7 (Naruto / Sasuke / Sakura / Kakashi)\n\n" +
+                        "  • [E / 3] Rasengan • [Q / X / V / 4] Ảnh Phân Thân\n" +
+                        "  • [1] Đòn nặng • [2] Ném kunai • [C] Né • [Tab / Chuột giữa] Khóa mục tiêu\n\n" +
                         "BẢN ĐỒ, TƯƠNG TÁC & HỆ THỐNG:\n" +
                         "  • [M]: Mở Bản Đồ Thế Giới Fog of War (Zoom, Kéo, Dịch Chuyển Nhanh Fast Travel)\n" +
                         "  • [G]: Nói chuyện / Mở Cửa hàng / Học kỹ năng với NPC gần đó • [Esc / I / J / K / P / B]: Mở các bảng hệ thống";

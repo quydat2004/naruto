@@ -291,9 +291,7 @@ namespace NarutoGame.Map
         // === BINARY VERSIONED SAVE / LOAD (NEVER PlayerPrefs!) ===
         public static string GetFogSavePath(int slotIndex)
         {
-            string dir = Path.Combine(Application.persistentDataPath, "Saves");
-            Directory.CreateDirectory(dir);
-            return Path.Combine(dir, $"fog_slot{slotIndex}.bin");
+            return Path.Combine(NarutoGame.Save.GameSaveSystem.SavesDirectory, $"fog_slot{slotIndex}.bin");
         }
 
         public bool SaveFogToFile(string filePath)
