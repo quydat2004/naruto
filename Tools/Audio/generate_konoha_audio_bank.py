@@ -448,9 +448,7 @@ def build_all_sfx():
 
 
 def main():
-    print("=== GENERATING KONOHA JAPANESE INSTRUMENT BGM & SHINOBI SFX (.WAV) ===")
-    build_bgm_konoha_peace()
-    build_bgm_boss_battle()
+    print("=== GENERATING SHINOBI SFX (.WAV) ===")
     build_all_sfx()
     print("=== AUDIO BANK READY ===")
 

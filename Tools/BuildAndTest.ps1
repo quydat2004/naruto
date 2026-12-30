@@ -1,5 +1,7 @@
 param(
-    [string]$Unity = 'D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Unity.exe'
+    [string]$Unity = 'D:\Downloads\App\UnityHub\2022.3.62f3\Editor\Unity.exe',
+    [switch]$SkillVideo,
+    [switch]$CombatQA
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,7 +42,31 @@ if (!(Select-String -LiteralPath $buildLog -Pattern '\[GATE7_RELEASE\] SUCCEEDED
 $screen = '-screen-fullscreen 0 -screen-width 1280 -screen-height 720'
 Invoke-ReleaseStep $game 'Interface' "$screen -vsuitest -vsout `"$logs`""
 Invoke-ReleaseStep $game 'Travel' "-batchmode $screen -vsmovetest -vsdoortest -vscollisiontest -vsworldtest -vsout `"$logs`""
-Invoke-ReleaseStep $game 'Skills' "-batchmode $screen -skillqa -skillframes -skillout `"$logs`""
+$recording = if ($SkillVideo) { '-skillvideo -skillhigh' } else { '' }
+Invoke-ReleaseStep $game 'Skills' "-batchmode $screen -skillqa -skillframes $recording -skillout `"$logs`""
+if ($SkillVideo -and @(Get-ChildItem -LiteralPath $logs -Filter 'frame_*.png').Count -ne 112) {
+    throw "Expected 112 E/Q frames. See $logs"
+}
+if ($CombatQA) {
+    $counterDir = Join-Path $logs 'Counters'
+    Invoke-ReleaseStep $game 'Counters' "-batchmode $screen -skillqa -skillframes -counterqa -skillout `"$counterDir`""
+    if (!(Test-Path -LiteralPath (Join-Path $counterDir 'counters.txt'))) {
+        throw "Missing counter audit report in $counterDir"
+    }
+    foreach ($kind in @('Action','Duel')) {
+        $output = Join-Path $logs $kind
+        $flag = '-' + $kind.ToLowerInvariant() + 'frames'
+        Invoke-ReleaseStep $game $kind "-batchmode $screen -skillqa -skillframes $flag -skillout `"$output`""
+        if (@(Get-ChildItem -LiteralPath $output -Filter '*.jpg').Count -ne 270) {
+            throw "Expected 270 frames in $output"
+        }
+    }
+    foreach ($shot in @('Danger','Counter')) {
+        if (!(Test-Path -LiteralPath (Join-Path $logs "Duel\$shot.png"))) {
+            throw "Missing $shot capture"
+        }
+    }
+}
 Invoke-ReleaseStep $game 'Atmosphere' "-batchmode $screen -vsatmosphere -vsout `"$logs`""
 foreach ($tier in @('Low','Medium','High')) {
     $shots = @('Konoha','Portrait','River')

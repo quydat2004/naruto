@@ -1,3 +1,4 @@
+using NarutoGame.Combat;
 using NarutoGame.Player;
 using NarutoGame.VerticalSlice;
 using UnityEngine;
@@ -15,7 +16,9 @@ namespace NarutoGame.NPC
         Transform _torso,_head,_eyes,_mouth,_rig;
         Vector3 _origin,_along,_side;
         float _span,_speed,_distance,_clock,_turn,_greet,_yield,_scale,_nextPose;
-        bool _watch;
+        bool _watch, _steppingAside;
+        float _pace = 1;
+        internal bool SteppingAside => _steppingAside;
         float[] _heights;
         public float Walked {get; private set;}
         internal bool Greeting => _watch && _greet>.06f;
@@ -95,25 +98,59 @@ namespace NarutoGame.NPC
             var pc=NinjaPlayerController.Instance;
             if(pc && pc.ActiveActor)Move(Time.deltaTime,pc.ActiveActor.position);
         }
-        void Move(float dt,Vector3 hero)
+        Vector3 OnRoute(float distance, out Vector3 forward)
         {
-            _clock+=dt;
-            float step=dt*_speed;
-            Walked+=step;
             float arc=PI*Radius;
-            _distance=Repeat(_distance+step,2*(_span+arc));
-            bool back=_distance>=_span+arc;
-            float t=back?_distance-_span-arc:_distance;
+            distance=Repeat(distance,2*(_span+arc));
+            bool back=distance>=_span+arc;
+            float t=back?distance-_span-arc:distance;
             float angle=Max(0,t-_span)/Radius;
             float x=Min(t,_span)+Sin(angle)*Radius;
             if(back)x=_span-x;
-            Vector3 forward=(_along*Cos(angle)+_side*Sin(angle))*(back?-1:1);
+            forward=(_along*Cos(angle)+_side*Sin(angle))*(back?-1:1);
             Vector3 p=_origin+_along*x+_side*(Cos(angle)*Radius*(back?1:-1));
             if(_heights!=null)
             {
                 int k=Clamp(FloorToInt(x),0,_heights.Length-2);
                 p.y=Lerp(_heights[k],_heights[k+1],x-k);
             }
+            return p;
+        }
+
+        // Retreat along the pavement, including around its end turns. Looking
+        // ahead avoids sending a pedestrian into the fight on the return lane.
+        float SafeStep(Vector3 focus, float dt)
+        {
+            const float clearance=6.4f;
+            var current=OnRoute(_distance,out _);
+            var ahead=OnRoute(_distance+1,out _);
+            if ((current-focus).sqrMagnitude >= clearance*clearance)
+                return (ahead-focus).sqrMagnitude < clearance*clearance ? 0 : dt*_speed;
+            for (int i=1;i<=16;i++)
+            {
+                if ((OnRoute(_distance+i,out _)-focus).sqrMagnitude >= clearance*clearance)
+                    return 2.8f*dt;
+                if ((OnRoute(_distance-i,out _)-focus).sqrMagnitude >= clearance*clearance)
+                    return -2.8f*dt;
+            }
+            return 0;
+        }
+
+        void Move(float dt,Vector3 hero)
+        {
+            _clock+=dt;
+            float step=dt*_speed;
+            var hud=VerticalSliceAnimeHUD.Instance;
+            var rival=hud ? hud.SparringOpponent : null;
+            bool fighting=(rival && rival.IsAlive) || (CombatController.Instance && CombatController.Instance.IsInCombat);
+            Vector3 focus=rival && rival.IsAlive && (rival.transform.position-hero).sqrMagnitude < 100 ? (rival.transform.position+hero)*.5f : hero;
+            bool previous=_steppingAside;
+            _steppingAside=fighting && (focus-OnRoute(_distance,out _)).sqrMagnitude < 81;
+            if (_steppingAside) step=SafeStep(focus,dt);
+            _pace=MoveTowards(_pace,step==0 ? 0 : 1,dt*6);
+            Walked+=Abs(step);
+            _distance=Repeat(_distance+step,2*(_span+PI*Radius));
+            Vector3 p=OnRoute(_distance,out var forward);
             float dsq=(hero-p).sqrMagnitude;
             bool show=dsq<(_rig.gameObject.activeSelf?2025:1764);
             if(!show)
@@ -125,11 +162,17 @@ namespace NarutoGame.NPC
             var right=Vector3.Cross(Vector3.up,forward);
             float avoid=dsq<3.6f?Sign(Vector3.Dot(p-hero,right))*Clamp01((1.9f-Sqrt(dsq))*1.23f):0;
             _yield=MoveTowards(_yield,avoid,dt*2.9f);
-            transform.SetPositionAndRotation(p+right*(_yield*.88f),Quaternion.LookRotation(forward));
+            Vector3 heading=step<0 ? -forward : forward;
+            if (_steppingAside && step==0) heading=Vector3.ProjectOnPlane(focus-p,Vector3.up).normalized;
+            Quaternion facing=Quaternion.LookRotation(heading);
+            if (dt>0 && (_steppingAside || previous || Vector3.Dot(heading,transform.forward)<.99f))
+                facing=Quaternion.RotateTowards(transform.rotation,facing,dt*460);
+            transform.SetPositionAndRotation(p+right*(_yield*.88f),facing);
             if(_clock<_nextPose)return;
             _nextPose=_clock+(dsq>400?.082f:0);
             Vector3 local=transform.InverseTransformPoint(hero);
-            bool watch=dsq<18 && local.z>-.4f;
+            bool watch=!fighting && dsq<18 && local.z>-.4f;
+            if (fighting) _greet=0;
             if(watch && !_watch && _greet<=0)_greet=1;
             _watch=watch;
             _turn=Lerp(_turn,watch?Clamp(Atan2(local.x,local.z)*Rad2Deg,-52,52):0,1-Exp(-dt*5));
@@ -139,10 +182,10 @@ namespace NarutoGame.NPC
         void Pose()
         {
             float cycle=Walked/(_scale*Stride);
-            float sway=Sin(2*PI*cycle), breath=Sin(_clock*2.8f), greet=Sin(PI*_greet);
+            float sway=Sin(2*PI*cycle)*_pace, breath=Sin(_clock*2.8f), greet=Sin(PI*_greet);
             var hip=new Vector3(.023f*sway,.766f-.022f*Cos(4*PI*cycle),0);
             _torso.localPosition=hip+Vector3.up*(.005f*breath);
-            _torso.localRotation=Quaternion.Euler(4+greet*6,9*Cos(2*PI*cycle),sway*2);
+            _torso.localRotation=Quaternion.Euler(4+greet*6,9*Cos(2*PI*cycle)*_pace,sway*2);
             _head.localPosition=_torso.localPosition+_torso.localRotation*new Vector3(0,.494f,.016f);
             _head.localRotation=Quaternion.Euler(3+breath+greet*11,_turn+sway*3,-sway*2);
             float blink=SmoothStep(.07f,1,Abs(Repeat(_clock,3.71f)-.8f)*12);
@@ -152,8 +195,8 @@ namespace NarutoGame.NPC
             {
                 float s=i*2-1,f=Repeat(cycle+i*.5f,1);
                 float swing=Max(0,2*f-1);
-                float lift=Sin(PI*swing);
-                float z=Stride*(f<.5f?.25f-f:SmoothStep(-.25f,.25f,swing));
+                float lift=Sin(PI*swing)*_pace;
+                float z=_pace*Stride*(f<.5f?.25f-f:SmoothStep(-.25f,.25f,swing));
                 var ankle=new Vector3(s*.11f,.069f+lift*.115f,z);
                 var start=hip+Vector3.right*(s*.088f);
                 var delta=ankle-start;

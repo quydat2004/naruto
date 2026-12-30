@@ -20,6 +20,7 @@ namespace NarutoGame.Characters
         static readonly int PropFaceRight   = Shader.PropertyToID("_FaceRight");
         static readonly int PropGlowColor   = Shader.PropertyToID("_GlowColor");
         static readonly int PropGlowInt     = Shader.PropertyToID("_GlowIntensity");
+        static readonly int PropCloneWave   = Shader.PropertyToID("_CloneWave");
         static readonly int HashLocomotion  = Animator.StringToHash("Base Layer.Locomotion");
         static readonly int HashIdle        = Animator.StringToHash("Base Layer.Idle");
         static readonly int ParamMoveSpeed  = Animator.StringToHash("MoveSpeed");
@@ -52,6 +53,7 @@ namespace NarutoGame.Characters
         public int ActionSerial { get; private set; }
         Animator _animator;
         ShinobiAnimationRigController _rigController;
+        HeroSignatureVFX _signature;
         MaterialPropertyBlock _faceMpb;
         MaterialPropertyBlock _bodyGlowMpb;
         SkinnedMeshRenderer[] _allBodyRenderers;
@@ -62,12 +64,23 @@ namespace NarutoGame.Characters
         readonly Dictionary<string, int>[] _blendMaps = new Dictionary<string, int>[4];
         bool _hasLocomotionBlendTree;
         bool _rasenganGroundBurstFired;
+        bool _skipDefaultVfx;
+        float _cloneStart, _cloneLifetime;
+
+        internal void SummonClone(float lifetime, float delay)
+        {
+            isClone = true;
+            _cloneStart = Time.time + delay;
+            _cloneLifetime = lifetime > 0 ? lifetime - delay : float.PositiveInfinity;
+            PlayAction("Idle", .02f, skipDefaultVfx: true);
+        }
 
         public Animator Animator => _animator ? _animator : (_animator = GetComponent<Animator>());
 
         void Awake()
         {
             _animator = GetComponent<Animator>();
+            _signature = GetComponent<HeroSignatureVFX>();
             _rigController = GetComponent<ShinobiAnimationRigController>();
             if (_animator.isHuman && _animator.runtimeAnimatorController != null &&
                 _animator.runtimeAnimatorController.name == "NarutoHeroV2")
@@ -178,6 +191,7 @@ namespace NarutoGame.Characters
             currentAction = stateName;
             actionElapsed = 0f;
             ActionSerial++;
+            _skipDefaultVfx = skipDefaultVfx;
             _rasenganGroundBurstFired = false;
 
             if (_rigController == null)
@@ -229,7 +243,7 @@ namespace NarutoGame.Characters
             {
                 if (stateName == "ShadowClone")
                 {
-                    vfx.TriggerShadowCloneBurstDelayed(HeroSignatureVFX.SealTime, 3.6f);
+                    vfx.TriggerShadowCloneBurstDelayed(.24f, 3.6f);
                     PulseChakraGlow(new Color(1.0f, 0.74f, 0.24f, 1f), 0.30f, 0.52f);
                 }
                 else if (stateName == "Rasengan")
@@ -291,17 +305,17 @@ namespace NarutoGame.Characters
             }
             UpdateExpressions(blinkWeight);
 
-            if (!isClone && vfx != null)
+            if (!isClone && vfx != null && !(_signature && _signature.ControlsOrb))
             {
-                if (currentAction == "Rasengan")
+                if (currentAction == "Rasengan" && !_skipDefaultVfx)
                 {
                     var st = Animator.GetCurrentAnimatorStateInfo(0);
                     bool inState = st.IsName("Rasengan");
                     float norm = inState ? Mathf.Clamp01(st.normalizedTime) : Mathf.Clamp01(actionElapsed / 1.15f);
-                    bool show = actionElapsed >= .18f && norm >= 0.10f && norm <= 0.90f && actionElapsed < 1.30f;
+                    bool show = actionElapsed >= .18f && norm >= .10f && norm <= .90f && actionElapsed < 1.30f;
                     vfx.SetRasenganActive(show, norm);
 
-                    if (!_rasenganGroundBurstFired && actionElapsed >= HeroSignatureVFX.ThrustTime)
+                    if (!_rasenganGroundBurstFired && actionElapsed >= .48f)
                     {
                         _rasenganGroundBurstFired = true;
                         AnimeVFXLibrary.Instance?.PlayRasenganGroundBurst(transform.position + transform.forward * 1.15f);
@@ -327,7 +341,16 @@ namespace NarutoGame.Characters
                 glowVal = _auraPeak * Mathf.Sin(u * Mathf.PI);
             }
 
-            // Apply chakra silhouette aura cleanly to Hair & Cloth (keep Face SDF MPB separate so Face vectors never get overwritten!)
+            if (isClone)
+            {
+                float age = Time.time - _cloneStart;
+                float visible = Mathf.SmoothStep(0, 1, Mathf.Min(age/.29f, (_cloneLifetime-age)/.26f));
+                var p = transform.position;
+                var wave = new Vector4(p.x, p.y - .16f + 2.22f*visible, p.z, 1);
+                _faceMpb.SetVector(PropCloneWave, wave);
+                _bodyGlowMpb.SetVector(PropCloneWave, wave);
+            }
+            // Keep face vectors separate from the clothing property block.
             for (int i = 0; i < _allBodyRenderers.Length; i++)
             {
                 var smr = _allBodyRenderers[i];

@@ -2,7 +2,9 @@
 using System;
 using System.Collections;
 using System.IO;
+using NarutoGame.Animation;
 using NarutoGame.Characters;
+using NarutoGame.Party;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -40,10 +42,12 @@ namespace NarutoGame.Benchmark
             Time.captureFramerate = 120;
             Camera camera = null;
             bool video = Array.IndexOf(Environment.GetCommandLineArgs(), "-sealvideo") >= 0;
-            if (video || Array.IndexOf(Environment.GetCommandLineArgs(), "-sealframes") >= 0)
+            bool impacts = Array.IndexOf(Environment.GetCommandLineArgs(), "-impactframes") >= 0;
+            if (impacts || video || Array.IndexOf(Environment.GetCommandLineArgs(), "-sealframes") >= 0)
             {
                 camera = new GameObject("Seal Preview").AddComponent<Camera>();
-                camera.enabled = false;
+                camera.enabled = impacts;
+                if (impacts) camera.tag = "MainCamera";
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(.095f, .14f, .21f);
                 camera.fieldOfView = 31;
@@ -81,11 +85,14 @@ namespace NarutoGame.Benchmark
                     float start = Time.time, closest = 10, jump = 0, angle = 0;
                     Vector3 l = left.position, r = right.position;
                     Quaternion ql = left.rotation, qr = right.rotation;
-                    while (Time.time - start < .58f)
+                    int held = 0;
+                    float strike = HeroSignatureVFX.StrikeTime(ultimate, name == "Sakura");
+                    bool captured = false;
+                    while (Time.time - start < (impacts ? strike + .39f : .86f))
                     {
                         yield return null;
                         float age = Time.time - start - Time.deltaTime;
-                        if (age < .35f)
+                        if (age < HandSealMotion.LeadTime + .35f)
                         {
                             jump = Mathf.Max(jump, Vector3.Distance(left.position,l), Vector3.Distance(right.position,r));
                             angle = Mathf.Max(angle, Quaternion.Angle(left.rotation,ql), Quaternion.Angle(right.rotation,qr));
@@ -95,19 +102,33 @@ namespace NarutoGame.Benchmark
                         int show = ultimate ? (name == "Kakashi" ? 27 : 21) :
                             (name == "Sakura" ? 10 : name.StartsWith("Naruto") ? 15 : 28);
                         int frame = Mathf.RoundToInt(age * 120);
-                        if (camera && frame == show)
+                        if (impacts && !captured && age >= strike + .23f)
+                        {
+                            var focus = actor.transform.position + actor.transform.forward * HeroSignatureVFX.ImpactOffset + Vector3.up*.72f;
+                            camera.transform.position = focus + actor.transform.rotation *
+                                (ultimate ? new Vector3(6,5,-8) : new Vector3(6,2.3f,3));
+                            camera.transform.LookAt(focus);
+                            camera.fieldOfView = 51;
+                            Check(fx.StrokeVertices > 100, label + " impact strokes");
+                            Capture(camera, label, impact:true);
+                            captured = true;
+                            camera.fieldOfView = 31;
+                        }
+                        if (camera && !impacts && frame == show + Mathf.RoundToInt(HandSealMotion.LeadTime * 120))
                         {
                             var focus = Vector3.Lerp((l+r)*.5f, Bone(HumanBodyBones.Head).position, .54f);
                             camera.transform.position = focus + actor.transform.rotation * new Vector3(.12f,.065f,1.44f);
                             camera.transform.LookAt(focus);
                             Capture(camera, label);
                         }
-                        if (video && frame >= 0 && frame < 64)
+                        if (video && frame >= 0 && frame < 96)
                         {
                             camera.transform.position = center + actor.transform.rotation * new Vector3(.19f,.07f,1.86f);
                             camera.transform.LookAt(center);
                             Capture(camera, label, frame);
                         }
+                        if (age >= .13f && age <= .23f && Vector3.Distance(l,r) < .19f && fx.ImpactAge < 0) held++;
+                        age -= HandSealMotion.LeadTime;
                         if (age < .04f || age > .23f) continue;
                         closest = Mathf.Min(closest, Vector3.Distance(l,r));
                         if (ultimate && name.StartsWith("Naruto") && age > .15f)
@@ -116,14 +137,15 @@ namespace NarutoGame.Benchmark
                             Check(Mathf.Abs(Vector3.Dot(li.up,ri.up)) < .25f, label + " crossing");
                         }
                     }
-                    Debug.Log($"Seal QA {label}: closest wrists={closest:F3}m, max step={jump:F3}m, wrist={angle:F1}deg, impact={fx.ImpactAge:F3}s, IK={fx.PoseFrames}");
+                    Debug.Log($"Seal QA {label}: lead={held} frames, closest wrists={closest:F3}m, max step={jump:F3}m, wrist={angle:F1}deg, impact={fx.ImpactAge:F3}s, IK={fx.PoseFrames}");
+                    Check(held >= 11, label + " sustained opening seal");
                     Check(closest < .19f && fx.PoseFrames > 0, label + " pose");
                     Check(jump < .23f && angle < 58f, label + " discontinuity");
-                    float strike = ultimate ? (name == "Sakura" ? HeroSignatureVFX.HealTime : HeroSignatureVFX.SealTime)
-                        : (name == "Sakura" ? HeroSignatureVFX.SlamTime : HeroSignatureVFX.ThrustTime);
+                    if (impacts) Check(captured, label + " impact capture");
                     Check(Mathf.Abs(fx.ImpactAge - strike) <= .012f, label + " timing");
                     fx.CancelCast();
                 }
+                if (name == "Sakura") yield return CheckCompanionHeal(hero, fx);
                 Destroy(actor);
                 yield return null;
             }
@@ -131,11 +153,34 @@ namespace NarutoGame.Benchmark
             EditorApplication.Exit(_errors == 0 ? 0 : 1);
         }
 
-        static void Capture(Camera camera, string label, int frame = -1)
+        IEnumerator CheckCompanionHeal(NarutoHeroController hero, HeroSignatureVFX fx)
+        {
+            var leader = new GameObject("Wounded leader");
+            var party = leader.AddComponent<PartyManager>();
+            var patient = new PartyMemberState { actorObject = leader, currentHp = 400f };
+            var healer = new PartyMemberState
+            {
+                actorObject = hero.gameObject, heroController = hero, signatureVfx = fx,
+                companionAi = hero.GetComponent<PartyMemberAI>() ?? hero.gameObject.AddComponent<PartyMemberAI>(),
+                isHealer = true, characterId = "Sakura"
+            };
+            party.members.Add(patient);
+            party.members.Add(healer);
+            // PartyManager.Start configures the real companion AI on the next frame.
+            yield return new WaitForSeconds(.2f);
+            Check(fx.WindingUp && patient.currentHp == 400f, "heal before seal completed");
+            yield return new WaitForSeconds(.4f);
+            Check(patient.currentHp == 640f && Mathf.Abs(fx.ImpactAge - HeroSignatureVFX.HealTime) < .012f,
+                "one companion heal on release");
+            Debug.Log($"Seal QA Sakura AI: HP 400 -> {patient.currentHp:F0}, release={fx.ImpactAge:F3}s");
+            Destroy(leader);
+        }
+
+        static void Capture(Camera camera, string label, int frame = -1, bool impact = false)
         {
             var previous = RenderTexture.active;
             bool video = frame >= 0;
-            var target = RenderTexture.GetTemporary(video ? 960 : 1080, video ? 960 : 900, 24, RenderTextureFormat.ARGB32);
+            var target = RenderTexture.GetTemporary(impact ? 1280 : video ? 960 : 1080, impact ? 720 : video ? 960 : 900, 24, RenderTextureFormat.ARGB32);
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try
             {
@@ -143,7 +188,7 @@ namespace NarutoGame.Benchmark
                 camera.Render();
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
-                string folder = video ? "Logs/SealFrames" : "Docs/HandSeals";
+                string folder = impact ? "Logs/ImpactFrames" : video ? "Logs/SealFrames" : "Docs/HandSeals";
                 Directory.CreateDirectory(folder);
                 if (video) File.WriteAllBytes($"{folder}/{label}_{frame:00}.jpg", image.EncodeToJPG(96));
                 else File.WriteAllBytes($"{folder}/{label}.png", image.EncodeToPNG());

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naruto: Khám Phá Làng Lá Konoha — Blender 5.2 + Three.js</title>
+  <title>Naruto: Làng Lá Konoha</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ea580c'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%23fff'>火</text></svg>" />
   <script type="importmap">
     {
@@ -15,9 +15,9 @@
   </script>
   <style>
     :root {
-      --bg: rgba(13, 18, 30, 0.80);
-      --border: rgba(255, 204, 118, 0.28);
-      --gold: #f59e0b;
+      --bg: rgba(11, 16, 28, 0.78);
+      --border: rgba(246, 200, 102, 0.34);
+      --gold: #f5b942;
       --gold-soft: #fde68a;
       --orange: #ea580c;
       --cyan: #38bdf8;
@@ -35,13 +35,11 @@
     #viewport { display: block; width: 100vw; height: 100vh; cursor: grab; }
     #viewport:active { cursor: grabbing; }
 
-    .hud-layer {
-      position: fixed; inset: 0; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 12px 14px;
-    }
-    .top-bar {
+    /* Studio-Only Chrome */
+    .studio-top-bar {
+      position: fixed; left: 14px; right: 14px; top: 12px;
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      pointer-events: none; z-index: 12;
     }
     .brand {
       pointer-events: auto;
@@ -81,109 +79,122 @@
       color: #111827; box-shadow: 0 2px 12px rgba(245,158,11,0.35);
     }
 
-    /* Explore Mode HUD — Clean Flex Column Layout (ZERO overlap on any resolution!) */
-    #explore-hud { position: fixed; inset: 0; pointer-events: none; }
+    /* =========================================================================
+       CLEAN GENSHIN-STYLE EXPLORE HUD (ZERO CONTROL GUIDES / HINT CLUTTER!)
+       ========================================================================= */
+    #explore-hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
-    .explore-right-rail {
-      position: fixed; right: 14px; top: 62px; width: 184px;
-      display: flex; flex-direction: column; gap: 8px;
+    /* Top-Left: Sleek Gold-Accented Location Pill */
+    .location-pill {
+      position: fixed; left: 20px; top: 18px;
+      padding: 8px 28px 8px 14px;
+      background: linear-gradient(90deg, rgba(11, 16, 28, 0.84) 0%, rgba(11, 16, 28, 0.45) 75%, rgba(11, 16, 28, 0) 100%);
+      border-left: 3px solid var(--gold);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.35);
+      min-width: 210px;
+    }
+    .region-title {
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: #fffbeb;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Top-Right: Crisp Circular Konoha Minimap (click directly to open World Map) */
+    .minimap-wrap {
+      position: fixed; right: 20px; top: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
       pointer-events: none;
     }
-    .minimap-card {
+    .minimap-circle {
       pointer-events: auto;
-      background: var(--bg); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 9px;
-      display: flex; flex-direction: column; gap: 6px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      position: relative;
+      width: 146px; height: 146px; border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.88), rgba(180, 120, 38, 0.55));
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48);
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    #minimap-canvas { width: 164px; height: 152px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); display: block; }
-    .region-title { font-size: 11.5px; font-weight: 700; color: var(--gold-soft); text-align: center; }
-    .region-sub { font-size: 10px; color: var(--muted); text-align: center; }
-
-    .tod-bar {
+    .minimap-circle:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 30px rgba(245, 185, 66, 0.35);
+    }
+    #minimap-canvas {
+      width: 100%; height: 100%; border-radius: 50%;
+      display: block; background: rgba(11, 18, 32, 0.92);
+    }
+    .minimap-north {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 18px; height: 16px; border-radius: 5px;
+      background: rgba(11, 16, 28, 0.94); border: 1px solid rgba(245, 185, 66, 0.75);
+      color: var(--gold); font-size: 9px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .mini-icon-row {
       pointer-events: auto;
-      background: var(--bg); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 12px; padding: 7px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: flex; gap: 6px; opacity: 0.72; transition: opacity 0.18s ease;
     }
-    .tod-btn, .mini-action {
-      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
-      color: var(--text); padding: 5px 5px; border-radius: 7px; font-size: 10px; font-weight: 600; cursor: pointer;
+    .mini-icon-row:hover { opacity: 1; }
+    .icon-orb {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(11, 16, 28, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      color: #fde68a; font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.16s ease, transform 0.14s ease;
     }
-    .tod-btn.active, .tod-btn:hover, .mini-action:hover {
-      border-color: var(--gold); background: rgba(245,158,11,0.26); color: #fffbeb;
-    }
+    .icon-orb:hover { border-color: var(--gold); transform: translateY(-1px); }
 
-    /* Exploration Quest Tracker (Top-Left under brand) */
-    .quest-card {
-      pointer-events: auto;
-      position: fixed; left: 14px; top: 66px; width: 256px;
-      background: var(--bg); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    }
-    .quest-title {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--gold-soft); font-weight: 800; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .quest-list { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #d1d5db; }
-    .quest-list li { display: flex; align-items: center; gap: 6px; }
-    .quest-list li.done { color: #86efac; text-decoration: line-through; opacity: 0.85; }
-
+    /* Bottom-Left: Slim Translucent Uzumaki Naruto Status Wing */
     .naruto-status {
-      pointer-events: auto;
-      position: fixed; left: 14px; bottom: 48px; width: 278px;
-      background: var(--bg); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      position: fixed; left: 20px; bottom: 20px; width: 274px;
+      background: linear-gradient(90deg, rgba(11, 16, 28, 0.86) 0%, rgba(11, 16, 28, 0.62) 82%, rgba(11, 16, 28, 0.08) 100%);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid rgba(245, 185, 66, 0.56);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.22);
+      border-left: 3px solid var(--orange);
+      border-radius: 6px 14px 14px 6px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
     }
-    .status-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .status-head strong { font-size: 12.5px; color: var(--gold-soft); letter-spacing: 0.03em; }
-    .status-head span { font-size: 10px; color: var(--muted); }
+    .status-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .status-head strong { font-size: 12.5px; color: #fffbeb; letter-spacing: 0.05em; }
+    .status-head span { font-size: 10.5px; color: var(--gold); font-weight: 700; }
     .bar-row { margin-bottom: 5px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 10px; color: #d1d5db; margin-bottom: 2px; }
-    .bar-track { height: 6.5px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.14s ease; }
+    .bar-track {
+      position: relative; height: 10px; background: rgba(10, 14, 22, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px; overflow: hidden;
+    }
+    .bar-track.ck { height: 7px; border-color: rgba(125, 211, 252, 0.28); }
+    .bar-track.st { height: 3.5px; width: 74%; border: none; background: rgba(12, 14, 20, 0.82); }
+    .bar-fill { height: 100%; transition: width 0.14s ease; }
     #hp-fill { background: linear-gradient(90deg, #16a34a, #4ade80); }
     #ck-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    #st-fill { background: linear-gradient(90deg, #d97706, #fbbf24); height: 4px; }
-    .status-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-soft); margin-top: 6px; font-weight: 600; }
-
-    .skill-dock {
-      pointer-events: auto;
-      position: fixed; right: 14px; bottom: 48px;
-      display: flex; gap: 7px;
+    #st-fill { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-val {
+      position: absolute; inset: 0; display: flex; align-items: center; padding-left: 6px;
+      font-size: 9px; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px rgba(0,0,0,0.85);
     }
-    .skill-btn {
-      width: 58px; height: 58px; border-radius: 13px;
-      background: var(--bg); backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 204, 118, 0.34); color: var(--text);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-    .skill-btn:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .skill-btn b { font-size: 16px; }
-    .skill-btn span { font-size: 9px; color: var(--gold-soft); font-weight: 700; }
 
     #interact-prompt {
-      position: fixed; left: 50%; bottom: 122px; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.90); border: 1px solid var(--gold);
-      color: var(--gold-soft); padding: 8px 18px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+      background: rgba(12, 18, 32, 0.86); backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 185, 66, 0.65);
+      color: #fffbeb; padding: 7px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
     #toast-banner {
-      position: fixed; left: 50%; top: 68px; transform: translateX(-50%);
-      background: linear-gradient(135deg, rgba(234,88,12,0.92), rgba(217,119,6,0.92));
-      color: #fffbeb; padding: 8px 18px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-      max-width: 560px; text-align: center;
+      position: fixed; left: 50%; top: 26px; transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.90), rgba(217, 119, 6, 0.90));
+      color: #fffbeb; padding: 8px 20px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; box-shadow: 0 10px 26px rgba(0,0,0,0.42);
+      max-width: 520px; text-align: center;
     }
     #dialogue-box {
-      position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); width: min(500px, 84vw);
-      background: rgba(13, 18, 30, 0.92); backdrop-filter: blur(14px);
-      border: 1px solid var(--gold); border-radius: 14px; padding: 11px 15px;
+      position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); width: min(500px, 84vw);
+      background: rgba(12, 18, 30, 0.90); backdrop-filter: blur(14px);
+      border: 1px solid var(--gold); border-radius: 14px; padding: 11px 16px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
     #dlg-speaker { font-size: 12px; font-weight: 800; color: var(--gold-soft); margin-bottom: 3px; }
@@ -192,13 +203,18 @@
     #map-modal {
       pointer-events: auto;
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(560px, 92vw); max-height: 78vh; overflow-y: auto;
+      width: min(540px, 92vw); max-height: 78vh; overflow-y: auto;
       background: rgba(11, 16, 28, 0.96); backdrop-filter: blur(16px);
       border: 1px solid var(--gold); border-radius: 16px; padding: 18px;
       box-shadow: 0 20px 55px rgba(0,0,0,0.65); z-index: 20;
     }
     .map-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .map-head h2 { font-size: 15.5px; color: var(--gold-soft); }
+    .mini-action {
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+      color: var(--text); padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .mini-action:hover { border-color: var(--gold); background: rgba(245,158,11,0.24); color: #fffbeb; }
     .map-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
     .map-item {
       text-align: left; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
@@ -208,7 +224,7 @@
     .map-item strong { display: block; font-size: 12.5px; color: var(--gold-soft); margin-bottom: 2px; }
     .map-item small { font-size: 10.5px; color: var(--muted); }
 
-    /* Studio Panel */
+    /* Studio LookDev Panel */
     .right-panel {
       pointer-events: auto;
       position: fixed; right: 14px; top: 68px; width: 280px; max-height: calc(100vh - 122px);
@@ -216,7 +232,7 @@
       background: var(--bg); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 14px; padding: 13px;
       display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 12px 34px rgba(0,0,0,0.42);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.42); z-index: 12;
     }
     .sec-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-soft); font-weight: 700; margin-bottom: 5px; }
     .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
@@ -241,17 +257,14 @@
       background: linear-gradient(135deg, #ea580c, #f59e0b); color: #111827; font-weight: 800; font-size: 11.5px; cursor: pointer;
     }
 
-    .bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     #stats-bar {
+      position: fixed; left: 14px; bottom: 14px; z-index: 12;
       pointer-events: auto; background: var(--bg); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 10px;
       padding: 5px 11px; font-size: 10.5px; display: flex; gap: 11px; color: var(--muted);
     }
     #stats-bar b { color: var(--gold-soft); }
-    .hint {
-      background: var(--bg); border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 10px; padding: 5px 11px; font-size: 10.5px; color: var(--muted);
-    }
+
     #loading-pill {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
       background: rgba(14,18,28,0.94); border: 1px solid var(--gold);
@@ -264,88 +277,59 @@
 <body>
   <canvas id="viewport"></canvas>
 
-  <div class="hud-layer">
-    <div class="top-bar">
-      <div class="brand">
-        <span class="badge">Konoha 3D</span>
-        <div>
-          <h1>Naruto: Khám Phá Làng Lá • Blender 5.2 + Three.js</h1>
-          <small>Naruto V7 + Đội 7 (Kakashi, Sakura, Sasuke) • Chakra Đi Trên Nước • Hybrid PBR+SSS</small>
-        </div>
+  <!-- STUDIO CHROME (HIDDEN IN PLAYABLE EXPLORE MODE) -->
+  <div id="studio-top-bar" class="studio-top-bar hidden">
+    <div class="brand">
+      <span class="badge">Studio</span>
+      <div>
+        <h1>Naruto LookDev • Blender 5.2 + Three.js</h1>
+        <small>Naruto V8 + Làng Lá Konoha • Hybrid PBR+SSS</small>
       </div>
-
-      <div class="mode-switch">
-        <button id="btn-mode-explore" class="pill-btn active">🍃 Khám Phá (Play)</button>
-        <button id="btn-mode-studio" class="pill-btn">🎬 Studio LookDev (Tab)</button>
-      </div>
-
-      <div id="asset-tabs" class="hidden"></div>
     </div>
 
-    <div class="bottom-bar">
-      <div id="stats-bar">Đang khởi tạo WebGL2...</div>
-      <div class="hint">WASD: Chạy • Shift: Chạy Ninja • Space: Nhảy kép • E: Rasengan • Q: Phân Thân • R: Kunai • J: Võ thuật • F: Giao tiếp • M: Bản đồ</div>
+    <div class="mode-switch">
+      <button id="btn-mode-explore" class="pill-btn active">🍃 Khám Phá</button>
+      <button id="btn-mode-studio" class="pill-btn">🎬 Studio LookDev</button>
     </div>
+
+    <div id="asset-tabs" class="hidden"></div>
   </div>
+  <div id="stats-bar" class="hidden">Đang khởi tạo WebGL2...</div>
 
-  <!-- PLAYABLE EXPLORATION HUD -->
+  <!-- CLEAN GENSHIN-STYLE PLAYABLE EXPLORATION HUD -->
   <div id="explore-hud">
-    <div class="quest-card">
-      <div class="quest-title"><span>📜 Hành Trình Konoha</span><span id="quest-pct">14%</span></div>
-      <ul class="quest-list">
-        <li id="q-landmarks">⬜ Khám phá địa danh Làng Lá (1/7)</li>
-        <li id="q-team7">⬜ Gặp Đồng đội Làng Lá: Đội 7, Hinata, Iruka, Jiraiya (0/6)</li>
-        <li id="q-ichiraku">⬜ Ăn Mì Ramen tại Quán Ichiraku</li>
-        <li id="q-water">⬜ Vận Chakra đi trên mặt kênh Konoha</li>
-        <li id="q-jutsu">⬜ Thi triển Rasengan & Ảnh Phân Thân (0/2)</li>
-      </ul>
+    <div class="location-pill">
+      <div id="region-name" class="region-title">Cổng Nam Konoha</div>
     </div>
 
-    <div class="explore-right-rail">
-      <div class="minimap-card">
-        <div id="region-name" class="region-title">Cổng Nam Konoha</div>
-        <canvas id="minimap-canvas" width="164" height="152"></canvas>
-        <div id="discovery-count" class="region-sub">Địa danh: 1/7 • Đội 7: 0/3</div>
-        <div style="display:flex; gap:5px;">
-          <button id="btn-map" class="mini-action" style="flex:1;">🗺 Bản đồ [M]</button>
-          <button id="btn-mute" class="mini-action" style="flex:1;">🔊 Âm thanh</button>
-        </div>
+    <div class="minimap-wrap">
+      <div id="btn-map" class="minimap-circle" title="Bản đồ Konoha">
+        <canvas id="minimap-canvas" width="146" height="146"></canvas>
+        <div class="minimap-north">B</div>
       </div>
-
-      <div class="tod-bar">
-        <button class="tod-btn" data-light-key="morning">🌅 Sáng [1]</button>
-        <button class="tod-btn active" data-light-key="golden">☀️ Chiều [2]</button>
-        <button class="tod-btn" data-light-key="sunset">🌇 Hoàng hôn [3]</button>
-        <button class="tod-btn" data-light-key="night">🏮 Đêm [4]</button>
+      <div class="mini-icon-row">
+        <button id="btn-mute" class="icon-orb" title="Âm thanh">🔊</button>
+        <button id="btn-open-studio" class="icon-orb" title="Studio LookDev">🎬</button>
       </div>
     </div>
 
     <div class="naruto-status">
       <div class="status-head">
         <strong>UZUMAKI NARUTO</strong>
-        <span id="state-badge">Idle • 0.0 m/s</span>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label"><span>Sinh lực (HP)</span><span id="hp-text">1800 / 1800</span></div>
-        <div class="bar-track"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label"><span>Chakra</span><span id="ck-text">400 / 400</span></div>
-        <div class="bar-track"><div id="ck-fill" class="bar-fill" style="width:100%"></div></div>
-      </div>
-      <div class="bar-track" style="height:4px;"><div id="st-fill" class="bar-fill" style="width:100%"></div></div>
-      <div class="status-foot">
         <span id="ryo-val">650 Ryo</span>
-        <span id="ramen-val">🍜 1</span>
       </div>
-    </div>
-
-    <div class="skill-dock">
-      <button id="btn-skill-f" class="skill-btn" title="Tương tác [F]"><b>👋</b><span>[F] Chào</span></button>
-      <button id="btn-skill-h" class="skill-btn" title="Ăn mì Ramen [H]"><b>🍜</b><span>[H] Ăn Mì</span></button>
-      <button id="btn-skill-r" class="skill-btn" title="Ném Kunai [R]"><b>🗡️</b><span>[R] Kunai</span></button>
-      <button id="btn-skill-e" class="skill-btn" title="Rasengan [E]"><b>🌀</b><span>[E] Rasengan</span></button>
-      <button id="btn-skill-q" class="skill-btn" title="Ảnh Phân Thân [Q]"><b>💨</b><span>[Q] Phân Thân</span></button>
+      <div class="bar-row">
+        <div class="bar-track">
+          <div id="hp-fill" class="bar-fill" style="width:100%"></div>
+          <div id="hp-text" class="bar-val">1800 / 1800</div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-track ck">
+          <div id="ck-fill" class="bar-fill" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="bar-track st"><div id="st-fill" class="bar-fill" style="width:100%"></div></div>
     </div>
 
     <div id="interact-prompt" class="hidden"></div>
@@ -357,7 +341,7 @@
 
     <div id="map-modal" class="hidden">
       <div class="map-head">
-        <h2>🗺 Bản Đồ Khám Phá Làng Lá Konoha (Dịch Chuyển Nhanh)</h2>
+        <h2>🗺 Bản Đồ Làng Lá Konoha</h2>
         <button id="btn-close-map" class="mini-action">✕ Đóng</button>
       </div>
       <div id="map-landmarks" class="map-grid"></div>
@@ -396,7 +380,7 @@
       <input type="range" id="sun-slider" min="-180" max="180" step="2" value="38" />
     </div>
     <div id="anim-section">
-      <div class="sec-title">Chuyển động (21 Clips Blender V7)</div>
+      <div class="sec-title">Chuyển động (21 Clips Blender)</div>
       <select id="anim-select"></select>
       <div class="row"><span>Tốc độ clip</span><span id="speed-val">1.00x</span></div>
       <input type="range" id="speed-slider" min="0" max="2" step="0.05" value="1.0" />

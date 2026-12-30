@@ -196,13 +196,7 @@ namespace NarutoGame.UI
                 else if (Input.GetKeyDown(KeyCode.B)) TogglePauseMenu(PauseMenuTab.ShopCraft);
             }
 
-            if (_tutorialTimer > 0f)
-            {
-                _tutorialTimer -= Time.unscaledDeltaTime;
-                if (_tutorialTimer <= 0f && _tutorialHintText != null)
-                    _tutorialHintText.gameObject.SetActive(false);
-            }
-
+            // Clean Gameplay HUD — ZERO persistent tutorial/keybind guide overlays
             UpdateLiveHUD();
             CheckPartyDefeatState();
         }
@@ -296,13 +290,7 @@ namespace NarutoGame.UI
                     _partyChkFills[i].fillAmount = _partyChkSmooth[i];
                 }
 
-                var active = party.ActiveMember;
-                if (_skillCooldownText != null && active != null)
-                {
-                    string eCd = active.skillCooldown > 0.1f ? $"{active.skillCooldown:F1}s" : "Sẵn sàng";
-                    string xCd = active.ultimateCooldown > 0.1f ? $"{active.ultimateCooldown:F1}s" : "Sẵn sàng";
-                    _skillCooldownText.text = $"[LMB] Combo • [R] Kunai • [E] Kỹ Năng ({eCd}) • [X] Chiêu Cuối ({xCd}) • [F] Đỡ • [C] Né • [Esc] Menu";
-                }
+                // Keybind guide strip intentionally omitted for a clean fullscreen gameplay HUD
             }
 
             // Ryo & Level badge
@@ -390,7 +378,7 @@ namespace NarutoGame.UI
                 {
                     if (Vector3.Distance(pt.position, npcs[i].transform.position) <= npcs[i].interactRadius)
                     {
-                        prompt = $"[G] Nói chuyện / Tương tác: {npcs[i].displayNameVi}";
+                        prompt = npcs[i].displayNameVi;
                         break;
                     }
                 }
@@ -418,16 +406,12 @@ namespace NarutoGame.UI
             scaler.referenceResolution = new Vector2(1920, 1080);
             cgo.AddComponent<GraphicRaycaster>();
 
-            // 1. TOP-RIGHT: Ryo/Level + Quest Tracker + Tutorial Hint
+            // 1. TOP-RIGHT: Ryo/Level + Quest Tracker (Tutorial hint box removed for clean HUD)
             var ryoBg = Panel(cgo.transform, "RyoBar", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-235, -30), new Vector2(440, 34), new Color(0.06f, 0.08f, 0.14f, 0.82f));
             _ryoLevelText = Label(ryoBg.transform, "RyoText", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 15, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.42f));
 
             var qBg = Panel(cgo.transform, "QuestTracker", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-235, -108), new Vector2(440, 106), new Color(0.06f, 0.08f, 0.14f, 0.78f));
             _questHudText = Label(qBg.transform, "QuestText", Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(-18, -12), 15, TextAnchor.UpperLeft, Color.white);
-
-            var tutBg = Panel(cgo.transform, "TutorialHint", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-235, -200), new Vector2(440, 62), new Color(0.14f, 0.22f, 0.32f, 0.84f));
-            _tutorialHintText = Label(tutBg.transform, "TutText", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-14, -8), 14, TextAnchor.MiddleLeft, new Color(0.92f, 0.98f, 1f));
-            _tutorialHintText.text = "[WASD] Đi • [Shift] Chạy/Leo tường • [G] Trò chuyện • [M] Bản đồ • [B] Cửa hàng • [Esc] Menu";
 
             // 2. BOTTOM-LEFT: 4-Slot Party HUD
             for (int i = 0; i < 4; i++)
@@ -450,11 +434,8 @@ namespace NarutoGame.UI
                 _partyChkFills[i] = ckImg;
             }
 
-            // 3. BOTTOM-CENTER: Skill Cooldown Bar & NPC Interaction Prompt
-            var skBg = Panel(cgo.transform, "SkillBar", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(110, 26), new Vector2(960, 36), new Color(0.06f, 0.08f, 0.13f, 0.80f));
-            _skillCooldownText = Label(skBg.transform, "SkTxt", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 15, TextAnchor.MiddleCenter, new Color(0.95f, 0.95f, 0.98f));
-
-            var prBg = Panel(cgo.transform, "InteractPrompt", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 88), new Vector2(460, 38), new Color(0.14f, 0.11f, 0.06f, 0.90f));
+            // 3. BOTTOM-CENTER: Minimal NPC Interaction Pill (Bottom keybind guide bar removed)
+            var prBg = Panel(cgo.transform, "InteractPrompt", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 88), new Vector2(420, 38), new Color(0.14f, 0.11f, 0.06f, 0.90f));
             _interactPromptText = Label(prBg.transform, "PromptTxt", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 17, TextAnchor.MiddleCenter, new Color(1f, 0.90f, 0.40f));
             prBg.SetActive(false);
 
@@ -738,9 +719,9 @@ namespace NarutoGame.UI
             shBtn.onClick.AddListener(() => { s.reduceShakeAndFlash = !s.reduceShakeAndFlash; GameSaveSystem.ApplySettings(s); RebuildTabContent(); });
             y -= 86f;
 
-            var mBtn = Btn(_tabContentRoot, "SetMus", new Vector2(0.5f, 0.5f), new Vector2(560, 48), $"Âm lượng Nhạc nền: {Mathf.RoundToInt(s.musicVolume * 100)}%", new Color(0.24f, 0.44f, 0.72f));
+            var mBtn = Btn(_tabContentRoot, "SetMus", new Vector2(0.5f, 0.5f), new Vector2(560, 48), $"Âm thanh chiêu thức: {Mathf.RoundToInt(s.skillVolume * 100)}%", new Color(0.24f, 0.44f, 0.72f));
             mBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-340, y);
-            mBtn.onClick.AddListener(() => { s.musicVolume = s.musicVolume >= 0.95f ? 0f : Mathf.Clamp01(s.musicVolume + 0.25f); GameSaveSystem.ApplySettings(s); RebuildTabContent(); });
+            mBtn.onClick.AddListener(() => { s.skillVolume = s.skillVolume >= 0.95f ? 0f : Mathf.Clamp01(s.skillVolume + 0.25f); GameSaveSystem.ApplySettings(s); RebuildTabContent(); });
 
             var fxBtn = Btn(_tabContentRoot, "SetSfx", new Vector2(0.5f, 0.5f), new Vector2(560, 48), $"Âm lượng Hiệu ứng (SFX): {Mathf.RoundToInt(s.sfxVolume * 100)}%", new Color(0.24f, 0.44f, 0.72f));
             fxBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(340, y);

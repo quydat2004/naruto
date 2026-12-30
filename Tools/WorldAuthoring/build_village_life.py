@@ -121,21 +121,30 @@ def finish(name, pos=(0,0,0), smooth_subdiv=0):
 
 def character(i,kind,cloth,trim,hair):
     x=(i-2.5)*.82
-    # Tunic with organic draped cloth pleats, crossover kimono collar, obi sash & contoured apron!
-    loft(0,0,[(-.115,.186,.122),(-.04,.188,.126),(.10,.148,.111),(.23,.175,.127),
-              (.373,.192,.122),(.427,.158,.086),(.46,.082,.072)],cloth,26)
-    line((0,.412,0),(0,.553,.008),.066,skin,.054,n=12)
+    # V8 Graceful Anime Haori/Kimono Tunic: flared natural lower hem covering upper thighs (NO pinched diaper gap!),
+    # clean cinched obi waist sash, smooth sloped shoulders & proper collarbone scarf!
+    loft(0,0,[(-.175,.198,.140),(-.095,.186,.132),(-.01,.168,.122),(.095,.144,.110),(.23,.168,.124),
+              (.365,.184,.118),(.422,.146,.088),(.458,.076,.070)],cloth,28)
+    # Natural tapered anime neck
+    line((0,.415,0),(0,.555,.006),.062,skin,.052,n=14)
+    # Crossover kimono collar lapel + gold trim accent
     for s in (-1,1):
-        line((s*.074,.455,.052),(0,.301,.133),.019,trim,n=10)
-        line((s*.076,.45,.07),(0,.305,.148),.0048,gold,n=8)
-    loft(0,0,[(.026,.182,.131),(.108,.164,.122)],trim,24)
-    loft(0,0,[(.04,.184,.133),(.054,.181,.133)],gold,24)
+        line((s*.070,.452,.050),(0,.302,.128),.018,trim,n=10)
+        line((s*.072,.448,.066),(0,.306,.142),.0045,gold,n=8)
+    # Layered obi waist sash + gold cord + subtle center knot
+    loft(0,0,[(.032,.172,.128),(.118,.154,.118)],trim,26)
+    loft(0,0,[(.056,.174,.130),(.072,.172,.130)],gold,26)
+    oval((0,.065,.134),(.026,.019,.012),gold,12,8)
+    # Properly seated neck-scarf wrap at COLLARBONE (y=0.405..0.460) — ZERO floating chin clip!
+    if kind in ('Buyer','Blue'):
+        loft(0,.008,[(.408,.094,.086),(.438,.102,.094),(.464,.086,.080)],trim,24)
+        line((.032,.425,.088),(.052,.295,.134),.024,trim,.016,n=10)
     if kind in ('Chef','Tea','Vendor'):
-        # Contoured curved draped apron hugging torso instead of rigid flat box plank!
+        # Contoured curved draped apron hugging torso smoothly
         apron_rows = []
         for row_idx, (ay, aw, az, flare) in enumerate([
-            (-.075, .148, .142, .012), (.020, .144, .140, .008),
-            (.110, .138, .136, .005), (.210, .132, .138, .003), (.310, .122, .134, .000),
+            (-.145, .154, .148, .012), (-.040, .148, .142, .009),
+            (.080, .138, .135, .005), (.205, .132, .136, .003), (.310, .120, .132, .000),
         ]):
             pts = []
             for k in range(11):
@@ -143,75 +152,95 @@ def character(i,kind,cloth,trim,hair):
                 curve_z = az * (1.0 - 0.14 * u * u) + flare * sin(k * 1.4 + row_idx * 0.5) * 0.35
                 pts.append((u * aw, ay, curve_z))
             apron_rows.append(pts)
-        # Front & slightly offset back sheet for clean thickness
         for thick_off in (0.0, -0.011):
             shifted = [[(px, py, pz + thick_off) for px, py, pz in row] for row in apron_rows]
             rings(shifted, ivory, smooth=True)
-        box((0,.174,.148),(.158,.088,.010),trim)
-        box((0,.206,.155),(.154,.008,.006),gold)
+        box((0,.174,.145),(.156,.084,.010),trim)
+        box((0,.204,.152),(.152,.008,.006),gold)
         for s in (-1,1):
-            line((s*.118,.312,.132),(s*.124,.436,.042),.015,ivory,n=10)
+            line((s*.114,.312,.130),(s*.118,.432,.042),.014,ivory,n=10)
         for j in range(3):
-            box((-.082+j*.082,-.058,.148),(.064,.009,.005),trim)
+            box((-.082+j*.082,-.122,.152),(.064,.009,.005),trim)
     else:
+        # Subtle back obi ribbon & waist pouch
         for s in (-1,1):
-            line((s*.119,.41,-.079),(s*.115,.145,-.14),.017,trim,n=10)
-        oval((0,.26,-.126),(.147,.149,.042),trim,16,10)
-        line((-.074,.24,-.166),(.074,.24,-.166),.009,gold,n=8)
+            line((s*.112,.405,-.078),(s*.108,.145,-.134),.016,trim,n=10)
+        oval((0,.255,-.122),(.140,.142,.038),trim,16,10)
+        line((-.070,.235,-.160),(.070,.235,-.160),.009,gold,n=8)
         for j in range(3):
-            oval((.038,.245-j*.056,.132),(.0095,.0095,.006),gold,10,6)
+            oval((.036,.245-j*.056,.128),(.009,.009,.006),gold,10,6)
     finish(kind+'Body',(x,.83,0),smooth_subdiv=1)
 
-    # Smooth anime sculpted head with expressive nose, warm ears, soft brows & layered hair!
-    loft(0,0,[(.002,.036,.05,.046),(.031,.080,.085,.026),(.085,.115,.107,.01),
-              (.15,.126,.118),(.202,.12,.109),(.251,.091,.087),(.27,.045,.04)],skin,30)
+    # V8 Sculpted Soft Anime Head (refined jawline, warm ears, expressive brows & distinct natural hairstyles!)
+    loft(0,0,[(.004,.032,.046,.042),(.032,.072,.080,.024),(.085,.108,.104,.009),
+              (.15,.122,.116),(.202,.118,.108),(.251,.090,.086),(.27,.044,.039)],skin,32)
     for s in (-1,1):
-        oval((s*.12,.111,0),(.025,.039,.021),skin,14,10)
-        oval((s*.127,.108,.016),(.012,.022,.007),blush,10,8)
-        line((s*.018,.164,.119),(s*.075,.171,.094),.007,hair,.004,n=10)
+        oval((s*.116,.110,0),(.023,.037,.020),skin,14,10)
+        oval((s*.122,.107,.015),(.011,.020,.007),blush,10,8)
+        line((s*.018,.163,.117),(s*.074,.170,.092),.0065,hair,.0035,n=10)
         if kind in ('Tea','Rose'):
-            oval((s*.127,.072,.013),(.01,.015,.01),gold,10,8)
+            oval((s*.123,.072,.013),(.01,.015,.01),gold,10,8)
         if kind=='Chef':
-            line((s*.071,.107,.098),(s*.086,.1,.086),.0028,blush)
-            line((s*.067,.099,.1),(s*.082,.09,.087),.0026,blush)
-    oval((0,.096,.120),(.0135,.018,.012),skin,12,8)
-    line((-.027,.061,.115),(0,.056,.120),.0028,'8d463b')
-    line((.027,.061,.115),(0,.056,.120),.0028,'8d463b')
-    oval((0,.188,-.031),(.138,.116,.116),hair,24,12)
+            line((s*.069,.107,.096),(s*.084,.10,.084),.0028,blush)
+            line((s*.065,.099,.098),(s*.080,.09,.085),.0026,blush)
+    oval((0,.095,.118),(.0125,.0165,.011),skin,12,8)
+    line((-.025,.060,.113),(0,.055,.118),.0028,'8d463b')
+    line((.025,.060,.113),(0,.055,.118),.0028,'8d463b')
+    # Full smooth base hair crown + natural nape coverage
+    oval((0,.190,-.026),(.134,.114,.118),hair,26,14)
+    oval((0,.122,-.076),(.106,.078,.066),hair,20,10)
+    # Soft cheek-framing side locks
     for s in (-1,1):
-        line((s*.109,.218,.048),(s*.112,.103,.056),.037,hair,.009,n=10)
+        line((s*.104,.212,.046),(s*.108,.098,.054),.034,hair,.008,n=10)
     if kind=='Chef':
-        loft(0,-.005,[(.183,.14,.139),(.208,.144,.143),(.261,.129,.132),(.3,.082,.084),(.309,.046,.044)],ivory,28)
-        loft(0,-.005,[(.191,.142,.141),(.201,.144,.144)],red,28)
+        loft(0,-.005,[(.183,.138,.137),(.208,.142,.141),(.261,.127,.130),(.3,.080,.082),(.309,.045,.043)],ivory,28)
+        loft(0,-.005,[(.191,.140,.139),(.201,.142,.142)],red,28)
         for s in (-1,1):
-            line((0,.21,-.132),(s*.077,.115,-.169),.031,ivory,.013,n=10)
-            line((s*.005,.078,.12),(s*.047,.065,.11),.007,hair,.003,n=10)
+            line((0,.21,-.130),(s*.075,.115,-.166),.030,ivory,.012,n=10)
+            line((s*.005,.078,.118),(s*.046,.065,.108),.007,hair,.003,n=10)
     else:
-        for j in range(10):
-            u=(j-4.5)/4.5
-            line((u*.100,.236,.07-.042*u*u),(u*.124+.014,.180-.024*sin(j*4)**2,.133-.053*u*u),.036,hair,.004,n=10)
+        # Soft directional anime bangs arching smoothly across forehead!
+        for j in range(11):
+            u=(j-5.0)/5.0
+            sweep = 0.016 if kind in ('Blue','Buyer') else 0.008
+            drop = .174 - .022*(1.0 - u*u) - .014*sin(j*2.3)**2
+            line((u*.096,.234,.068-.040*u*u),(u*.116+sweep,drop,.126-.050*u*u),.032,hair,.004,n=10)
         if kind in ('Tea','Rose'):
-            oval((0,.271,-.096),(.09,.087,.088),hair,16,10)
-            line((-.1,.258,-.1),(.134,.326,-.092),.005,gold,n=8)
-            oval((.118,.32,-.09),(.019,.019,.02),trim,12,8)
+            # Elegant layered high bun + ornamental hairpin + sakura blossom + long cheek locks!
+            for s in (-1,1):
+                line((s*.104,.168,.044),(s*.100,.042,.048),.026,hair,.007,n=10)
+            oval((0,.268,-.094),(.086,.084,.086),hair,18,12)
+            line((-.098,.256,-.098),(.132,.324,-.090),.005,gold,n=8)
+            oval((.116,.318,-.088),(.019,.019,.02),trim,12,8)
             for j in range(5):
                 a=tau*j/5
-                oval((.102+.018*cos(a),.204+.018*sin(a),.089),(.014,.014,.008),ivory,10,6)
-            oval((.102,.204,.1),(.009,.009,.008),gold,10,6)
+                oval((.100+.018*cos(a),.202+.018*sin(a),.088),(.014,.014,.008),ivory,10,6)
+            oval((.100,.202,.099),(.009,.009,.008),gold,10,6)
+        elif kind=='Vendor':
+            # Konoha merchant headband (hachimaki) + short windswept top hair + trailing cloth ties!
+            oval((0,.216,-.004),(.134,.082,.122),hair,24,12)
+            for j in range(6):
+                u=(j-2.5)/2.5
+                line((u*.055,.248,.010),(u*.078+.024,.274-.012*abs(u),-.035),.034,hair,.005,n=10)
+            loft(0,-.003,[(.180,.143,.138),(.196,.144,.142),(.218,.141,.141)],trim,26)
+            for s in (-1,1):
+                line((0,.204,-.138),(s*.042,.088,-.165),.017,trim,.020,n=10)
         else:
-            oval((0,.211,0),(.136,.086,.125),hair,24,12)
+            # Blue & Buyer: Natural sleek Konoha townsman layered anime hair (ZERO symmetrical devil-horn spikes!)
+            oval((0,.214,-.004),(.134,.084,.124),hair,26,12)
             for j in range(7):
-                line(((j-3.0)*.032,.239,-.024),((j-3.0)*.052+.022,.288+.032*cos(j*3),-.054),.044,hair,.004,n=10)
-            if kind=='Vendor':
-                loft(0,-.003,[(.18,.147,.142),(.195,.147,.146),(.218,.145,.145)],trim,24)
-                line((0,.205,-.143),(-.081,.078,-.16),.019,trim,.024,n=10)
-        if kind in ('Buyer','Blue'):
-            loft(0,0,[(.014,.097,.087),(.048,.118,.1),(.054,.1,.088)],trim,22)
+                u=(j-3.0)/3.0
+                sw = 0.026 if kind=='Blue' else -0.022
+                line((u*.062,.242,.015),(u*.088+sw,.248-.018*abs(u),-.052),.036,hair,.006,n=10)
+            # Tapered layered back-nape strands
+            for j in range(5):
+                u=(j-2.0)/2.0
+                line((u*.062,.145,-.098),(u*.072,.058,-.112),.028,hair,.006,n=10)
     finish(kind+'Head',(x,1.327,0))
-    # Upper sleeves point along local +Y from shoulder.
-    loft(0,0,[(-.052,.036,.04),(0,.087,.082),(.09,.079,.077),(.232,.071,.071),(.246,.068,.069)],cloth,24)
-    line((0,.207,0),(0,.232,0),.074,trim,n=24)
-    line((0,.201,0),(0,.208,0),.075,gold,n=24)
+    # Upper sleeves point along local +Y from shoulder (slimmer natural drape!).
+    loft(0,0,[(-.048,.034,.038),(0,.080,.076),(.09,.074,.072),(.232,.068,.068),(.246,.065,.066)],cloth,24)
+    line((0,.207,0),(0,.232,0),.071,trim,n=24)
+    line((0,.201,0),(0,.208,0),.072,gold,n=24)
     finish(kind+'Sleeve',(x-.205,.985,0))
 
 
@@ -221,16 +250,16 @@ for idx,spec in enumerate([
     ('Vendor','74844b','443a63','533930'),('Buyer','a6653d','334766','202439')]):
     character(idx,*spec)
 
-# Expressive Genshin-style anime eyes: luminous sclera, warm iris ring, dark pupil, double catchlight & curved lash!
+# V8 Expressive Genshin-style anime eyes: clean luminous sclera, sapphire-violet iris gradient, dark pupil, double catchlight & winged curved lash!
 for s in (-1,1):
-    oval((s*.048,0,.109),(.027,.0175,.011),'fff8ee',16,10)
-    oval((s*.046,-.001,.1175),(.0145,.016,.0065),'3e324a',14,8)
-    oval((s*.046,-.003,.1195),(.0115,.011,.0055),'5d6c8e',12,8)
-    oval((s*.046,0,.1215),(.0072,.0085,.004),ink,10,6)
-    oval((s*.045-.0045,.0058,.1255),(.0042,.0042,.0022),'ffffff',10,6)
-    oval((s*.046+.0042,-.0055,.1248),(.0024,.0024,.0018),'ffe8c6',8,6)
-    line((s*.022,.012,.119),(s*.049,.0185,.114),.0042,ink,n=10)
-    line((s*.049,.0185,.114),(s*.079,.0145,.103),.0038,ink,.0025,n=10)
+    oval((s*.048,-.003,.107),(.0285,.0185,.011),'fffaf2',16,10)
+    oval((s*.046,-.004,.1155),(.0155,.0168,.0065),'2d2842',14,8)
+    oval((s*.046,-.007,.1175),(.0120,.0115,.0055),'4d729e',12,8)
+    oval((s*.046,-.003,.1195),(.0075,.0088,.004),ink,10,6)
+    oval((s*.045-.0050,.0035,.1235),(.0046,.0046,.0022),'ffffff',10,6)
+    oval((s*.046+.0046,-.0080,.1228),(.0028,.0028,.0018),'fff0d0',8,6)
+    line((s*.020,.010,.117),(s*.049,.0175,.112),.0048,ink,n=10)
+    line((s*.049,.0175,.112),(s*.081,.0135,.101),.0044,ink,.0026,n=10)
 finish('Eyes',(0,1.45,0))
 oval((0,0,0),(.021,.0115,.0045),'9c443c',12,8)
 finish('Mouth',(.23,1.45,0))

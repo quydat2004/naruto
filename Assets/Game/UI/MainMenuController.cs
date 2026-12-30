@@ -199,9 +199,13 @@ namespace NarutoGame.UI
             dB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 60);
             dB.onClick.AddListener(() => { s.difficulty = (s.difficulty + 1) % 3; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
-            var mB = Btn(_subContent, "Mus", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Âm lượng Nhạc: {Mathf.RoundToInt(s.musicVolume * 100)}%  |  SFX: {Mathf.RoundToInt(s.sfxVolume * 100)}%", new Color(0.24f, 0.48f, 0.54f));
-            mB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -10);
-            mB.onClick.AddListener(() => { s.musicVolume = s.musicVolume >= 0.95f ? 0f : Mathf.Clamp01(s.musicVolume + 0.25f); s.sfxVolume = s.musicVolume; GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
+            var skill = Btn(_subContent, "SkillSound", new Vector2(.5f, .5f), new Vector2(310, 50), $"Chiêu thức: {Mathf.RoundToInt(s.skillVolume * 100)}%", new Color(.24f, .48f, .54f));
+            skill.GetComponent<RectTransform>().anchoredPosition = new Vector2(-165, -10);
+            skill.onClick.AddListener(() => { s.skillVolume = s.skillVolume >= .95f ? 0f : Mathf.Clamp01(s.skillVolume + .25f); GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
+
+            var sfx = Btn(_subContent, "Sfx", new Vector2(.5f, .5f), new Vector2(310, 50), $"Hiệu ứng: {Mathf.RoundToInt(s.sfxVolume * 100)}%", new Color(.24f, .48f, .54f));
+            sfx.GetComponent<RectTransform>().anchoredPosition = new Vector2(165, -10);
+            sfx.onClick.AddListener(() => { s.sfxVolume = s.sfxVolume >= .95f ? 0f : Mathf.Clamp01(s.sfxVolume + .25f); GameSaveSystem.ApplySettings(s); ShowSettingsPanel(); });
 
             var aB = Btn(_subContent, "Acc", new Vector2(0.5f, 0.5f), new Vector2(640, 50), $"Giảm rung/chớp: {(s.reduceShakeAndFlash ? "BẬT" : "TẮT")}", new Color(0.38f, 0.34f, 0.58f));
             aB.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -80);

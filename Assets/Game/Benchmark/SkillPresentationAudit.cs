@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using NarutoGame.Audio;
 using NarutoGame.Characters;
 using NarutoGame.Combat;
 using NarutoGame.Core;
+using NarutoGame.Enemies;
 using NarutoGame.Party;
 using NarutoGame.Player;
 using NarutoGame.Save;
@@ -88,6 +90,12 @@ namespace NarutoGame.Benchmark
             follow.menuPanoramaMode = false;
             if (VerticalSliceAnimeHUD.Instance != null) VerticalSliceAnimeHUD.Instance.hideHudForPortraitShot = true;
             foreach (var canvas in FindObjectsOfType<Canvas>()) canvas.enabled = false;
+            if (!world && Array.IndexOf(Environment.GetCommandLineArgs(), "-counterqa") >= 0)
+            {
+                yield return CheckCounters(player, party, camera);
+                Application.Quit(_errors == 0 ? 0 : 1);
+                yield break;
+            }
             if (!world && Array.IndexOf(Environment.GetCommandLineArgs(), "-duelframes") >= 0)
             {
                 yield return CaptureDuel(player, combat, camera, party.ActiveMember);
@@ -99,6 +107,27 @@ namespace NarutoGame.Benchmark
                 yield return CaptureActions(player, combat, camera, party.ActiveMember);
                 Application.Quit(_errors == 0 ? 0 : 1);
                 yield break;
+            }
+            var bank = GameAudioManager.Instance;
+            Record(bank && !bank.transform.Find("MusicSource") && bank.transform.Find("SkillSounds") &&
+                !Resources.Load<AudioClip>("Audio/BGM_KonohaPeace") && !Resources.Load<AudioClip>("Audio/BGM_BossBattle"),
+                "Skill channel present, no background music source or tracks");
+            if (bank)
+            {
+                var seen = new HashSet<AudioClip>();
+                foreach (HeroSignatureType hero in Enum.GetValues(typeof(HeroSignatureType)))
+                {
+                    var e = bank.SignatureSound(hero,false);
+                    var q = bank.SignatureSound(hero,true);
+                    Record(e && q && seen.Add(e) && seen.Add(q) && e.length > .15f && q.length > .15f,
+                        $"{hero} audio E={e?.name}, Q={q?.name}");
+                }
+                var roster = Resources.Load<CharacterRosterDatabase>("CharacterRosterDatabase");
+                Record(roster && roster.entries.TrueForAll(entry =>
+                {
+                    var sounds = bank.CounterSounds(CounterTechnique.Find(entry.characterId));
+                    return sounds.flight && sounds.contact && sounds.flight != sounds.contact;
+                }), "All sparring techniques have separate flight and contact audio");
             }
             var shader = Resources.Load<Shader>("SkillInk");
             Record(shader != null && shader.isSupported, "Ribbon shader supported");
@@ -159,6 +188,11 @@ namespace NarutoGame.Benchmark
                     // Let the teleport landing finish so it cannot interrupt the cast.
                     for (int i = 0; i < 24 || (i < 90 && player.mode != NinjaLocomotionMode.Grounded); ++i) yield return null;
                     Vector3 root = actor.position;
+                    int soundCount = bank.Releases;
+                    bool charged = false;
+                    int releases = 0;
+                    void Released(string id) => releases++;
+                    combat.OnSkillUsed += Released;
                     bool fired = ultimate ? combat.ExecuteUltimateJutsu(party, active) : combat.ExecuteSignatureSkill(active);
                     bool blocked = ultimate ? !combat.ExecuteUltimateJutsu(party, active) : !combat.ExecuteSignatureSkill(active);
                     int castSerial = active.heroController.ActionSerial;
@@ -166,8 +200,13 @@ namespace NarutoGame.Benchmark
                     float strike = ultimate ? (active.isHealer ? HeroSignatureVFX.HealTime : HeroSignatureVFX.SealTime)
                         : (active.isHealer ? HeroSignatureVFX.SlamTime : HeroSignatureVFX.ThrustTime);
                     int peak = 0;
+                    float peakLight = 0, peakWave = 0, waveRadius = 0;
                     float lowestAnkle = float.PositiveInfinity;
                     var animator = active.heroController.Animator;
+                    var leftHandBone = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                    var rightHandBone = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                    int held = 0;
+                    bool early = false;
                     Transform left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
                     Transform right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
                     int impactFrame = Mathf.CeilToInt(strike * 30);
@@ -181,7 +220,20 @@ namespace NarutoGame.Benchmark
                         camera.transform.LookAt(focus);
                         camera.fieldOfView = 46f;
                         yield return new WaitForEndOfFrame();
+                        if (f < impactFrame)
+                        {
+                            early |= releases != 0 || fx.ImpactAge >= 0 || bank.Releases != soundCount;
+                            charged |= bank.Charging;
+                            if (Vector3.Distance(leftHandBone.position, rightHandBone.position) < .2f) held++;
+                        }
+                        if (_offscreen && (f == 6 || f == 12))
+                            Capture(camera, $"{name}_Seal_{f}", portrait: fx);
                         peak = Mathf.Max(peak, fx.StrokeVertices);
+                        peakLight = Mathf.Max(peakLight, Shader.GetGlobalVector("_CastLight").w);
+                        Vector4 wave = Shader.GetGlobalVector("_CastWave");
+                        peakWave = Mathf.Max(peakWave,wave.w);
+                        waveRadius = Mathf.Max(waveRadius,wave.z);
+                        if (fx.ImpactAge < 0 && wave.w > .001f) early = true;
                         if (castSerial != active.heroController.ActionSerial)
                         {
                             castSerial = active.heroController.ActionSerial;
@@ -194,21 +246,61 @@ namespace NarutoGame.Benchmark
                             if (_offscreen) Capture(camera, $"{name}_{f:00}");
                             else ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{name}_{f:00}.png"));
                         }
+                        if (_offscreen && f == impactFrame + 8)
+                        {
+                            camera.transform.position = actor.position + heading * new Vector3(4, ultimate ? 7 : 4.6f, ultimate ? -9 : -6);
+                            camera.transform.LookAt(actor.position + actor.forward * HeroSignatureVFX.ImpactOffset + Vector3.up*.42f);
+                            Capture(camera, name + "_Wide");
+                            camera.transform.position = focus + heading * new Vector3(Mathf.Sin(az) * dist, ultimate ? 1.76f : 0.77f, Mathf.Cos(az) * dist);
+                            camera.transform.LookAt(focus);
+                        }
                         if (_video)
                         {
                             string label = $"frame_{frame++:0000}";
-                            if (_offscreen) Capture(camera, label, 1280, 720);
+                            if (_offscreen) Capture(camera, label, 1280, 720, fx);
                             else ScreenCapture.CaptureScreenshot(Path.Combine(_dir, label + ".png"));
                         }
                         yield return null;
                     }
+                    combat.OnSkillUsed -= Released;
+                    Record(charged == (!ultimate && !active.isHealer) && bank.Releases == soundCount + 1 && !bank.Charging,
+                        $"{name} timed charge={charged} and one release sound");
+                    Record(!early && releases == 1 && held >= 4, $"{name} seal frames={held}, early={early}, releases={releases}");
                     bool ok = fired && blocked && lowestAnkle > 0.06f && Mathf.Abs(cost - (ultimate ? 85 : 40)) < 0.01f &&
                         peak > 100 && fx.PoseFrames >= impactFrame && !fx.Casting && fx.StrokeVertices == 0 &&
                         Mathf.Abs(fx.ImpactAge - strike) <= 0.04f;
                     Record(ok, $"{name} chakra={cost:F0} cooldown={blocked} poseFrames={fx.PoseFrames} vertices={peak} impact={fx.ImpactAge:F3}s minAnkle={lowestAnkle:F3}m clean={!fx.Casting && fx.StrokeVertices == 0}");
+                    Record(peakLight > .9f && Shader.GetGlobalVector("_CastLight").w == 0,
+                        $"{name} cast lighting peaked at {peakLight:F2} and cleared");
+                    Record(peakWave > .96f && Mathf.Abs(waveRadius-fx.ImpactRadius) < .01f &&
+                        Shader.GetGlobalVector("_CastWave") == Vector4.zero,
+                        $"{name} wave reached {waveRadius:F2} m and cleared");
+                    if (!world && ultimate)
+                    {
+                        var clones = FindObjectsOfType<ShadowCloneTacticalAI>();
+                        bool marked = clones.Length == 3;
+                        var block = new MaterialPropertyBlock();
+                        foreach (var clone in clones)
+                        {
+                            clone.GetComponentInChildren<SkinnedMeshRenderer>().GetPropertyBlock(block);
+                            marked &= block.GetVector("_CloneWave").w == 1;
+                        }
+                        Record(marked, $"Summon wave on {clones.Length} clones");
+                        if (marked) yield return CheckCloneStrike(clones);
+                    }
                 }
             }
             var last = party.ActiveMember.signatureVfx;
+            party.ActiveMember.heroController.vfx?.ClearClones();
+            int beforeCancel = bank.Releases;
+            bool leaked = false;
+            last.Cast(true, () => leaked = true);
+            yield return new WaitForSeconds(.15f);
+            party.ActiveMember.heroController.PlayAction("Hit");
+            yield return new WaitForSeconds(HeroSignatureVFX.SealTime);
+            Record(bank.Releases == beforeCancel && !bank.Charging && !leaked && !last.Casting && last.ImpactAge < 0 && last.StrokeVertices == 0 &&
+                FindObjectsOfType<ShadowCloneTacticalAI>().Length == 0, "Interrupted seal cancels release and summon");
+            party.ActiveMember.heroController.PlayAction("Idle", 0);
             last.TriggerPrimarySkill();
             yield return null;
             last.TriggerSecondarySkill();
@@ -220,14 +312,53 @@ namespace NarutoGame.Benchmark
             Time.timeScale = 1f;
             player.TeleportTo(start);
             yield return null;
-            Record(!last.Casting && last.StrokeVertices == 0, "Clear on teleport");
+            Record(!last.Casting && last.StrokeVertices == 0 && Shader.GetGlobalVector("_CastLight").w == 0 &&
+                Shader.GetGlobalVector("_CastWave") == Vector4.zero,
+                "Clear strokes and cast lighting on teleport");
             _report.Add("Errors = " + _errors);
             File.WriteAllLines(Path.Combine(_dir, "skills.txt"), _report);
             Application.Quit(_errors == 0 ? 0 : 1);
         }
 
+        // Bring a real target into reach after the summoning burst has expired.
+        // The target must take no damage until a combo reaches its contact pose.
+        IEnumerator CheckCloneStrike(ShadowCloneTacticalAI[] clones)
+        {
+            var rival = FindObjectOfType<EnemyAIController>();
+            if (!rival) { Record(false, "Missing clone training target"); yield break; }
+            rival.detectRange = rival.moveSpeed = rival.attackRange = 0f;
+            var root = clones[0].transform;
+            rival.transform.position = root.position + root.forward * 1.28f;
+            var actors = Array.ConvertAll(clones, clone => clone.GetComponent<NarutoHeroController>());
+            float hp = rival.CurrentHp;
+            float firstContact = float.PositiveInfinity;
+            var end = new WaitForEndOfFrame();
+            bool traced = false;
+            for (int f=0; f<48; ++f)
+            {
+                yield return end;
+                foreach (var actor in actors)
+                {
+                    if (!actor || !actor.currentAction.StartsWith("Combo")) continue;
+                    int step = actor.currentAction == "Combo1" ? 1 : actor.currentAction == "Combo2" ? 2 : 3;
+                    // LateUpdate has already incremented actionElapsed on the first frame.
+                    firstContact = Mathf.Min(firstContact, Time.time + NarutoGame.Animation.ActionMotion.Contact(step));
+                    traced |= actor.Motion && actor.Motion.TrailVertices > 0;
+                }
+                if (rival.CurrentHp < hp)
+                {
+                    if (_offscreen) Capture(Camera.main, "CloneContact");
+                    break;
+                }
+                yield return null;
+            }
+            float lag = Time.time - firstContact;
+            Record(traced && rival.CurrentHp < hp && lag >= -.001f && lag < .04f,
+                $"Clone contact offset={lag:F3}s damage={hp-rival.CurrentHp:F0} trail={traced}");
+        }
+
         // Explicitly submit the camera in hidden players where the back buffer can be skipped.
-        void Capture(Camera camera, string label, int width = 1920, int height = 1080)
+        void Capture(Camera camera, string label, int width = 1920, int height = 1080, HeroSignatureVFX portrait = null)
         {
             var previous = RenderTexture.active;
             var destination = camera.targetTexture;
@@ -238,6 +369,14 @@ namespace NarutoGame.Benchmark
                 camera.targetTexture = target;
                 camera.Render();
                 RenderTexture.active = target;
+                if (portrait)
+                {
+                    GL.PushMatrix();
+                    GL.LoadPixelMatrix(0, width, height, 0);
+                    bool shown = portrait.DrawPortrait(width, height);
+                    GL.PopMatrix();
+                    if (label.Contains("_Seal_")) Record(shown, label + " live portrait");
+                }
                 pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
                 File.WriteAllBytes(Path.Combine(_dir, label + ".png"), pixels.EncodeToPNG());
             }

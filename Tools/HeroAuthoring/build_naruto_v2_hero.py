@@ -341,19 +341,19 @@ def build_sculpted_head(mat_face, collection):
             return loc.y
         return eval_head_surface_front_y(x, z)[0]
 
-    # --- B. Expressive Determined Shonen 3D Eyes (Matching Portrait_Naruto_HUD.png!) ---
+    # --- B. Expressive Determined Shonen 3D Eyes (V8 Genshin/Storm-Connections Proportions!) ---
     eye_objs = [head_obj]
     for side in (-1, 1):
-        eye_cx = side * 0.0305
+        eye_cx = side * 0.0308
         eye_cz = 1.482 + HEAD_Z_OFF
 
         def upper_lid_z(u_norm):
-            arch = math.sqrt(max(0.02, 1.0 - 0.90 * u_norm * u_norm))
-            return eye_cz + 0.0094 * arch + u_norm * 0.0022
+            arch = math.sqrt(max(0.02, 1.0 - 0.88 * u_norm * u_norm))
+            return eye_cz + 0.0104 * arch + u_norm * 0.0026
 
         def lower_lid_z(u_norm):
-            arch = math.sqrt(max(0.02, 1.0 - 0.90 * u_norm * u_norm))
-            return eye_cz - 0.0080 * arch + u_norm * 0.0014
+            arch = math.sqrt(max(0.02, 1.0 - 0.88 * u_norm * u_norm))
+            return eye_cz - 0.0086 * arch + u_norm * 0.0015
 
         # Sclera bowl
         bm_s = bmesh.new()
@@ -361,7 +361,7 @@ def build_sculpted_head(mat_face, collection):
             for ic in range(15):
                 u_side = ic / 14.0 * 2.0 - 1.0
                 v01 = ir / 7.0
-                x = eye_cx + side * u_side * 0.0174
+                x = eye_cx + side * u_side * 0.0185
                 z = lerp(lower_lid_z(u_side), upper_lid_z(u_side), v01)
                 y = exact_face_y(x, z) - 0.00060
                 bm_s.verts.new(Vector((x, y, z)))
@@ -375,17 +375,17 @@ def build_sculpted_head(mat_face, collection):
                 if f.normal.y > 0: f.normal_flip()
                 for l in f.loops:
                     co = l.vert.co
-                    su = clamp((co.x - eye_cx) / 0.036 + 0.5, 0.0, 1.0)
-                    sv = clamp((co.z - eye_cz) / 0.020 + 0.5, 0.0, 1.0)
+                    su = clamp((co.x - eye_cx) / 0.038 + 0.5, 0.0, 1.0)
+                    sv = clamp((co.z - eye_cz) / 0.022 + 0.5, 0.0, 1.0)
                     l[uv_s].uv = (lerp(0.02, 0.25, su), lerp(0.02, 0.25, sv))
         eye_objs.append(make_obj_from_bm(f"Sclera_{side}", bm_s, mat_face, collection))
 
         # Vivid Sapphire Anime Iris (seated slightly higher under upper lash for heroic shonen confidence!)
         bm_i = bmesh.new()
         RINGS, SEGS = 6, 28
-        icx = eye_cx - side * 0.0008
+        icx = eye_cx - side * 0.0007
         icz = eye_cz + 0.0016
-        ir_rx, ir_rz = 0.0096, 0.0102
+        ir_rx, ir_rz = 0.0105, 0.0112
         y_center_surf = exact_face_y(icx, icz)
         center_v = bm_i.verts.new(Vector((icx, y_center_surf - 0.00125, icz)))
         ring_verts = []
@@ -397,8 +397,8 @@ def build_sculpted_head(mat_face, collection):
                 rx = math.cos(a) * ir_rx * rf
                 rz = math.sin(a) * ir_rz * rf
                 x = icx + rx
-                u_s = clamp(side * (x - eye_cx) / 0.0174, -0.96, 0.96)
-                z = clamp(icz + rz, lower_lid_z(u_s) + 0.0002, upper_lid_z(u_s) + 0.0005)
+                u_s = clamp(side * (x - eye_cx) / 0.0185, -0.96, 0.96)
+                z = clamp(icz + rz, lower_lid_z(u_s) + 0.0002, upper_lid_z(u_s) + 0.0006)
                 y = exact_face_y(x, z) - 0.00125
                 rv.append((bm_i.verts.new(Vector((x, y, z))), rx / ir_rx, (z - icz) / ir_rz))
             ring_verts.append(rv)
@@ -431,15 +431,15 @@ def build_sculpted_head(mat_face, collection):
         prev_pair = None
         for k in range(19):
             t = k / 18.0
-            u_e = lerp(-1.02, 1.16, t)
-            x = eye_cx + side * u_e * 0.0174
+            u_e = lerp(-1.04, 1.18, t)
+            x = eye_cx + side * u_e * 0.0185
             u_cl = clamp(u_e, -0.99, 0.99)
-            z_bot = upper_lid_z(u_cl) - 0.0005 + (0.0016 * max(0.0, u_e - 0.88))
-            thick = lerp(0.0018, 0.0044, math.sin(clamp(t, 0.0, 1.0) * PI)) + (0.0015 if 0.66 < t < 0.94 else 0.0)
+            z_bot = upper_lid_z(u_cl) - 0.0005 + (0.0020 * max(0.0, u_e - 0.86))
+            thick = lerp(0.0022, 0.0052, math.sin(clamp(t, 0.0, 1.0) * PI)) + (0.0018 if 0.64 < t < 0.94 else 0.0)
             if t > 0.94:
-                thick *= lerp(1.0, 0.24, (t - 0.94) / 0.06)
-            y_b = exact_face_y(x, z_bot) - 0.00190
-            y_t = exact_face_y(x, z_bot + thick) - 0.00200
+                thick *= lerp(1.0, 0.22, (t - 0.94) / 0.06)
+            y_b = exact_face_y(x, z_bot) - 0.00195
+            y_t = exact_face_y(x, z_bot + thick) - 0.00208
             vb = bm_l.verts.new(Vector((x, y_b, z_bot)))
             vt = bm_l.verts.new(Vector((x, y_t, z_bot + thick)))
             if prev_pair is not None:
@@ -450,11 +450,11 @@ def build_sculpted_head(mat_face, collection):
         prev_lo = None
         for k in range(11):
             t = k / 10.0
-            u_e = lerp(-0.20, 0.92, t)
-            x = eye_cx + side * u_e * 0.0174
+            u_e = lerp(-0.15, 0.96, t)
+            x = eye_cx + side * u_e * 0.0185
             z_lo = lower_lid_z(clamp(u_e, -0.95, 0.95)) - 0.0005
-            th_lo = lerp(0.0005, 0.0011, math.sin(t * PI))
-            y_lo = exact_face_y(x, z_lo) - 0.00165
+            th_lo = lerp(0.0006, 0.0013, math.sin(t * PI))
+            y_lo = exact_face_y(x, z_lo) - 0.00170
             vb = bm_l.verts.new(Vector((x, y_lo, z_lo)))
             vt = bm_l.verts.new(Vector((x, y_lo, z_lo + th_lo)))
             if prev_lo is not None:
@@ -472,12 +472,12 @@ def build_sculpted_head(mat_face, collection):
         prev_pair = None
         for k in range(15):
             t = k / 14.0
-            x = eye_cx + side * lerp(-0.0172, 0.0225, t)
-            z_b = eye_cz + 0.0130 + math.sin(t * PI) * 0.0022 + (t - 0.35) * 0.0054
-            taper_env = math.sin(clamp(t, 0.02, 0.98) * PI) ** 0.48
-            thick = lerp(0.0040, 0.0010, t ** 1.10) * taper_env + 0.0006
-            y_b = exact_face_y(x, z_b) - 0.00145
-            y_t = exact_face_y(x, z_b + thick) - 0.00150
+            x = eye_cx + side * lerp(-0.0178, 0.0235, t)
+            z_b = eye_cz + 0.0142 + math.sin(t * PI) * 0.0024 + (t - 0.35) * 0.0052
+            taper_env = math.sin(clamp(t, 0.02, 0.98) * PI) ** 0.45
+            thick = lerp(0.0046, 0.0012, t ** 1.08) * taper_env + 0.0007
+            y_b = exact_face_y(x, z_b) - 0.00150
+            y_t = exact_face_y(x, z_b + thick) - 0.00155
             vb = bm_b.verts.new(Vector((x, y_b, z_b)))
             vt = bm_b.verts.new(Vector((x, y_t, z_b + thick)))
             if prev_pair is not None:
@@ -676,6 +676,13 @@ def build_layered_anime_hair(mat_hair, collection):
             Vector((side * 0.068, -0.098, 1.576)),
             Vector((side * 0.064, -0.094, 1.556)),
         ], (0.026, 0.011), (0.008, 0.003))
+        # Soft wispy inner cheekbone-framing lock for refined Genshin portrait silhouette!
+        add_anime_hair_blade(bm, uv_layer, [
+            Vector((side * 0.062, -0.064, 1.530)),
+            Vector((side * 0.074, -0.072, 1.494)),
+            Vector((side * 0.070, -0.066, 1.458)),
+            Vector((side * 0.058, -0.056, 1.434 + asym * 0.6)),
+        ], (0.016, 0.006), (0.006, 0.0025))
 
     # Crisp short asymmetric front forehead spikes stopping cleanly ABOVE steel plate (z >= 1.566!)
     for (x0, x1, x2, x3, z_tip, w_base) in [
@@ -1549,22 +1556,23 @@ def build_outfit_accessories(mat_cloth, collection, jacket_obj=None):
     _add_vg_weights(pl_o, ["Head" for _ in pl_o.data.vertices])
     parts.append(pl_o)
 
-    # Solid 3D Tapered Flowing Headband Ribbon Tails (gentle S-wave drape & thickness — ZERO flat paper triangles!)
+    # Solid 3D Tapered Flowing Headband Ribbon Tails (gracefully trailing backward behind nape — ZERO sideways needle!)
     for side, sk in ((1, "L"), (-1, "R")):
         bm_t = bmesh.new()
         prev_ring = None
-        for k in range(10):
-            t = k / 9.0
-            x = side * (0.015 + t * 0.088 + math.sin(t * PI * 1.4) * 0.014)
-            y = 0.104 + t * 0.098 + math.sin(t * PI) * 0.022
-            z = (1.530 + HEAD_Z_OFF) - t * 0.132 - t * t * 0.018
-            hw = lerp(0.014, 0.022, math.sin(t * PI * 0.72)) * (1.0 - 0.55 * max(0.0, t - 0.75) / 0.25)
-            th = 0.0024
+        for k in range(11):
+            t = k / 10.0
+            x = side * (0.014 + t * 0.046 + math.sin(t * PI * 1.2) * 0.010)
+            y = 0.106 + t * 0.118 + math.sin(t * PI) * 0.020
+            z = (1.528 + HEAD_Z_OFF) - t * 0.145 - t * t * 0.020
+            hw = lerp(0.012, 0.020, math.sin(t * PI * 0.72)) * (1.0 - 0.58 * max(0.0, t - 0.72) / 0.28)
+            th = 0.0028
+            # Flat cloth ribbon facing cleanly backward (broad in X, thin in Y/Z) with gentle drape!
             ring = [
-                bm_t.verts.new(Vector((x - hw * 0.45, y - th, z - hw))),
-                bm_t.verts.new(Vector((x + hw * 0.45, y - th, z + hw))),
-                bm_t.verts.new(Vector((x + hw * 0.45, y + th, z + hw))),
-                bm_t.verts.new(Vector((x - hw * 0.45, y + th, z - hw))),
+                bm_t.verts.new(Vector((x - hw, y - th, z - th * 0.6))),
+                bm_t.verts.new(Vector((x + hw, y - th, z + th * 0.6))),
+                bm_t.verts.new(Vector((x + hw, y + th, z + th * 0.6))),
+                bm_t.verts.new(Vector((x - hw, y + th, z - th * 0.6))),
             ]
             if prev_ring is not None:
                 for q in range(4):

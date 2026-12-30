@@ -155,7 +155,7 @@ namespace NarutoGame.Benchmark
             settings.reduceShakeAndFlash = true;
             GameSaveSystem.ApplySettings(settings, saveToDisk: true);
             bool settingsFileExists = File.Exists(GameSaveSystem.GetSettingsPath());
-            string activeBgm = audio != null ? audio.ActiveMusicTheme : "";
+            bool skillAudio = audio && audio.SignatureSound(NarutoGame.Characters.HeroSignatureType.NarutoRasenganClone, false);
 
             var sb = new StringBuilder();
             sb.AppendLine("{");
@@ -171,7 +171,7 @@ namespace NarutoGame.Benchmark
             sb.AppendLine($"  \"corruptBackupRecoveryOk\": {(loadRecovered && stateRestoredExact ? "true" : "false")},");
             sb.AppendLine($"  \"defeatAndRespawnOk\": {(defeatedDetected && respawnedFullHp ? "true" : "false")},");
             sb.AppendLine($"  \"settingsSavedOk\": {(settingsFileExists ? "true" : "false")},");
-            sb.AppendLine($"  \"activeProceduralBgm\": \"{activeBgm}\",");
+            sb.AppendLine($"  \"skillAudioLoaded\": {(skillAudio ? "true" : "false")},");
             sb.AppendLine($"  \"errorCount\": {_errors.Count},");
             sb.AppendLine($"  \"warningCount\": {_warnings.Count}");
             sb.AppendLine("}");

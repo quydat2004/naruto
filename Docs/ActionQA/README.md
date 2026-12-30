@@ -1,5 +1,7 @@
 # Chuyển động nhân vật trong bản sáu làng
 
+**[Xem bản cập nhật thể thuật mới nhất](../CombatQA/index.html)**. Video và số đo dưới đây ghi lại lần chỉnh chuyển động trước đó.
+
 [Mở trình so sánh](index.html) hoặc xem [video mới](After.mp4) và [video cũ](Before.mp4). Mỗi video dài 9 giây, 960 × 540, 30 khung hình/giây, không có âm thanh. Chọn một động tác để xem lặp hoặc dùng nút −1 và +1 để xem từng khung.
 
 ## Thử trong game

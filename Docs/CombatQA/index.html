@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhịp giao chiến · Sáu làng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1900px;padding:clamp(14px,3vw,48px);font:16px/1.5 system-ui,sans-serif;color:#f3f5fa;background:#0c1722}
+header,nav,footer,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+header{justify-content:space-between}
+small{display:block;font-size:12px;letter-spacing:.15em;color:#8bd8de}
+h1{font-size:clamp(22px,2.5vw,42px);margin:0}
+button,select,a{color:inherit;font:inherit}
+button,select{padding:.4em .9em;background:#172d3d;border:1px solid #38556c;border-radius:6px;cursor:pointer}
+button[aria-pressed=true],#play{color:#11202c;background:#ffcf83;border-color:#ffcf83}
+button:hover,select:hover{border-color:#ffcf83}
+nav{margin:24px 0 10px}
+#cue{margin:0 0 16px;color:#ffdc9f}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;min-width:0}
+video,img{display:block;aspect-ratio:16/9;width:100%;border-radius:8px;background:#060b11}
+figcaption{justify-content:space-between;margin-top:.5em}
+footer{margin:20px 0}
+input{flex:1;min-width:9rem;accent-color:#ffcf83}
+output{font-variant-numeric:tabular-nums}
+a{color:#9bdef4;text-underline-offset:3px}
+p{color:#c2d1de;max-width:900px}
+aside{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+aside a{text-decoration:none}aside img{margin-bottom:6px}
+@media(max-width:800px){main,aside{grid-template-columns:1fr}button,select{font-size:14px}}
+</style>
+<header>
+ <h1><small>LÀNG LÁ　/　WIN64</small>Nhịp giao chiến</h1>
+ <div><button id="action">Thể thuật</button> <button id="duel">Đối đầu</button></div>
+</header>
+<nav aria-label="Xem lặp theo động tác"></nav>
+<p id="cue" aria-live="polite"></p>
+<main>
+ <figure><video muted playsinline preload="auto"></video><figcaption>Trước nâng cấp <a>Tải video</a></figcaption></figure>
+ <figure><video muted playsinline preload="auto"></video><figcaption><strong>Bản mới</strong> <a>Tải video</a></figcaption></figure>
+</main>
+<footer>
+ <button id="play">Phát</button>
+ <button id="prev" aria-label="Lùi một khung">−1</button>
+ <button id="next" aria-label="Tiến một khung">+1</button>
+ <input type="range" min="0" max="269" value="0" aria-label="Khung hình">
+ <output>1 / 270</output>
+ <select aria-label="Tốc độ"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option></select>
+</footer>
+<p>Chọn động tác để xem lặp. Dùng −1 và +1 để xem từng khung. Mỗi cặp video dùng cùng chuỗi lệnh và góc quay cố định để so sánh. Tốc độ ghi là 30 khung hình/giây, độc lập với tốc độ thực khi chơi.</p>
+<aside>
+ <a href="Lock.png"><img src="Lock.png" alt="">Khóa mục tiêu và hồi chiêu</a>
+ <a href="Danger.png"><img src="Danger.png" alt="">Vùng nguy hiểm trước khi nổ</a>
+ <a href="Counter.png"><img src="Counter.png" alt="">Đá phản kích sau khi né</a>
+</aside>
+<p>Đỡ bằng <strong>T</strong> hoặc <strong>Ctrl trái</strong>, hoặc né bằng <strong>C</strong> ngay khi đòn tới. Khi thấy tín hiệu vàng, nhấn <strong>K</strong> trong 1,15 giây để đá phản kích một lần, không tốn thể lực. Hai ảnh cảnh báo và phản kích được chụp trong bài thử bổ sung sau video.</p>
+<p><a href="actions.txt">Kiểm thử thể thuật</a> · <a href="duel.txt">Kiểm thử đối đầu</a> · <a href="../SkillQA/index.html">Xem Rasengan và Ảnh Phân Thân</a></p>
+<script>
+const $=s=>document.querySelector(s), pair=[...document.querySelectorAll('video')];
+const [before,after]=pair, slider=$('input'), play=$('#play'), nav=$('nav');
+const sets={
+ Action:[
+  ['Liên hoàn',0,45,'J × 3　Theo dõi vai và hông khi đổi tay. Vệt xanh bám theo nắm đấm.'],
+  ['Đá quét',53,81,'K　Chân trái làm trụ. Vệt vàng theo gót phải quét ngang.'],
+  ['Kunai',82,106,'R　Xem lúc dao rời khỏi tay và chuyển sang bay tự do.'],
+  ['Phòng thủ',106,134,'Giữ T　Khiên xanh hiện dần trước hai cẳng tay.'],
+  ['Lướt',177,196,'C　Các vệt sáng xoắn theo hướng di chuyển rồi tan dần.'],
+  ['Nhảy',196,270,'Space　Quan sát cách thu chân, bật nhảy lần hai và tiếp đất.']
+ ],
+ Duel:[
+  ['Di chuyển',0,81,'Tab rồi giữ T　Quan sát bàn chân khi nhân vật bước ngang và vẫn hướng về đối thủ.'],
+  ['Đỡ thường',82,118,'Giữ T từ sớm　Khiên lùi lại lúc trúng đòn. Nhân vật vẫn mất một phần máu.'],
+  ['Đỡ chuẩn',140,180,'Nhấn T lúc ba vệt đỏ hội tụ　Sóng vàng đánh dấu thời điểm mở phản kích.'],
+  ['Trúng đòn',202,231,'Buông T　Đối chiếu tư thế và độ giật của thân người khi trúng đòn trực tiếp.'],
+  ['Đánh trả',232,270,'J × 3　Xem ba lần chạm mục tiêu ở cự ly gần.']
+ ]
+};
+let lo=0,hi=270,playing=false;
+function mark(i){ slider.value=i; $('output').value=(i+1)+' / 270' }
+function seek(i){ for(const v of pair)v.currentTime=(i+.05)/30;mark(i) }
+function pause(){playing=false;play.textContent='Phát';pair.forEach(v=>v.pause())}
+function run(){
+ playing=true;play.textContent='Tạm dừng';
+ for(const v of pair){
+  v.playbackRate=Number($('select').value);
+  v.play().catch(e=>{if(e.name!=='AbortError')pause()});
+ }
+}
+function choose(button,a,b){
+ lo=a;hi=b;
+ $('#cue').textContent=button.hint;
+ for(const item of nav.children)item.setAttribute('aria-pressed',item===button);
+}
+function load(set){
+ pause();mark(0);
+ $('#action').setAttribute('aria-pressed',set==='Action');
+ $('#duel').setAttribute('aria-pressed',set==='Duel');
+ pair.forEach((v,i)=>{
+  const path=(i?'After_':'Before_')+set+'.mp4';
+  v.src=path;v.parentElement.querySelector('a').href=path;
+ });
+ nav.replaceChildren();
+ const intro=set==='Action'?'Quan sát tầm tay, chân trụ và quỹ đạo vệt sáng.':'So sánh đỡ sớm, đỡ đúng lúc và nhận đòn trực tiếp.';
+ for(const [title,a,b,hint] of [['Toàn bộ',0,270,intro],...sets[set]]){
+  const button=document.createElement('button');
+  button.hint=hint;
+  button.textContent=title;
+  button.onclick=()=>{choose(button,a,b);seek(a);run()};
+  nav.append(button);
+ }
+ choose(nav.firstChild,0,270);
+}
+$('#action').onclick=()=>load('Action');
+$('#duel').onclick=()=>load('Duel');
+play.onclick=()=>playing?pause():run();
+slider.oninput=()=>{pause();choose(nav.firstChild,0,270);seek(+slider.value)};
+$('select').onchange=e=>pair.forEach(v=>v.playbackRate=Number(e.target.value));
+for(const [key,dir] of [['#prev',-1],['#next',1]]){
+ $(key).onclick=()=>{pause();seek(Math.max(lo,Math.min(hi-1,+slider.value+dir)))};
+}
+function tick(){
+ if(playing && after.readyState>=2 && !after.seeking){
+  const frame=Math.floor(after.currentTime*30);
+  if(frame>=hi || after.ended){seek(lo);run()}
+  else{
+   mark(frame);
+   if(!before.seeking && Math.abs(before.currentTime-after.currentTime)>.045)before.currentTime=after.currentTime;
+  }
+ }
+ requestAnimationFrame(tick);
+}
+load('Action');tick();
+</script>
+</html>

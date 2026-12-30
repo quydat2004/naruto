@@ -30,6 +30,7 @@ namespace NarutoGame.Characters
         Transform _rasenganOuterHalo;
         Transform _rasenganGroundVortex;
         Transform _guardBarrierRoot;
+        internal Transform GuardPlane => _guardBarrierRoot;
         Light _rasenganLight;
         readonly List<GameObject> _activeClones = new List<GameObject>();
         readonly Vector3[] _summonPoints = new Vector3[3];
@@ -240,8 +241,8 @@ namespace NarutoGame.Characters
             _rasenganLight = lightGo.AddComponent<Light>();
             _rasenganLight.type = LightType.Point;
             _rasenganLight.color = new Color(0.14f, 0.72f, 1.0f, 1f);
-            _rasenganLight.range = 8.5f;
-            _rasenganLight.intensity = 4.2f;
+            _rasenganLight.range = 2.6f;
+            _rasenganLight.intensity = .32f;
             _rasenganLight.shadows = LightShadows.None;
 
             _rasenganRoot.gameObject.SetActive(false);
@@ -262,7 +263,7 @@ namespace NarutoGame.Characters
 
             float charge = Mathf.Clamp01((normalizedTime - 0.08f) / 0.34f);
             float thrustBoost = Mathf.Sin(Mathf.Clamp01((normalizedTime - 0.44f) / 0.44f) * Mathf.PI);
-            float s = Mathf.Lerp(0.45f, 1.12f, Mathf.Pow(charge, 0.65f)) + thrustBoost * 0.24f;
+            float s = Mathf.Lerp(0.45f, 1.32f, Mathf.Pow(charge, 0.65f)) + thrustBoost * 0.32f;
             _rasenganRoot.localScale = Vector3.one * s;
 
             FollowRasenganHand();
@@ -285,7 +286,7 @@ namespace NarutoGame.Characters
             }
 
             if (_rasenganLight != null)
-                _rasenganLight.intensity = 1.25f + 0.32f * Mathf.Sin(t * 1.1f);
+                _rasenganLight.intensity = .23f + .08f * Mathf.Sin(t * 1.1f);
 
             _rasenganSparkTimer -= Time.deltaTime;
             if (_rasenganSparkTimer <= 0f && AnimeVFXLibrary.Instance != null)
@@ -341,7 +342,6 @@ namespace NarutoGame.Characters
             float[] yaws = { 16f, -16f, 4f };
             string[] combos = { "Combo1", "Combo2", "Combo3" };
 
-            GameAudioManager.Instance?.PlaySfx("smoke_pop", 0.07f);
             var signature = GetComponent<HeroSignatureVFX>();
 
             for (int i = 0; i < offsets.Length; i++)
@@ -386,8 +386,7 @@ namespace NarutoGame.Characters
                 var cctrl = clone.GetComponent<NarutoHeroController>();
                 if (cctrl != null)
                 {
-                    cctrl.isClone = true;
-                    cctrl.PlayAction("Idle", 0.02f, skipDefaultVfx: true);
+                    cctrl.SummonClone(duration, i * .032f);
                 }
 
                 // Attach Tactical Shadow Clone AI -> sprints toward nearby enemy, flanks & deals bonus strikes!
@@ -652,32 +651,59 @@ namespace NarutoGame.Characters
         NarutoHeroController _hero;
         ShinobiAnimationRigController _rig;
         EnemyAIController _target;
-        float _attackTimer = 0.28f;
+        float _attackTimer;
+        float _spawned, _contactAt, _nextSearch;
+        int _strikeSerial;
         bool _isRunning;
 
         void Start()
         {
             _hero = GetComponent<NarutoHeroController>();
             _rig = GetComponent<ShinobiAnimationRigController>();
+            _spawned = Time.time;
+            _attackTimer = assignedStrike == "Combo1" ? .23f : assignedStrike == "Combo2" ? .32f : .41f;
             FindNearestEnemy();
+        }
+
+        // Settle into a low guard as the smoke rolls past, then hand off to locomotion.
+        void OnAnimatorIK(int layer)
+        {
+            if (layer != 0 || !_hero || _hero.currentAction != "Idle") return;
+            float w = Mathf.SmoothStep(1, 0, (Time.time - _spawned - .12f) / .35f);
+            if (w <= 0) return;
+            Animator anim = _hero.Animator;
+            float side = Mathf.Sign(flankAngleDeg);
+            anim.bodyPosition -= Vector3.up * (.093f * w);
+            anim.bodyRotation = Quaternion.AngleAxis(14*w,transform.right)
+                              * Quaternion.AngleAxis(side*13*w,transform.up) * anim.bodyRotation;
+            anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, w);
+            anim.SetIKPositionWeight(AvatarIKGoal.RightHand, w);
+            anim.SetIKPosition(AvatarIKGoal.LeftHand, transform.TransformPoint(-.27f, 1.02f+.15f*side, .36f));
+            anim.SetIKPosition(AvatarIKGoal.RightHand, transform.TransformPoint(.27f, 1.02f-.15f*side, .36f));
         }
 
         void FindNearestEnemy()
         {
-            var enemies = FindObjectsOfType<EnemyAIController>();
-            float best = 24f;
-            for (int i = 0; i < enemies.Length; i++)
-            {
-                if (enemies[i] == null || !enemies[i].IsAlive) continue;
-                float d = Vector3.Distance(transform.position, enemies[i].transform.position);
-                if (d < best) { best = d; _target = enemies[i]; }
-            }
+            _target = CombatController.Instance?.FindBestTarget(transform.position, 24f) as EnemyAIController;
+            _nextSearch = Time.time + .45f;
+        }
+
+        bool CanReachTarget()
+        {
+            Vector3 a = transform.position + Vector3.up;
+            Vector3 b = _target.transform.position + Vector3.up;
+            if (Mathf.Abs(b.y-a.y) >= 1.6f) return false;
+            if (!Physics.Linecast(a,b,out var hit,~0,QueryTriggerInteraction.Ignore)) return true;
+            return hit.transform.IsChildOf(_target.transform) || hit.transform.IsChildOf(transform);
         }
 
         void Update()
         {
+            if (Time.deltaTime <= 0 || !_hero) return;
             if (_target == null || !_target.IsAlive)
             {
+                _contactAt = 0;
+                if (Time.time >= _nextSearch) FindNearestEnemy();
                 if (_isRunning)
                 {
                     _isRunning = false;
@@ -691,6 +717,23 @@ namespace NarutoGame.Characters
             Vector3 toEnemy = _target.transform.position - transform.position;
             toEnemy.y = 0f;
             float dist = toEnemy.magnitude;
+
+            if (_contactAt > 0)
+            {
+                if (Time.time < _contactAt) return;
+                _contactAt = 0;
+                if (_hero.ActionSerial == _strikeSerial && dist <= 2.6f && CanReachTarget())
+                {
+                    var point = _target.transform.position + Vector3.up * 1.15f;
+                    var summoner = NarutoGame.Party.PartyManager.Instance?.members.Find(m =>
+                        m.actorObject && m.actorObject.transform == owner);
+                    _target.ReceiveAttack(summoner, 48f, ChakraElement.Wind, toEnemy.normalized, false);
+                    AnimeVFXLibrary.Instance?.PlayHitImpact(point, AnimeVFXTheme.Wind, false);
+                    GameAudioManager.Instance?.PlaySfx("hit_slash", .14f);
+                }
+                return;
+            }
+            if (Time.time - _spawned < .18f) return;
 
             // Desired flanking slot around enemy
             Vector3 dirToOwner = owner != null ? (owner.position - _target.transform.position) : -toEnemy;
@@ -752,10 +795,10 @@ namespace NarutoGame.Characters
                 if (_attackTimer <= 0f)
                 {
                     _attackTimer = 0.88f;
-                    _hero?.PlayAction(assignedStrike, 0.05f, skipDefaultVfx: true);
-                    _target.ApplyHit(48f, ChakraElement.Wind, toEnemy.normalized, heavyStagger: false);
-                    AnimeVFXLibrary.Instance?.PlayHitImpact(_target.transform.position + Vector3.up * 1.15f, AnimeVFXTheme.Wind, false);
-                    GameAudioManager.Instance?.PlaySfx("hit_slash", 0.14f);
+                    _hero.PlayAction(assignedStrike, .05f, skipDefaultVfx: true);
+                    _strikeSerial = _hero.ActionSerial;
+                    int step = assignedStrike == "Combo1" ? 1 : assignedStrike == "Combo2" ? 2 : 3;
+                    _contactAt = Time.time + ActionMotion.Contact(step);
                 }
             }
         }

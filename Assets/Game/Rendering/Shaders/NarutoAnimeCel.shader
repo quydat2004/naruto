@@ -47,6 +47,7 @@ Shader "Naruto/AnimeCel"
         [Header(Chakra Glow)]
         _GlowColor("Chakra Glow Color", Color) = (1.0, 0.55, 0.15, 1)
         _GlowIntensity("Chakra Glow Intensity", Range(0, 3)) = 0
+        [HideInInspector] _CloneWave("Clone reveal", Vector) = (0,0,0,0)
 
         [Header(Culling)]
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Face Cull", Float) = 2
@@ -96,6 +97,7 @@ Shader "Naruto/AnimeCel"
             half _UseBakedNormals;
             half4 _GlowColor;
             half _GlowIntensity;
+            float4 _CloneWave;
         CBUFFER_END
 
         struct Attributes
@@ -263,39 +265,26 @@ Shader "Naruto/AnimeCel"
                 return saturate((radius - abs(d)) / px + .5) * saturate(2*radius/px);
             }
 
-            half3 Tailor(half3 dye, float2 pattern, float px)
+            half3 Jacket(half3 dye, float x, float h, float placket, float px)
             {
-                float h = pattern.y;
-                float x = abs(pattern.x - (pattern.x < 3 ? 2 : 4));
                 half3 twill = half3(.041,.069,.127);
                 half3 ink = half3(.006,.011,.024);
                 half3 piping = half3(.88,.26,.049);
-                if (pattern.x > 5)
-                {
-                    float outer = pattern.x - 6.145;
-                    float crease = h - .46 + .032*sin(42*outer);
-                    dye *= 1 - .29*Thread(crease,.012,px) - .20*Thread(crease+.033,.006,px);
-                    dye *= 1 + .17*Thread(crease-.015,.006,px);
-                    dye = lerp(dye, ink, .74*smoothstep(-.009,.014,outer));
-                    return lerp(dye, piping, Thread(outer+.011,.002,px));
-                }
-                if (x > .184)
-                {
-                    // Chevron seams at the bicep and compression folds by the elbow.
-                    float s = x + abs(h-1.32)*.47;
-                    dye *= 1 - .30*Thread(s-.445,.010,px) + .16*Thread(s-.462,.006,px);
-                    dye = lerp(dye, twill, .72*Thread(s-.355,.023,px));
-                    return lerp(dye, piping, .76*Thread(s-.335,.003,px));
-                }
                 float yoke = h - 1.236 - max(0,x-.047)*.46;
                 float seam = x - .107 + .023*sin((h-.94)*12);
-                float placket = pattern.x < 3 ? 1 : 0;
                 float fold = h - .944 + x*.45;
                 dye *= 1 - .28*Thread(fold,.010,px) + .16*Thread(fold-.015,.006,px)
                          - .22*Thread(h-.959-x*.34,.006,px)*smoothstep(.04,.12,x);
                 dye = lerp(dye, twill, .83*smoothstep(-px,px,yoke)*(1-smoothstep(.138,.182,x)));
                 dye = lerp(dye, ink, .7*Thread(yoke,.005,px));
                 dye = lerp(dye, half3(.23,.32,.46), Thread(yoke-.007,.0016,px));
+                // Split gold piping and twin arrowheads follow the jacket's rest UVs.
+                float trim = smoothstep(.025,.055,x) * (1-smoothstep(.135,.175,x));
+                float stripe = Thread(yoke-.015,.0022,px) * trim;
+                float notch = abs(x-.115)*.76;
+                float chevron = max(Thread(yoke-.042-notch,.003,px),Thread(yoke-.055-notch,.002,px));
+                stripe += chevron * (1-smoothstep(.013,.024,abs(x-.115)));
+                dye = lerp(dye, half3(.96,.45,.091), saturate(stripe));
                 float side = smoothstep(-.006,.006,seam) * (1-smoothstep(1.16,1.227,h));
                 dye = lerp(dye, twill, side*.95);
                 dye = lerp(dye, ink, Thread(seam,.003,px) * (1-smoothstep(1.19,1.26,h)));
@@ -304,6 +293,33 @@ Shader "Naruto/AnimeCel"
                 dye = lerp(dye, ink, placket*Thread(x,.011,px));
                 float stitch = Thread(frac(h*110)-.5,.26,px*110);
                 return lerp(dye, half3(.53,.40,.26), placket*stitch*Thread(x-.009,.00135,px));
+            }
+
+            half3 Tailor(half3 baseDye, float2 pattern, float px)
+            {
+                half3 dye = baseDye;
+                float h = pattern.y;
+                float x = abs(pattern.x - (pattern.x < 3 ? 2 : 4));
+                half3 piping = half3(.88,.26,.049);
+                if (pattern.x > 5)
+                {
+                    float outer = pattern.x - 6.145;
+                    float crease = h - .46 + .032*sin(42*outer);
+                    dye *= 1 - .29*Thread(crease,.012,px) - .20*Thread(crease+.033,.006,px);
+                    dye *= 1 + .17*Thread(crease-.015,.006,px);
+                    dye = lerp(dye, half3(.006,.011,.024), .74*smoothstep(-.009,.014,outer));
+                    dye = lerp(dye, piping, Thread(outer+.011,.002,px));
+                }
+                else if (x > .184)
+                {
+                    // Chevron seams at the bicep and compression folds by the elbow.
+                    float s = x + abs(h-1.32)*.47;
+                    dye *= 1 - .30*Thread(s-.445,.010,px) + .16*Thread(s-.462,.006,px);
+                    dye = lerp(dye, half3(.041,.069,.127), .72*Thread(s-.355,.023,px));
+                    dye = lerp(dye, piping, .76*Thread(s-.335,.003,px));
+                }
+                else dye = Jacket(baseDye, x, h, pattern.x < 3 ? 1 : 0, px);
+                return dye;
             }
 
             half4 CelFrag(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
@@ -434,7 +450,8 @@ Shader "Naruto/AnimeCel"
                     {
                         Light addL = GetAdditionalLight(li, input.positionWS);
                         half addNdl = saturate(dot(n, addL.direction) * 0.5h + 0.5h);
-                        rgb += albedo * addL.color * (addL.distanceAttenuation * addNdl * 0.65h);
+                        half power = addL.distanceAttenuation * addNdl * .65h;
+                        rgb += albedo * addL.color * (power / (1 + power));
                     }
                 #endif
 
@@ -464,6 +481,29 @@ Shader "Naruto/AnimeCel"
                     rgb += _GlowColor.rgb * (_GlowIntensity * auraEdge);
                 }
 
+                if (_CastLight.w > .001h)
+                {
+                    float3 delta = _CastOrigin.xyz - input.positionWS;
+                    half local = saturate(1 - dot(delta,delta)*_CastOrigin.w);
+                    half wrapLight = saturate(.26h + .74h * dot(geomN,SafeNormalize(delta)));
+                    half edge = smoothstep(.32h,.78h,fresnel);
+                    half energy = wrapLight * local * _CastLight.w;
+                    #if defined(_FACE_SDF_ON)
+                        energy *= .48h;
+                    #endif
+                    rgb += _CastLight.rgb * energy * (.12h + edge * .87h + .24h*albedo);
+                }
+                // A moving band resolves a summoned copy from amber into fabric.
+                if (_CloneWave.w > .5)
+                {
+                    float3 p = input.positionWS - _CloneWave.xyz;
+                    float boundary = p.y + .054*sin(15*p.x + 8*p.z) + .025*sin(37*p.z - 19*p.x);
+                    half reveal = smoothstep(-.11,.09,boundary);
+                    half3 gold = half3(1,.39,.046);
+                    rgb = lerp(rgb, gold*(.27h + .79h*fresnel) + albedo*.47h, reveal);
+                    rgb += half3(1.9,1.05,.26)*(1-smoothstep(.01,.072,abs(boundary)));
+                    rgb += gold * (.44h * smoothstep(.59h,.93h,fresnel));
+                }
                 return half4(VillageAir(rgb, input.positionWS, input.fogFactor), 1.0h);
             }
             ENDHLSL

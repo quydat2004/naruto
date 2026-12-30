@@ -86,37 +86,37 @@ def _paint_anime_iris(u, v, style="naruto"):
         c_ring   = np.array([0.14, 0.02, 0.03], dtype=np.float32)
         c_halo   = np.array([0.38, 0.16, 0.04], dtype=np.float32)
     else:
-        c_deep   = np.array([0.03, 0.15, 0.48], dtype=np.float32)
-        c_mid    = np.array([0.09, 0.46, 0.92], dtype=np.float32)
-        c_bright = np.array([0.42, 0.93, 1.00], dtype=np.float32)
-        c_ring   = np.array([0.02, 0.07, 0.24], dtype=np.float32)
-        c_halo   = np.array([0.18, 0.42, 0.52], dtype=np.float32)
+        c_deep   = np.array([0.02, 0.11, 0.42], dtype=np.float32)
+        c_mid    = np.array([0.07, 0.44, 0.94], dtype=np.float32)
+        c_bright = np.array([0.48, 0.96, 1.00], dtype=np.float32)
+        c_ring   = np.array([0.015, 0.05, 0.20], dtype=np.float32)
+        c_halo   = np.array([0.24, 0.56, 0.68], dtype=np.float32)
 
-    iris_col = c_mid * (1.0 - upper_lid_shadow[..., None] * 0.70) + c_deep * (upper_lid_shadow[..., None] * 0.70)
-    iris_col = iris_col + (c_bright - iris_col) * (lower_glow[..., None] * (0.76 + 0.22 * fibers[..., None]))
-    iris_col = iris_col * (0.88 + 0.18 * fibers2[..., None])
+    iris_col = c_mid * (1.0 - upper_lid_shadow[..., None] * 0.76) + c_deep * (upper_lid_shadow[..., None] * 0.76)
+    iris_col = iris_col + (c_bright - iris_col) * (lower_glow[..., None] * (0.84 + 0.22 * fibers[..., None]))
+    iris_col = iris_col * (0.86 + 0.22 * fibers2[..., None])
 
     # Crisp dark outer limbal ring
-    limbal = smoothstep(0.72, 0.90, ir)[..., None]
-    iris_col = iris_col * (1.0 - limbal * 0.88) + c_ring * (limbal * 0.88)
+    limbal = smoothstep(0.70, 0.89, ir)[..., None]
+    iris_col = iris_col * (1.0 - limbal * 0.92) + c_ring * (limbal * 0.92)
 
     # Subtle glowing inner ring around pupil
-    pupil_ring = np.exp(-((ir - 0.37) / 0.055) ** 2) * smoothstep(0.35, -0.50, iv)
+    pupil_ring = np.exp(-((ir - 0.37) / 0.058) ** 2) * smoothstep(0.38, -0.55, iv)
     iris_col = np.clip(iris_col + pupil_ring[..., None] * c_halo, 0.0, 1.0)
 
     # Crisp dark pupil
-    pupil = smoothstep(0.33, 0.25, ir)[..., None]
-    iris_col = iris_col * (1.0 - pupil) + np.array([0.03, 0.05, 0.14], dtype=np.float32) * pupil
+    pupil = smoothstep(0.34, 0.25, ir)[..., None]
+    iris_col = iris_col * (1.0 - pupil) + np.array([0.02, 0.04, 0.12], dtype=np.float32) * pupil
 
-    # Upper eyelid cast shadow darkening top 28% of iris (crucial for realistic anime depth!)
-    lid_cast = smoothstep(0.28, 0.78, iv)[..., None] * 0.42
+    # Upper eyelid cast shadow darkening top 30% of iris (crucial for realistic Genshin anime depth!)
+    lid_cast = smoothstep(0.24, 0.76, iv)[..., None] * 0.48
     iris_col *= (1.0 - lid_cast)
 
-    # Razor-sharp anime specular catchlights (main top-left oval + crisp lower-right sparkle + accent glint!)
-    hi1 = np.exp(-(((iu + 0.34) / 0.19) ** 2 + ((iv - 0.30) / 0.15) ** 2) * 1.6)
-    hi2 = np.exp(-(((iu - 0.32) / 0.095) ** 2 + ((iv + 0.30) / 0.095) ** 2) * 1.9)
-    hi3 = np.exp(-(((iu - 0.20) / 0.055) ** 2 + ((iv - 0.40) / 0.055) ** 2) * 2.0)
-    spec = np.clip(smoothstep(0.24, 0.65, hi1) * 1.1 + smoothstep(0.26, 0.68, hi2) * 0.92 + smoothstep(0.30, 0.72, hi3) * 0.68, 0.0, 1.0)[..., None]
+    # Razor-sharp anime specular catchlights (larger glossy top-left oval + bright lower-right sparkle + accent glint!)
+    hi1 = np.exp(-(((iu + 0.32) / 0.23) ** 2 + ((iv - 0.28) / 0.18) ** 2) * 1.45)
+    hi2 = np.exp(-(((iu - 0.30) / 0.115) ** 2 + ((iv + 0.30) / 0.115) ** 2) * 1.75)
+    hi3 = np.exp(-(((iu - 0.20) / 0.068) ** 2 + ((iv - 0.38) / 0.068) ** 2) * 1.85)
+    spec = np.clip(smoothstep(0.20, 0.58, hi1) * 1.15 + smoothstep(0.22, 0.62, hi2) * 0.96 + smoothstep(0.26, 0.68, hi3) * 0.74, 0.0, 1.0)[..., None]
     iris_col = iris_col * (1.0 - spec) + np.array([1.0, 1.0, 1.0], dtype=np.float32) * spec
     return np.clip(iris_col, 0.0, 1.0)
 
@@ -207,9 +207,9 @@ def build_face_textures(style="naruto"):
     m_lash  = (u >= 0.62) & (u < 0.82) & (v < 0.14)
     m_teeth = (u >= 0.82) & (v >= 0.14) & (v < 0.28)
     m_mouth = (u >= 0.82) & (v < 0.14)
-    brow_col = np.array([0.22, 0.20, 0.26], dtype=np.float32) if style == "rival" else np.array([0.84, 0.59, 0.14], dtype=np.float32)
+    brow_col = np.array([0.22, 0.20, 0.26], dtype=np.float32) if style == "rival" else np.array([0.74, 0.47, 0.09], dtype=np.float32)
     rgb = np.where(m_brow[..., None],  brow_col, rgb)
-    rgb = np.where(m_lash[..., None],  np.array([0.08, 0.05, 0.07], dtype=np.float32), rgb)
+    rgb = np.where(m_lash[..., None],  np.array([0.055, 0.035, 0.055], dtype=np.float32), rgb)
     rgb = np.where(m_teeth[..., None], np.array([0.99, 0.98, 0.97], dtype=np.float32), rgb)
     rgb = np.where(m_mouth[..., None], np.array([0.74, 0.24, 0.28], dtype=np.float32), rgb)
 
@@ -244,17 +244,18 @@ def build_face_textures(style="naruto"):
                     draw.line([pts[k], pts[k + 1]], fill=whisker_soft, width=w_px + 2)
                     draw.line([pts[k], pts[k + 1]], fill=whisker_col, width=w_px)
 
-        # Confident Naruto shonen smirk (tapered ink line at v ~ 0.525, gently upturned corners!)
+        # Confident Naruto shonen smirk (crisp tapered ink line at v ~ 0.525, gently upturned heroic smile!)
         m_pts = []
-        for k in range(23):
-            t = k / 22.0
-            ux = 0.466 + t * 0.068
-            vx = 0.524 - math.sin(t * math.pi) * 0.0035 + ((t - 0.5) ** 2) * 0.024
+        for k in range(25):
+            t = k / 24.0
+            ux = 0.462 + t * 0.076
+            vx = 0.524 - math.sin(t * math.pi) * 0.0042 + ((t - 0.5) ** 2) * 0.028
             m_pts.append(uv_px(ux, vx))
         for k in range(len(m_pts) - 1):
             t = (k + 0.5) / (len(m_pts) - 1)
-            w_px = max(2, int(round(4.8 * (0.35 + 0.65 * math.sin(t * math.pi)))))
-            draw.line([m_pts[k], m_pts[k + 1]], fill=(102, 50, 42), width=w_px)
+            w_px = max(3, int(round(5.6 * (0.38 + 0.62 * math.sin(t * math.pi)))))
+            draw.line([m_pts[k], m_pts[k + 1]], fill=(142, 74, 62), width=w_px + 2)
+            draw.line([m_pts[k], m_pts[k + 1]], fill=(84, 36, 30), width=w_px)
     else:
         # Rival Sound Jonin: Diagonal battle scar across right cheek/nose + stern combat scowl (NO Naruto whiskers!)
         scar_pts = [uv_px(0.418, 0.688), uv_px(0.445, 0.635), uv_px(0.468, 0.578)]
@@ -340,20 +341,22 @@ def build_hair_textures(style="naruto"):
         c_tip  = np.array([0.26, 0.30, 0.44], dtype=np.float32)
         sheen_col = np.array([0.14, 0.18, 0.28], dtype=np.float32)
     else:
-        # Authentic Shippuden sunlit golden blonde (luminous golden-honey roots -> vibrant Naruto gold -> bright sunlit tips!)
-        c_root = np.array([0.86, 0.62, 0.16], dtype=np.float32)
-        c_mid  = np.array([0.99, 0.81, 0.22], dtype=np.float32)
-        c_tip  = np.array([1.00, 0.93, 0.46], dtype=np.float32)
-        sheen_col = np.array([0.14, 0.12, 0.05], dtype=np.float32)
+        # Authentic Shippuden sunlit golden blonde (rich honey-amber roots -> vibrant Naruto gold -> luminous champagne tips!)
+        c_root = np.array([0.77, 0.50, 0.10], dtype=np.float32)
+        c_mid  = np.array([1.00, 0.80, 0.19], dtype=np.float32)
+        c_tip  = np.array([1.00, 0.95, 0.58], dtype=np.float32)
+        sheen_col = np.array([0.19, 0.16, 0.07], dtype=np.float32)
 
-    t1 = smoothstep(0.0, 0.48, v)[..., None]
-    t2 = smoothstep(0.46, 1.0, v)[..., None]
+    t1 = smoothstep(0.0, 0.44, v)[..., None]
+    t2 = smoothstep(0.44, 1.0, v)[..., None]
     col = c_root * (1.0 - t1) + c_mid * t1
     col = col * (1.0 - t2) + c_tip * t2
 
-    # Subtle painted anime strand striations + crisp angel-ring band around v=0.58
-    angel = np.exp(-((v - 0.58 + 0.035 * np.sin(u * math.tau * 4.0)) / 0.075) ** 2)[..., None] * (0.60 + 0.40 * strand[..., None])
-    col = np.clip(col * (0.87 + 0.19 * strand[..., None]) + angel * sheen_col, 0.0, 1.0)
+    # Painterly anime strand striations + crisp dual-band Genshin angel-ring silk luster!
+    angel1 = np.exp(-((v - 0.58 + 0.038 * np.sin(u * math.tau * 4.0)) / 0.068) ** 2)[..., None] * (0.58 + 0.42 * strand[..., None])
+    angel2 = np.exp(-((v - 0.72 + 0.028 * np.cos(u * math.tau * 5.0)) / 0.042) ** 2)[..., None] * (0.50 + 0.50 * fine[..., None]) * 0.45
+    angel = np.clip(angel1 + angel2, 0.0, 1.0)
+    col = np.clip(col * (0.84 + 0.23 * strand[..., None]) + angel * sheen_col, 0.0, 1.0)
 
     prefix = "NarutoV2" if style == "naruto" else "RivalJonin"
     Image.fromarray((col * 255).astype(np.uint8), mode="RGB").save(
@@ -421,8 +424,8 @@ def build_cloth_textures(style="naruto"):
         c_b0 = np.array([0.13, 0.14, 0.19], dtype=np.float32)
         c_b1 = np.array([0.22, 0.24, 0.32], dtype=np.float32)
     else:
-        c_b0 = np.array([0.135, 0.150, 0.210], dtype=np.float32)
-        c_b1 = np.array([0.210, 0.232, 0.305], dtype=np.float32)
+        c_b0 = np.array([0.112, 0.128, 0.190], dtype=np.float32)
+        c_b1 = np.array([0.192, 0.214, 0.292], dtype=np.float32)
     blk_grad = c_b0 * (1.0 - lv[..., None] * 0.55) + c_b1 * (lv[..., None] * 0.55)
     fold_b = 0.95 + 0.06 * np.sin(u * 22.0 + v * 12.0 + brush * 2.2)
     blk_col = np.clip(blk_grad * grain[..., None] * fold_b[..., None], 0.0, 1.0)
@@ -437,8 +440,8 @@ def build_cloth_textures(style="naruto"):
         org_shd = np.array([0.24, 0.16, 0.30], dtype=np.float32)
         org_lit = np.array([0.36, 0.24, 0.44], dtype=np.float32)
     else:
-        org_shd = np.array([0.86, 0.32, 0.05], dtype=np.float32)
-        org_lit = np.array([0.99, 0.47, 0.09], dtype=np.float32)
+        org_shd = np.array([0.84, 0.29, 0.04], dtype=np.float32)
+        org_lit = np.array([1.00, 0.46, 0.075], dtype=np.float32)
     org_grad = org_shd * (1.0 - lv[..., None] * 0.65) + org_lit * (lv[..., None] * 0.65)
     fold_o = 0.95 + 0.06 * np.sin(u * 24.0 - v * 14.0 + brush * 2.2)
     org_col = np.clip(org_grad * grain[..., None] * fold_o[..., None], 0.0, 1.0)

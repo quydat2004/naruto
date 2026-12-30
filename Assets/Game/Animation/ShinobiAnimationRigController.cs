@@ -173,8 +173,14 @@ namespace NarutoGame.Animation
         {
             _combatRecentTimer = 5.5f;
             _idleElapsed = 0f;
-            _shoutPeak = actionName == "Rasengan" ? .48f : .24f;
-            _shoutExpressionTimer = isShoutSkill ? .72f : 0;
+            if (isShoutSkill) SetShoutPeak(actionName == "Rasengan" ? .48f : .24f);
+            else _shoutExpressionTimer = 0;
+        }
+
+        internal void SetShoutPeak(float time)
+        {
+            _shoutPeak = time;
+            _shoutExpressionTimer = time + .24f;
         }
 
         public void NotifyHitReaction()
@@ -433,7 +439,7 @@ namespace NarutoGame.Animation
                 // Layer facial expressions naturally without wiping out natural eye blink!
                 if (_shoutExpressionTimer > 0f)
                 {
-                    float age = .72f - _shoutExpressionTimer;
+                    float age = _shoutPeak + .24f - _shoutExpressionTimer;
                     float open = Mathf.SmoothStep(0, 1, (age-_shoutPeak+.13f)/.13f)
                                * Mathf.SmoothStep(1, 0, (age-_shoutPeak)/.22f);
                     _hero.talk = .92f * open;

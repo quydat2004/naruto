@@ -147,7 +147,7 @@ export class KonohaResidentsSystem {
         interactType: 'team7_jiraiya',
         defaultClip: 'Idle',
         greetClip: 'Special',
-        greeting: 'Hahaha! Nhóc Naruto đấy à! Bấm [E] cho ta xem quả Rasengan xoáy mạnh đến mức nào đi nào!',
+        greeting: 'Hahaha! Nhóc Naruto đấy à! Cho ta xem quả Rasengan xoáy mạnh đến mức nào đi nào!',
       },
       {
         id: 'Sakura',

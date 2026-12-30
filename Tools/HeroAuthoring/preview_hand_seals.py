@@ -18,13 +18,14 @@ rows = [('NarutoV2','NARUTO   /   V2','Rasengan','Shadow Clone'),
         ('Sakura','SAKURA','Cherry Blossom Impact','Healing'),
         ('Kakashi','KAKASHI','Raikiri','Kamui'),
         ('Naruto','NARUTO   /   OPEN WORLD','Rasengan','Shadow Clone')]
-scene.frame_start, scene.frame_end = 1,64*len(rows)
+frames = 96
+scene.frame_start, scene.frame_end = 1,frames*len(rows)
 base = seq.new_effect('Background','COLOR',1,1,length=scene.frame_end)
 base.color=(.039,.069,.115)
 
 
 def label(text,track,start,x,size,color):
-    title=seq.new_effect(text,'TEXT',track,start,length=64)
+    title=seq.new_effect(text,'TEXT',track,start,length=frames)
     title.text=text
     title.font_size=size
     title.location=(x,60/1080)
@@ -32,16 +33,16 @@ def label(text,track,start,x,size,color):
 
 
 for i,(hero,display,e,q) in enumerate(rows):
-    start=1+64*i
+    start=1+frames*i
     for side,key in enumerate('EQ'):
-        paths=[images/f'{hero}_{key}_{f:02d}.jpg' for f in range(64)]
+        paths=[images/f'{hero}_{key}_{f:02d}.jpg' for f in range(frames)]
         for path in paths:
             if not path.exists():
                 raise FileNotFoundError(path)
         strip=seq.new_image(hero+key,str(paths[0]),2+side,start)
         for path in paths[1:]:
             strip.elements.append(path.name)
-        strip.frame_final_duration=64
+        strip.frame_final_duration=frames
         strip.transform.offset_x=-480+side*960
         strip.transform.offset_y=60
     label('E    /    '+e,4,start,.215,39,(.91,.96,1))

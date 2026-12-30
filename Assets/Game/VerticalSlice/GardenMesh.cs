@@ -77,15 +77,74 @@ namespace NarutoGame.VerticalSlice
             Tri(a,a+1,a+2);
             Tri(a+2,a+1,a+3);
         }
+        void Puff(Vector3 c, Vector3 rad, Vector3 crownCenter, Color low, Color high)
+        {
+            // Soft 5-sided biconvex painterly cloud pufflet (12 verts, 20 tris) — ZERO jagged flat wedges!
+            const int S = 5;
+            Vector3 outward = (c - crownCenter);
+            outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : up;
+            int bot = Point(c + down * rad.y, (outward * 0.65f + down * 0.35f + up * 0.25f).normalized, low * 0.86f, .43f);
+            int r0 = _vertices.Count;
+            for (int k = 0; k < S; k++)
+            {
+                float a = 2f * PI * k / S;
+                var d = new Vector3(Cos(a) * 0.94f, -0.34f, Sin(a) * 0.94f);
+                var n = (d * 0.68f + outward * 0.42f + up * 0.28f).normalized;
+                Point(c + Scale(d, rad), n, Color.Lerp(low, high, 0.38f), .43f);
+            }
+            int r1 = _vertices.Count;
+            for (int k = 0; k < S; k++)
+            {
+                float a = 2f * PI * (k + 0.5f) / S;
+                var d = new Vector3(Cos(a) * 0.86f, 0.42f, Sin(a) * 0.86f);
+                var n = (d * 0.65f + outward * 0.35f + up * 0.42f).normalized;
+                Point(c + Scale(d, rad), n, Color.Lerp(low, high, 0.84f), .43f);
+            }
+            int top = Point(c + up * rad.y, (outward * 0.45f + up * 0.85f).normalized, high * 1.06f, .43f);
+            for (int k = 0; k < S; k++)
+            {
+                int k2 = (k + 1) % S;
+                Tri(bot, r0 + k2, r0 + k);
+                Tri(r0 + k, r0 + k2, r1 + k);
+                Tri(r0 + k2, r1 + k2, r1 + k);
+                Tri(r1 + k, r1 + k2, top);
+            }
+        }
+        // Small fans grow from exposed lobes. Derive variation from the lobe
+        // angle so branch layout stays identical when switching tree LOD.
+        void Spray(Vector3 p, Vector3 n, float scale, float angle, Color low, Color high)
+        {
+            var x = Cross(up,n).normalized;
+            var y = Cross(n,x);
+            bool blossom = high.r > high.g && high.b > high.g;
+            int count = blossom ? 5 : 3;
+            Color heart = blossom ? Ink(0xe45278) : low;
+            Color edge = blossom ? Ink(0xffe3e9) : high * 1.18f;
+            var normal = (n + up*.42f).normalized;
+            int root = Point(p, normal, heart, .43f);
+            for (int j=0; j<count; ++j)
+            {
+                float a = blossom ? angle + j*PI*.4f : .48f + j*1.06f + .48f*Sin(angle);
+                var stem = x*Cos(a) + y*Sin(a);
+                float length = scale*(blossom ? .32f : .55f+.12f*Cos(j+angle));
+                var d = (stem + n*(.36f+.18f*Sin(angle+j))) * length;
+                var width = Cross(n,stem)*length*(blossom ? .36f : .24f);
+                var mid = p + d*.63f + n*.024f;
+                int k = Point(mid-width,normal,edge*.81f,.43f);
+                Point(p+d,normal,edge,.43f);
+                Point(mid+width,normal,edge,.43f);
+                Tri(root,k,k+1);
+                Tri(root,k+1,k+2);
+            }
+        }
+
         void Crown(Vector3 center,float radius,Color low,Color high)
         {
-            // Smooth Genshin-style organic painterly cloud lobes with upward-biased spherical normals
-            // (ZERO jagged low-poly crystal facets, AND ~35% fewer triangles than thin needle sprays!)
             float R(float a,float b) => Lerp(a,b,(float)_canopy.NextDouble());
             int sides=_distant ? 7 : 10;
             int rings=_distant ? 4 : 5;
             float phaseOffset = R(0, 6.283f);
-            var size=new Vector3(radius,radius*this.R(.54f,.72f),radius*this.R(.84f,1.12f));
+            var size=new Vector3(radius,radius*this.R(.55f,.73f),radius*this.R(.86f,1.12f));
             for(int j=0;j<=rings;j++)
             {
                 float t=((float)j/rings - 0.5f)*PI;
@@ -95,31 +154,28 @@ namespace NarutoGame.VerticalSlice
                     float phi=(2f*k + (j%2)*0.5f)*PI/sides;
                     var rawDir=new Vector3(Cos(phi)*ct, st, Sin(phi)*ct);
                     // Smooth multi-lobe cloud undulation (continuous C2 -> silky smooth shading!)
-                    float puff = 1.0f + 0.082f*Sin(phi*3f + phaseOffset)*ct + 0.048f*Cos(phi*5f - t*2f + phaseOffset)*ct;
+                    float puff = 1.0f + 0.088f*Sin(phi*3f + phaseOffset)*ct + 0.052f*Cos(phi*5f - t*2f + phaseOffset)*ct;
                     var p=center+Scale(rawDir,size)*puff;
                     // Upward-biased spherical Genshin foliage normal: eliminates dark under-facets & makes crowns glow!
-                    var smoothN=(rawDir + up*0.30f).normalized;
-                    float grad=Clamp01(0.42f + 0.52f*st + 0.06f*Sin(phi*2f + phaseOffset));
-                    Point(p,smoothN,Color.Lerp(low,high,grad),.43f);
+                    var smoothN=(rawDir + up*0.32f).normalized;
+                    float grad=Clamp01(0.36f + 0.58f*st + 0.07f*Sin(phi*2f + phaseOffset));
+                    Point(p,smoothN,Color.Lerp(low*0.80f,high*1.06f,grad),.43f);
                 }
                 if(j>0) Bands(_vertices.Count-2*sides,sides);
             }
             if (_distant) return;
-            // Lush, broad painterly outer blossom/leaf clusters breaking up the silhouette organically!
-            for(int k=0;k<20;k++)
+            // Rounded outer lobes on the near mesh only.
+            for(int k=0;k<7;k++)
             {
-                float phi = R(0, 2*PI);
-                var dir=Dir(phi);
-                float y=R(-.62f,.84f);
-                var sphereDir = (dir*Sqrt(Max(0.01f, 1-y*y)) + up*y).normalized;
-                var p=center+Scale(sphereDir,size)*.92f;
-                var cRoot=Color.Lerp(low,high,Clamp01(.46f+.46f*y));
-                var cTip=Color.Lerp(cRoot, high*1.12f, R(.35f,.75f));
-                for(int j=-1;j<=1;j+=2)
-                {
-                    var axis=(dir+Cross(up,dir)*j*.48f).normalized;
-                    Blade(p,(axis+up*R(-.45f,.72f))*radius*R(.22f,.40f),Cross(axis,up)*radius*.165f,cRoot,cTip,.94f);
-                }
+                float phi = phaseOffset + k * (2f * PI / 7f) + R(-0.24f, 0.24f);
+                float y = R(-0.18f, 0.62f);
+                var sphereDir = (Dir(phi)*Sqrt(Max(0.05f, 1f-y*y)) + up*y).normalized;
+                var p = center + Scale(sphereDir, size) * R(0.76f, 0.90f);
+                float pr = radius * R(0.30f, 0.44f);
+                var pRad = new Vector3(pr, pr * R(0.62f, 0.78f), pr * R(0.88f, 1.12f));
+                float tCol = Clamp01(0.45f + 0.48f * y);
+                Puff(p, pRad, center, Color.Lerp(low * 0.84f, high * 0.94f, tCol), Color.Lerp(low, high * 1.10f, Clamp01(tCol + 0.34f)));
+                Spray(p + Scale(sphereDir,pRad)*.96f, sphereDir, pr, phi*5, low, high);
             }
         }
         public Mesh Tree(string name,int baseTint,int tipTint,bool petals=false)

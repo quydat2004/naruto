@@ -9,6 +9,8 @@ namespace NarutoGame.Animation
     internal sealed class HandSealMotion
     {
         const int Fps = 60, HandBones = 18, FrameBones = HandBones * 2;
+        const int LeadFrames = 16;
+        public const float LeadTime = (float)LeadFrames / Fps;
         static Clip[] _bank;
         readonly Transform[] _bones = new Transform[FrameBones];
         readonly Quaternion[] _previous = new Quaternion[2];
@@ -21,13 +23,16 @@ namespace NarutoGame.Animation
             public readonly Vector3[] Wrist;
             public readonly Quaternion[] Rotation;
 
-            public Clip(BinaryReader input)
+            Clip(int count)
             {
-                int count = input.ReadByte();
                 Weight = new float[count];
                 Wrist = new Vector3[count * 2];
                 Rotation = new Quaternion[count * FrameBones];
-                for (int i = 0; i < count; i++)
+            }
+
+            public Clip(BinaryReader input) : this(input.ReadByte())
+            {
+                for (int i = 0; i < Weight.Length; i++)
                 {
                     Weight[i] = input.ReadSingle();
                     for (int side = 0; side < 2; side++)
@@ -40,6 +45,30 @@ namespace NarutoGame.Animation
                     }
                 }
             }
+
+            // Join two held poses directly. Returning through the low ready
+            // pose between them would make the hands fall apart for a frame.
+            public Clip WithLead(Clip lead, int pose, int join)
+            {
+                var result = new Clip(LeadFrames + Weight.Length);
+                for (int f = 0; f < result.Weight.Length; f++)
+                {
+                    int src = Mathf.Max(join, f - LeadFrames);
+                    float mix = Mathf.SmoothStep(0, 1, (f - 14f) / (LeadFrames + join - 14f));
+                    result.Weight[f] = Mathf.SmoothStep(0, 1, f / 8f) * Weight[src];
+                    for (int s = 0; s < 2; s++)
+                    {
+                        int a = pose * 2 + s, b = src * 2 + s, dst = f * 2 + s;
+                        result.Wrist[dst] = Vector3.Lerp(lead.Wrist[a], Wrist[b], mix);
+                        // Clear the fingertips while changing the sign.
+                        result.Wrist[dst].x += (s == 0 ? -1 : 1) * .043f * Mathf.Sin(mix * Mathf.PI);
+                        for (int j = 0; j < HandBones; j++)
+                            result.Rotation[dst * HandBones + j] = Quaternion.Slerp(
+                                lead.Rotation[a * HandBones + j], Rotation[b * HandBones + j], mix);
+                    }
+                }
+                return result;
+            }
         }
 
         static Clip[] LoadBank()
@@ -49,7 +78,21 @@ namespace NarutoGame.Animation
             using var input = new BinaryReader(new MemoryStream(asset.bytes));
             if (input.ReadUInt32() != 0x314C5348) return null; // HSL1
             var clips = new Clip[10]; // E and Q for Team 7 and the second Naruto rig.
-            for (int i = 0; i < clips.Length; i++) clips[i] = new Clip(input);
+            for (int i = 0; i < clips.Length; i += 2)
+            {
+                var e = new Clip(input);
+                var q = new Clip(input);
+                // Keys in bake_hand_seals.py, paired within the same avatar.
+                (int firstE, int firstQ) = i switch
+                {
+                    2 => (5, 8), // cross / spire
+                    4 => (4, 6), // brace / prayer
+                    6 => (5, 5), // pair, then cross or eye
+                    _ => (6, 8)  // pair / cross
+                };
+                clips[i] = i == 6 ? e.WithLead(e, 14, firstE) : e.WithLead(q, firstQ, firstE);
+                clips[i + 1] = q.WithLead(e, i == 6 ? 14 : firstE, firstQ);
+            }
             return clips;
         }
 

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using NarutoGame.Combat;
+using NarutoGame.Enemies;
 using NarutoGame.Characters;
 using UnityEngine;
 
@@ -184,12 +186,16 @@ namespace NarutoGame.Party
             OnPartyStatsChanged?.Invoke();
         }
 
-        public void ApplyDamageToActive(float rawDamage, bool guarded = false)
+        public void ApplyDamageToActive(float rawDamage, bool guarded = false, EnemyAIController source = null)
         {
-            var m = ActiveMember;
+            ApplyDamage(ActiveMember, rawDamage, guarded, source);
+        }
+
+        internal void ApplyDamage(PartyMemberState m, float rawDamage, bool guarded, EnemyAIController source, bool training = false)
+        {
             if (m == null || !m.IsAlive) return;
             float mitigated = Mathf.Max(5f, rawDamage - m.defense * 0.35f);
-            m.currentHp = Mathf.Max(0f, m.currentHp - mitigated);
+            m.currentHp = Mathf.Max(training ? Mathf.Min(1f, m.currentHp) : 0f, m.currentHp - mitigated);
             if (m.currentHp <= 0.5f)
                 m.heroController?.PlayAction("Knockdown", 0.05f);
             else if (guarded && m.heroController != null && m.heroController.Motion != null)
@@ -198,7 +204,9 @@ namespace NarutoGame.Party
                 m.heroController?.PlayAction("Hit", 0.05f);
             OnPartyStatsChanged?.Invoke();
 
-            if (!m.IsAlive)
+            if (m.IsAlive && source && !guarded)
+                CounterCast.Retaliate(m, source, false);
+            if (!m.IsAlive && m == ActiveMember)
             {
                 // Auto-switch to next living party member if available
                 for (int i = 0; i < members.Count; i++)

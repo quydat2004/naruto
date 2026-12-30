@@ -1,5 +1,7 @@
 using NarutoGame.Animation;
 using NarutoGame.Characters;
+using NarutoGame.Combat;
+using NarutoGame.Enemies;
 using UnityEngine;
 
 namespace NarutoGame.Party
@@ -24,6 +26,7 @@ namespace NarutoGame.Party
         Vector3 _lastCheckedPos;
         string _lastAnim = "Idle";
         ShinobiAnimationRigController _rigController;
+        internal CounterCast Counter { get; set; }
 
         const float WalkSpeed = 2.0f;
         const float JogSpeed  = 4.5f;
@@ -51,9 +54,10 @@ namespace NarutoGame.Party
             if (_attackTimer > 0f) _attackTimer -= dt;
             if (_healTimer > 0f) _healTimer -= dt;
             if (_state.signatureVfx != null && _state.signatureVfx.HoldingPose) return;
+            if (Counter && Counter.Busy) return;
 
             // 1. Healer AI priority: heal party if anyone is below 65% HP
-            if (_state.isHealer && _healTimer <= 0f && _state.currentChakra >= 35f)
+            if (_state.isHealer && _state.signatureVfx && _healTimer <= 0f && _state.currentChakra >= 35f)
             {
                 bool needsHeal = false;
                 foreach (var m in _party.members)
@@ -68,9 +72,10 @@ namespace NarutoGame.Party
                 {
                     _state.currentChakra -= 35f;
                     _healTimer = 8.5f;
-                    _state.heroController?.PlayAction("ShadowClone", 0.08f); // Hand seal heal gesture
-                    _state.signatureVfx?.TriggerSecondarySkill();
-                    _party.HealWholeParty(240f);
+                    _state.signatureVfx.Cast(true, () =>
+                    {
+                        if (_party && _state.IsAlive) _party.HealWholeParty(240f);
+                    });
                     return;
                 }
             }
@@ -176,23 +181,34 @@ namespace NarutoGame.Party
             {
                 // Balanced ~55% player DPS assist; uses signature skill occasionally when chakra allows
                 bool useSkill = _state.currentChakra >= 45f && _state.skillCooldown <= 0f && Random.value < 0.35f;
-                if (useSkill)
+                if (useSkill && _state.signatureVfx)
                 {
                     _state.currentChakra -= 45f;
                     _state.skillCooldown = 7.5f;
-                    _state.heroController?.PlayAction(_state.isHealer ? "ShadowClone" : "Rasengan", 0.06f);
-                    _state.signatureVfx?.TriggerPrimarySkill();
-                    enemy.SendMessage("TakeDamage", _state.attackPower * 0.95f, SendMessageOptions.DontRequireReceiver);
+                    _state.signatureVfx.Cast(false, () =>
+                    {
+                        if (_state.IsAlive && enemy && Vector3.Distance(transform.position, enemy.position) <= AttackRange + .75f)
+                            Attack(enemy, .95f);
+                    });
                     _attackTimer = 1.65f;
                 }
                 else
                 {
                     string[] combos = { "Combo1", "Combo2", "Combo3" };
                     _state.heroController?.PlayAction(combos[Random.Range(0, combos.Length)], 0.05f);
-                    enemy.SendMessage("TakeDamage", _state.attackPower * 0.55f, SendMessageOptions.DontRequireReceiver);
+                    Attack(enemy, .55f);
                     _attackTimer = 1.15f;
                 }
             }
+        }
+
+        void Attack(Transform enemy, float scale)
+        {
+            var target = enemy.GetComponentInParent<EnemyAIController>();
+            if (target && CombatController.ClearSight(transform.position, enemy, transform))
+                target.ReceiveAttack(_state, _state.attackPower * scale, ChakraElement.Taijutsu,
+                (target.transform.position - transform.position).normalized, false);
+            else enemy.SendMessage("TakeDamage", _state.attackPower * scale, SendMessageOptions.DontRequireReceiver);
         }
 
         void SetAnim(string animName)

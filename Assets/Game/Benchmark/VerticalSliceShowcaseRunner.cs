@@ -1187,9 +1187,15 @@ namespace NarutoGame.Benchmark
                 if (player.mode == NinjaLocomotionMode.Airborne) stairsAirFlickers++;
                 if (player.mode == NinjaLocomotionMode.WallClimbing) stairsClimbHijacks++;
             }
+            if (maxPlazaZ <= 11.5f)
+            {
+                foreach (var obstacle in Physics.OverlapSphere(naruto.transform.position+Vector3.up*.46f,
+                    1.3f, ~0, QueryTriggerInteraction.Ignore))
+                    Debug.Log($"[PLAZA] {obstacle.name} point={obstacle.ClosestPointOnBounds(naruto.transform.position)} bounds={obstacle.bounds}");
+            }
             Record("T12_PLAZA_STEPS_NAV",
                 maxPlazaZ > 11.5f && stairsAirFlickers == 0 && stairsClimbHijacks == 0,
-                $"maxPlazaZ={maxPlazaZ:F1}m, maxPlazaY={maxPlazaY:F2}m, airFlickers={stairsAirFlickers}, climbHijacks={stairsClimbHijacks}");
+                $"end={naruto.transform.position}, rival={rival?.transform.position}, maxPlazaZ={maxPlazaZ:F1}m, maxPlazaY={maxPlazaY:F2}m, airFlickers={stairsAirFlickers}, climbHijacks={stairsClimbHijacks}");
 
             ClearInput();
             var world = ShinobiWorldRegionManager.Instance;
@@ -1650,7 +1656,7 @@ namespace NarutoGame.Benchmark
             party.ActiveMember.skillCooldown = 0f;
             combat.ExecuteSignatureSkill(party.ActiveMember);
             SetCam(cam, plazaStage + new Vector3(2.8f, 2.05f, -4.2f), plazaStage + new Vector3(0f, 1.55f, 3.6f));
-            yield return WaitFrames(14);
+            yield return new WaitForSeconds(HeroSignatureVFX.ThrustTime);
             yield return SnapPng("after_07_combat_rasengan_1080p.png");
 
             // Shot 8: Hokage Plaza Sample Duel — Shadow Clone Jutsu!
@@ -1659,7 +1665,7 @@ namespace NarutoGame.Benchmark
             rivalHeroCtrl?.PlayAction("Hit", 0.04f);
             combat.ExecuteUltimateJutsu(party, party.ActiveMember);
             SetCam(cam, plazaStage + new Vector3(-3.3f, 2.25f, -4.6f), plazaStage + new Vector3(0f, 1.55f, 3.2f));
-            yield return WaitFrames(10);
+            yield return new WaitForSeconds(HeroSignatureVFX.SealTime + .1f);
             yield return SnapPng("after_08_shadow_clone_1080p.png");
             naruto.GetComponent<NarutoHeroVFX>()?.ClearClones();
             yield return WaitFrames(4);
@@ -2357,6 +2363,39 @@ namespace NarutoGame.Benchmark
             yield return SnapPng("ui_03_settings_audio_1080p.png");
             Record("U03_SETTINGS_TABS", setTab0Ok && setTab1Ok, $"tab0Ok={setTab0Ok}, tab1Ok={setTab1Ok}");
 
+            hud.OpenSettings(2, VerticalSliceAnimeHUD.MenuPanel.MainMenu);
+            yield return WaitFrames(3);
+            yield return SnapPng("ui_03b_skill_keys.png");
+            var bindings = CombatBindings.Current;
+            var defaults = bindings.Encode();
+            hud.ListenFor(CombatAction.Skill);
+            hud.CaptureBinding(KeyCode.M);
+            hud.ToggleMap();
+            bool reserved = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.Settings &&
+                hud.ListeningFor == CombatAction.Skill && bindings.Encode() == defaults;
+            hud.CaptureBinding(KeyCode.W);
+            hud.CaptureBinding(KeyCode.Escape);
+            Record("U03B_RESERVED_CANCEL", reserved && hud.ListeningFor == null && bindings.Encode() == defaults,
+                "Map and movement reserved, Escape cancels without changing keys");
+            hud.ListenFor(CombatAction.Skill);
+            hud.CaptureBinding(KeyCode.Q);
+            hud.ListenFor(CombatAction.Heavy);
+            hud.CaptureBinding(KeyCode.Alpha2);
+            hud.ListenFor(CombatAction.Guard);
+            hud.CaptureBinding(KeyCode.X);
+            hud.ListenFor(CombatAction.Dodge);
+            hud.CaptureBinding(KeyCode.Keypad6);
+            var savedKeys = bindings.Encode();
+            bindings.Reset();
+            bindings.Restore(savedKeys);
+            Record("U03C_BINDINGS", bindings[CombatAction.Skill] == KeyCode.Q && bindings.Label(CombatAction.Ultimate) == "E" &&
+                bindings.Label(CombatAction.Heavy) == "2" && !bindings.ShortcutFree(KeyCode.Alpha2) &&
+                !bindings.ShortcutFree(KeyCode.X) && bindings.Label(CombatAction.Dodge) == "N6",
+                "Swap, reload, keypad and shortcut ownership");
+            bindings.Restore("109,109,109,109,109,109,109");
+            Record("U03D_INVALID_KEYS", bindings.Encode() == defaults, "Invalid settings restore all defaults");
+            bindings.Restore(savedKeys);
+
             // U04: Fullscreen <-> Windowed Display Mode Switching + Compact 1280x720 Windowed Layout Verification!
             hud.OpenSettings(0, VerticalSliceAnimeHUD.MenuPanel.MainMenu);
             gqm?.SetDisplayMode(true, 1600, 900, savePref: false);
@@ -2368,6 +2407,11 @@ namespace NarutoGame.Benchmark
             bool winOk = gqm != null && !gqm.IsFullscreen && Screen.fullScreenMode == FullScreenMode.Windowed
                       && Screen.width <= 1366 && Screen.height <= 800;
             yield return SnapPng("ui_04_settings_windowed_720p.png");
+            hud.OpenSettings(2, VerticalSliceAnimeHUD.MenuPanel.MainMenu);
+            hud.ListenFor(CombatAction.Kunai);
+            yield return WaitFrames(3);
+            yield return SnapPng("ui_04b_skill_capture_720p.png");
+            hud.CaptureBinding(KeyCode.Escape);
             Record("U04_DISPLAY_MODE_FULLSCREEN_WINDOWED", fsOk && winOk,
                 $"fsOk={fsOk}, winOk={winOk}, winRes={Screen.width}x{Screen.height}, mode={Screen.fullScreenMode}");
 
@@ -2384,10 +2428,27 @@ namespace NarutoGame.Benchmark
             yield return WaitFrames(6);
             bool pauseOk = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.PauseMenu && Mathf.Approximately(Time.timeScale, 0f);
             yield return SnapPng("ui_05_pause_menu_1080p.png");
+            hud.OpenSettings(2, VerticalSliceAnimeHUD.MenuPanel.PauseMenu);
+            hud.ListenFor(CombatAction.Light);
+            hud.CaptureBinding(KeyCode.L);
+            bool pauseKeys = bindings.Label(CombatAction.Light) == "L" && Time.timeScale == 0 && player.inputLocked;
+            hud.CloseAllMenus();
+            yield return WaitFrames(3);
+            yield return SnapPng("ui_05b_custom_hud.png");
+            hud.ToggleMap();
+            bool opened = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.WorldMap && player.inputLocked;
+            hud.ToggleMap();
+            Record("U05B_TOGGLE_MAP", opened && !hud.IsMenuActive && !player.inputLocked && Time.timeScale == 1,
+                "Map shortcut opens and returns to gameplay");
+            hud.OpenSettings(2);
+            hud.ResetBindings();
+            Record("U05C_RESET_KEYS", pauseKeys && bindings.Encode() == defaults && Time.timeScale == 0,
+                "Pause menu bindings and key-only reset");
+            hud.OpenPauseMenu();
             Record("U05_PAUSE_MENU", pauseOk, $"activeMenu={hud.ActiveMenu}, timeScale={Time.timeScale:F1}");
 
             // U06: Illustrated 6-Village Shinobi Continent Atlas (Konoha + Suna selected)
-            hud.SetWorldMapOpen(true, "Konoha");
+            hud.ToggleMap();
             yield return WaitFrames(6);
             bool mapKonohaOk = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.WorldMap && Time.timeScale == 0f && player.inputLocked;
             yield return SnapPng("ui_06_world_map_konoha_1080p.png");
@@ -2439,6 +2500,8 @@ namespace NarutoGame.Benchmark
             bool locked = CombatController.Instance?.LockedTarget != null;
             bool combatHudOk = player.IsGuarding && locked && rival != null && rival.IsAlive;
             yield return SnapPng("ui_10_combat_boss_guard_1080p.png");
+            yield return WaitFrames(15);
+            yield return SnapPng("ui_10b_lock_on.png");
             player.vGuard = false;
             player.useVirtualInput = false;
             CombatController.Instance?.ClearLockOn();

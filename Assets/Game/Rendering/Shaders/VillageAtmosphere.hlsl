@@ -3,6 +3,9 @@
 
 // x = cloud opacity, y = wetness, z = low mist, w = suspended dust
 float4 _VillageWeather;
+float4 _CastWave;   // ground centre xz, radius, strength
+float4 _CastOrigin; // world position, inverse squared radius
+half4 _CastLight;   // hue, envelope
 TEXTURE2D(_VillageNoise);
 SAMPLER(sampler_VillageNoise);
 
@@ -34,6 +37,19 @@ half3 VillageAir(half3 rgb, float3 p, half fog)
     half glare = facing * facing;
     half sunShaft = (glare * glare * .24h + glare * .07h) * (1.0h - _VillageWeather.y * .85h);
     haze += _MainLightColor.rgb * half3(1.08h, .94h, .74h) * sunShaft;
-    return MixFog(lerp(rgb,haze,scatter),fog);
+    half3 color = MixFog(lerp(rgb,haze,scatter),fog);
+    // Keep the focal plane bright and pull down the distant scenery briefly.
+    UNITY_BRANCH if (_CastLight.w > .001h)
+    {
+        float3 d = p - _CastOrigin.xyz;
+        half local = saturate(1 - dot(d,d) * _CastOrigin.w * .36);
+        half background = (1-local) * _CastLight.w;
+        color *= 1 - background * half3(.27h,.24h,.19h);
+        float edgeDistance = length(p.xz - _CastWave.xy) - _CastWave.z;
+        half bounce = saturate(1 - abs(d.y)*.46);
+        half front = exp2(-3.5 * edgeDistance * edgeDistance) * bounce * _CastWave.w;
+        color += _CastLight.rgb * (.14h * local * local * _CastLight.w + .35h * front);
+    }
+    return color;
 }
 #endif

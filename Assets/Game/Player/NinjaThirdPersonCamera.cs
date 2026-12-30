@@ -1,5 +1,7 @@
 using NarutoGame.Combat;
 using NarutoGame.Map;
+using NarutoGame.Party;
+using NarutoGame.VerticalSlice;
 using UnityEngine;
 
 namespace NarutoGame.Player
@@ -48,6 +50,8 @@ namespace NarutoGame.Player
         float _pitch = TravelPitch;
         float _currentDist = 4.9f;
         float _contextDistOffset;
+        float _duelAngle;
+        Vector3 _duelFocus;
         float _landingDipOffset;
         float _landingDipVel;
         float _shakeTimer;
@@ -86,6 +90,14 @@ namespace NarutoGame.Player
             }
         }
 
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || cutsceneOverride || menuPanoramaMode || isPauseMenuOpen) return;
+            var hud = VerticalSliceAnimeHUD.Instance;
+            if (hud && (hud.hideHudForPortraitShot || hud.IsMenuActive)) return;
+            PartyManager.Instance?.ActiveMember?.signatureVfx?.DrawPortrait(Screen.width, Screen.height);
+        }
+
         void OnDestroy()
         {
             if (NinjaPlayerController.Instance != null)
@@ -108,6 +120,8 @@ namespace NarutoGame.Player
             _pitch = _targetPitch = TravelPitch;
             _cursorLockGraceFrames = 2;
             _contextDistOffset = 0f;
+            _duelAngle = 0;
+            _duelFocus = Vector3.zero;
             _smoothedPivot = target.position + Vector3.up * pivotHeight;
             _pivotInit = true;
             _currentDist = distance;
@@ -187,7 +201,7 @@ namespace NarutoGame.Player
                        || (WorldMapAndMinimapUI.Instance != null && WorldMapAndMinimapUI.Instance.IsWorldMapOpen)
                        || (NinjaPlayerController.Instance != null && NinjaPlayerController.Instance.inputLocked);
 
-            if (uiOpen)
+            if (uiOpen || VerticalSliceAnimeHUD.UsingMapCursor)
             {
                 SetCursorLocked(false);
                 _cursorLockGraceFrames = 2;
@@ -287,13 +301,20 @@ namespace NarutoGame.Player
                 Mathf.Lerp(_smoothedPivot.z, rawPivot.z, xzAlpha)
             );
 
-            Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
+            // Open the angle at melee range so both fighters remain visible.
+            // Keep the collision sweep anchored on the player's side of walls.
+            Vector3 gap = lockOnTarget ? lockOnTarget.position - target.position : Vector3.zero;
+            float close = lockOnTarget ? Mathf.SmoothStep(1, 0, (gap.magnitude - 1.6f)/7.5f) : 0;
+            float blend = 1 - Mathf.Exp(-7.5f*dt);
+            _duelAngle = Mathf.Lerp(_duelAngle, 39f*close, blend);
+            _duelFocus = Vector3.Lerp(_duelFocus,Vector3.ClampMagnitude(gap*.46f,1.7f)*close,blend);
+            Quaternion rot = Quaternion.Euler(_pitch, _yaw - _duelAngle, 0f);
             Vector3 desiredDir = rot * Vector3.back;
 
             float desiredTotalDist = Mathf.Clamp(distance + _contextDistOffset, minDistance, maxDistance + 1.2f);
             // Start on the player's side of a wall, even if the pivot is still
             // catching up after a dash. Ease out of cover but retract immediately.
-            Vector3 boom = _smoothedPivot + desiredDir * desiredTotalDist - rawPivot;
+            Vector3 boom = _smoothedPivot + _duelFocus + desiredDir * desiredTotalDist - rawPivot;
             float boomLength = boom.magnitude;
             Vector3 castDir = boomLength > .001f ? boom / boomLength : desiredDir;
             float targetDist = boomLength;
@@ -319,7 +340,9 @@ namespace NarutoGame.Player
                 _shakeTimer -= dt;
                 float shake = _shakeAmp * Mathf.Clamp01(_shakeTimer * 4.5f);
                 if (targetDist < boomLength) shake = Mathf.Min(shake, 0.06f);
-                finalPos += Random.insideUnitSphere * shake;
+                // Decaying impulse without changing the combat random sequence.
+                float phase = _shakeTimer * 85f;
+                finalPos += rot * new Vector3(Mathf.Sin(phase)*.53f, Mathf.Sin(phase*.71f)*.38f, 0) * shake;
                 if (_shakeTimer <= 0f) _shakeAmp = 0f;
             }
 

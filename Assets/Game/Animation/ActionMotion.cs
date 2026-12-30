@@ -19,7 +19,12 @@ namespace NarutoGame.Animation
         int _serial, _heavySerial = -1;
         Vector3 _plant;
         int _plantSerial = -1;
-        public void BeginHeavyKick() => _heavySerial = _hero.ActionSerial;
+        bool _counter;
+        public void BeginHeavyKick(bool counter = false)
+        {
+            _heavySerial = _hero.ActionSerial;
+            _counter = counter;
+        }
         bool Heavy => _heavySerial == _hero.ActionSerial;
         public int TrailVertices => _ink?.VertexCount ?? 0;
         SkillRibbons _ink;
@@ -135,6 +140,12 @@ namespace NarutoGame.Animation
                     float arc = Lerp(1.12f,-.89f,sweep);
                     float reach = Lerp(.46f,.78f,extend);
                     foot = new Vector3(Sin(arc)*reach, .67f+.33f*extend, Cos(arc)*reach);
+                    if (_counter)
+                    {
+                        foot.y += .18f*extend;
+                        _anim.bodyRotation = Quaternion.AngleAxis(19f*(1-2*sweep)*chamber,transform.up)*_anim.bodyRotation;
+                        _anim.bodyPosition += transform.forward * (.07f*extend);
+                    }
                     extend = chamber;
                     Wrist(false,new Vector3(.55f,1.06f,-.26f),chamber*.94f);
                     _anim.bodyRotation = Quaternion.AngleAxis(13f*chamber,transform.forward)*_anim.bodyRotation;
@@ -162,6 +173,15 @@ namespace NarutoGame.Animation
                 path += new Vector3(side*.064f,throwing ? .076f : -.046f,-.113f)*load;
                 path += new Vector3(side*(jab ? .035f : .092f),throwing ? .16f : .048f,0)*Sin(PI*extend);
                 path += new Vector3(-side*.07f,-.107f,.046f)*recover;
+                if (!throwing && controlled)
+                {
+                    // Shift from the rear foot into the fist, then settle back into guard.
+                    float transfer = extend - .57f*load - .35f*recover;
+                    _anim.bodyRotation = Quaternion.AngleAxis(-side*(jab ? 8 : 13)*transfer, transform.up)
+                        * Quaternion.AngleAxis(4f*transfer,transform.right)*_anim.bodyRotation;
+                    _anim.bodyPosition += transform.rotation * new Vector3(-side*.022f*transfer,
+                        -.024f*(load+recover), .046f*transfer);
+                }
                 Wrist(jab,path,arms*.96f);
                 Wrist(!jab,new Vector3(-side*(.16f+.07f*extend),1.31f+.064f*load-.06f*extend,
                     .28f+.096f*load-.108f*extend),arms*.95f);
@@ -172,6 +192,7 @@ namespace NarutoGame.Animation
         {
             _count=0;
             _heavySerial=_plantSerial=-1;
+            _defenseAt = -10;
             _lift=_shield=0;
             ClearDefense();
             _ink?.Clear();
@@ -182,7 +203,7 @@ namespace NarutoGame.Animation
 
         void LateUpdate()
         {
-            if (!Player || !_rig)
+            if ((!Player && !_hero.isClone) || !_rig)
             {
                 if (_count>0) ResetMotion();
                 return;
@@ -229,21 +250,39 @@ namespace NarutoGame.Animation
                 _points[_count]=point;
                 _times[_count++]=now;
             }
-            if (_count<2) { if (_ink?.VertexCount>0) _ink.Clear(); return; }
+            bool defense = Player && now-_defenseAt < .47f;
+            bool ward = Player && _shield > .02f && id==Guard;
+            bool slash = Player && acting && id!=Throw && t>impact*.35f && t<impact+.255f;
+            if (_count<2 && !defense && !ward && !slash)
+            {
+                if (_ink?.VertexCount>0) _ink.Clear();
+                return;
+            }
             var camera = Camera.main;
-            if (!camera) return;
+            if (!camera) { _ink?.Clear(); return; }
             if (_ink==null) _ink=new SkillRibbons();
             _ink.Begin(camera.transform);
+            if (ward) DrawWard();
+            if (defense) DefenseWave(now-_defenseAt);
+            if (slash) StrikeArc(t,impact,id==Jab,kick,heavy);
+            if (_count<2) { _ink.Draw(); return; }
             var color=heavy ? new Color(1f,.22f,.048f) : kick ? new Color(1f,.47f,.055f) : new Color(.045f,.74f,1f);
+            if (heavy && _counter) color = Gold;
             float fade=Smooth(1-(now-_times[_count-1])/duration);
             float width=dash ? .066f : heavy ? .164f : kick ? .119f : .075f;
+            if (_hero.isClone)
+            {
+                color = new Color(1f,.58f,.085f);
+                width *= .74f;
+                fade *= .83f;
+            }
             var end = _points[_count-1];
             var dir = (end-_points[0]).normalized;
             var normal = Vector3.Cross(dir, camera.transform.position-end).normalized;
             _ink.Trail(_points,_count,-normal*width*.32f,width*1.7f,color,fade*.32f);
             _ink.Trail(_points,_count,Vector3.zero,width,color,fade);
             _ink.Trail(_points,_count,normal*(dash ? .27f : width*.86f),width*.26f,color,fade*.8f);
-            if (dash) _ink.Trail(_points,_count,-transform.up*.32f,.019f,color,fade*.55f);
+            if (dash) DashWake(end, dir, fade);
             float flash = Smooth(1-Abs(t-(heavy ? SweepContact : impact))/.068f)*fade;
             if (acting && id!=Throw && flash>.01f)
             {

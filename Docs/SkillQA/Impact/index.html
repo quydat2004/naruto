@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhẫn thuật · Âm thanh và hiệu ứng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff7ed;background:#0b111b;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1140px,92vw);margin:48px auto}
+h1{font-size:clamp(28px,4vw,50px);line-height:1.16;margin:12px 0}
+h2{font-size:23px;margin:38px 0 14px}
+p{color:#b6c1cf;max-width:74ch;margin:6px 0 20px}
+header{border-left:4px solid #ffb43c;padding-left:20px}
+small{color:#ffc363;letter-spacing:.12em;font-weight:700}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{background:#151e2b;border:1px solid #2b3646;border-radius:14px;overflow:hidden}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
+span{color:#abb9cc;font-size:14px;display:block}
+button{font:inherit;font-size:14px;font-weight:700;padding:10px 15px;border:0;border-radius:24px;cursor:pointer;white-space:nowrap;background:#ffc365;color:#17130c}
+button[aria-pressed=true]{background:#74d9f4}
+button:hover,button:focus-visible{outline:2px solid white;outline-offset:3px}
+#status{color:#ffe2a9}
+figure{margin:0 0 40px}
+select{max-width:100%;font:inherit;color:inherit;padding:7px 12px;border-radius:8px;border:1px solid #526072;background:#151e2b}
+.compare{position:relative;isolation:isolate;overflow:hidden;margin:16px 0;border-radius:12px;--cut:38%}
+#before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.compare::after{content:"";position:absolute;inset:0 auto 0 var(--cut);width:2px;background:white;box-shadow:0 0 8px #0007;pointer-events:none}
+.compare b{position:absolute;top:10px;left:12px;background:#0b111be0;border-radius:5px;padding:3px 10px;font-size:14px;pointer-events:none}
+.compare b:last-child{left:auto;right:12px;color:#ffc365}
+.compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;touch-action:pan-y}
+.compare:focus-within{outline:3px solid #ffc365;outline-offset:4px}
+figcaption{color:#b6c1cf;font-size:15px}
+@media(max-width:760px){main{margin:26px auto}section{grid-template-columns:1fr}footer{padding:12px}}
+</style>
+<main>
+<header><small>ĐỘI 7 &nbsp; / &nbsp; PHÒNG TẬP</small>
+<h1>Hiệu ứng và âm thanh nhẫn thuật</h1>
+<p>Chọn một chiêu để nghe thử. Ảnh chụp từ Unity. Các nút phát âm thanh trực tiếp từ thư mục dự án.</p></header>
+<h2>So sánh trước và sau</h2>
+<figure>
+<select id="scene" aria-label="Chọn cảnh so sánh">
+<option value="Medium_Konoha">Làng Lá · Phố chính</option>
+<option value="Itachi_Cast">Itachi · Thiên Chiếu</option>
+<option value="Gaara_Cast">Gaara · Sa Phược Cữu</option>
+<option value="Naruto_Cast">Naruto · Rasenshuriken</option>
+<option value="Naruto_E_Wide">Naruto · Rasengan</option>
+<option value="Naruto_Q_Wide">Naruto · Ảnh Phân Thân</option>
+</select>
+<div class="compare">
+<img id="after" src="Medium_Konoha.png" alt="Bản mới">
+<img id="before" src="Before/Medium_Konoha.png" alt="Bản trước">
+<input id="cut" type="range" min="0" max="100" value="38" aria-label="Phần trăm ảnh cũ bên trái">
+<b>Trước</b><b>Sau</b>
+</div>
+<figcaption>Kéo trên ảnh hoặc dùng phím mũi tên để so sánh hai lần chạy cùng bài thử. Thời điểm chuyển động của cây và nhân vật có thể khác nhau.</figcaption>
+</figure>
+<div id="status" role="status"></div>
+<h2>Đội 7</h2>
+<p>Bản Windows sáu làng cho phép điều khiển Naruto. Sáu chiêu còn lại thuộc cảnh OpenWorld. Tiếng tụ lực phát trước đòn đánh 0,33 giây.</p>
+<section id="heroes"></section>
+<h2>Phản công trong đấu tập</h2>
+<p>Nhấn F6 trong game để chọn đối thủ. Bản nghe thử mô phỏng một lần đánh trúng. Khi né thành công trong game, bạn chỉ nghe phần phóng chiêu.</p>
+<section id="counters"></section>
+</main>
+<script>
+const scene = document.querySelector('#scene');
+const cut = document.querySelector('#cut');
+cut.oninput = () => cut.parentElement.style.setProperty('--cut',cut.value+'%');
+scene.onchange = () => {
+  for(const id of ['before','after']){
+    const photo = document.getElementById(id);
+    photo.src = (id==='before' ? 'Before/' : '') + scene.value + '.png';
+    photo.alt = (id==='before' ? 'Trước · ' : 'Sau · ') + scene.selectedOptions[0].text;
+  }
+};
+scene.onchange();
+cut.oninput();
+const clips = '../../../Assets/Game/Resources/Audio/Skills/';
+const statusLine = document.querySelector('#status');
+let active, timer, playing=[];
+function stop(){
+  clearTimeout(timer);
+  for(const sound of playing) sound.pause();
+  playing=[];
+  if(active){active.textContent='▶ Nghe';active.setAttribute('aria-pressed','false')}
+  active=null;
+}
+function card(group,shot,title,detail,first,second,delay,gain=0.57){
+  const row=document.createElement('article');
+  row.innerHTML='<img loading="lazy" alt=""><footer><div><strong></strong><span></span></div><button aria-pressed="false">▶ Nghe</button></footer>';
+  row.querySelector('img').src=shot+'.png';
+  row.querySelector('strong').textContent=title;
+  row.querySelector('span').textContent=detail;
+  const button=row.querySelector('button');
+  button.setAttribute('aria-label','Nghe hoặc dừng '+title);
+  button.onclick=()=>{
+    const same=active===button;
+    stop();
+    if(same)return;
+    statusLine.textContent='';
+    active=button;
+    button.textContent='■ Dừng';
+    button.setAttribute('aria-pressed','true');
+    const parts=[first,second].filter(Boolean).map(name=>new Audio(clips+name+'.wav'));
+    playing=parts;
+    const play=(sound,volume)=>{
+      sound.volume=volume;
+      sound.play().catch(()=>{
+        if(playing!==parts)return;
+        stop();
+        statusLine.textContent='Không đọc được tệp âm thanh. Hãy mở trang này từ thư mục dự án.';
+      });
+    };
+    parts[0].volume=gain;
+    if(second)parts[0].onplaying=()=>{
+      if(playing===parts)timer=setTimeout(()=>play(parts[1],group==='heroes' ? .89 : .68),delay);
+    };
+    for(const sound of parts)sound.onended=()=>{
+      if(playing===parts && parts.every(s=>s.ended))stop();
+    };
+    play(parts[0],gain);
+  };
+  document.getElementById(group).append(row);
+}
+for(const [who,key,name,fx,lead] of [
+  ['Naruto','E','Rasengan','Rasengan','WindUp'],
+  ['Naruto','Q','Ảnh Phân Thân','Clones'],
+  ['Sasuke','E','Chidori','Chidori','SparkUp'],
+  ['Sasuke','Q','Chidori Stream','Discharge'],
+  ['Sakura','E','Anh Hoa Xung Kích','Slam'],
+  ['Sakura','Q','Chưởng Tiên Thuật','Heal'],
+  ['Kakashi','E','Raikiri','Blade','SparkUp'],
+  ['Kakashi','Q','Kamui','Vortex']
+])card('heroes',who+'_'+key+(who==='Naruto' ? (key==='E' ? '_28' : '_21') : ''),name,who+' · '+key,lead||fx,lead&&fx,330,lead ? .52 : .89);
+for(const [who,name,fx,hit,time] of [
+  ['Naruto','Rasenshuriken','Wind','CutHit',270],
+  ['Sasuke','Hào Hỏa Cầu','Flame','WaveHit',270],
+  ['Kakashi','Lôi Truyền','Chidori','ArcHit',130],
+  ['Sakura','Phá địa','Force','RockHit',170],
+  ['Gaara','Sa Phược Cữu','Bind','BindHit',270],
+  ['Shikamaru','Ảnh Phùng Thuật','Phantom','BindHit',270],
+  ['Neji','Bát Quái Hồi Thiên','Force','WaveHit',170],
+  ['Pain','Thần La Thiên Chinh','Force','WaveHit',270],
+  ['Itachi','Thiên Chiếu','Flame','WaveHit',270],
+  ['Madara','Hào Hỏa Diệt Khước','Flame','WaveHit',270]
+])card('counters',who+'_Cast',name,who+' · '+time+' ms',fx,hit,time);
+</script>
+</html>

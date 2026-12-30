@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naruto · Kỹ năng tại Làng Lá</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1380px;padding:clamp(12px,3vw,38px);background:#0e1922;color:#f8f4ea;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(22px,2vw,32px);margin:0 auto 0 0}
+small{display:block;color:#92c9c1;font-size:12px;letter-spacing:.15em}
+nav{margin:1.1em 0}
+button{background:#193241;border:1px solid #507285;color:inherit;font:inherit;padding:.4em .83em;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#ffda91;color:#172532;border-color:#ffda91}
+button:hover{border-color:#ffda91}
+figure{position:relative;margin:0;overflow:hidden;border-radius:9px;--cut:34%}
+img,video{display:block;width:100%;aspect-ratio:16/9}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+figure::after{content:"";position:absolute;left:var(--cut);inset-block:0;width:2px;background:white;pointer-events:none}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:3px solid #ffda91}
+span{position:absolute;top:12px;left:12px;background:#081927dc;padding:.22em .68em;border-radius:4px}
+span+span{left:auto;right:12px}
+footer{justify-content:space-between;color:#bccfda;margin-top:12px}
+a{color:#ffda91}
+[hidden]{display:none}
+</style>
+<header>
+  <h1><small>SÁU LÀNG　/　WIN64</small>Naruto tại Làng Lá</h1>
+  <a href="Skills.mp4">Tải video</a> · <a href="Skills.txt">Kết quả kiểm tra</a>
+</header>
+<nav aria-label="Chọn đoạn">
+  <button>Video E và Q</button><button>E · Tụ lực</button><button>E · Rasengan</button>
+  <button>Q · Ảnh Phân Thân</button><button>Trang phục</button>
+</nav>
+<video muted loop playsinline controls preload="metadata" src="Skills.mp4" poster="After_E.png"></video>
+<figure hidden>
+  <img id="new" alt="Sau khi nâng cấp">
+  <img id="old" alt="Trước khi nâng cấp">
+  <span>Trước</span><span>Sau</span>
+  <input type="range" value="34" aria-label="Tỷ lệ hiển thị ảnh trước khi nâng cấp">
+</figure>
+<footer>
+  <div id="note" aria-live="polite"></div>
+  <a id="full" target="_blank" hidden>Xem ảnh mới ở kích thước gốc</a>
+</footer>
+<script>
+const buttons=document.querySelectorAll('button'), video=document.querySelector('video');
+const picture=document.querySelector('figure'), slider=document.querySelector('input');
+const full=document.querySelector('#full'), note=document.querySelector('#note');
+function reveal(){
+  picture.style.setProperty('--cut',slider.value+'%');
+  picture.querySelectorAll('span').forEach((label,i)=>label.hidden=i?slider.value>87:slider.value<13);
+}
+slider.oninput=reveal;
+function selectShot(i){
+  buttons.forEach((button,n)=>button.setAttribute('aria-pressed',n===i));
+  video.hidden=i!==0;
+  full.hidden=picture.hidden=i===0;
+  if(!i){
+    note.textContent='Bản Windows ở mức Cao · 1280 × 720 · 30 hình/giây · Không âm thanh';
+    video.play().catch(()=>{});
+    return;
+  }
+  video.pause();
+  const key=['','Charge','E','Q','Portrait'][i];
+  document.querySelector('#old').src='Before_'+key+'.png';
+  document.querySelector('#new').src=full.href='After_'+key+'.png';
+  note.textContent=(i===4?'Cao':'Trung bình')+' · Kéo ngang trên ảnh hoặc dùng phím mũi tên để so sánh.';
+  slider.value=34;
+  reveal();
+}
+buttons.forEach((button,i)=>button.onclick=()=>selectShot(i));
+selectShot(0);
+</script>
+</html>

@@ -2,6 +2,16 @@
 
 > **[Chơi Naruto Open World trên Windows](Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe)**. Giữ nguyên thư mục `NarutoOpenWorld_Data` bên cạnh tệp chạy. [Khám phá Làng Lá và quán mì](Docs/VillageLife/README.md).
 
+**[Xem hiệu ứng và nghe thử chiêu thức](Docs/SkillQA/Impact/index.html)** · Bản Windows đã bỏ nhạc nền. Vào **Cài đặt → Âm thanh & Camera** để chỉnh riêng tiếng chiêu thức. Không có giọng nói.
+
+**[Đấu tập với 49 nhân vật và tra cứu phản chiêu](Docs/PhanCong.md)** · Nhấn **F6**, chọn đối thủ và đánh trúng một lần để xem họ kết ấn đáp trả. Dưới thanh máu đối thủ có đồng hồ hồi chiêu.
+
+**[Xem kết ấn khi chơi E và Q](Docs/HandSeals/Casts.mp4)** · [Xem chậm Đội 7](Docs/HandSeals/Team7_HandSeals.mp4) · [Động tác và thời gian ra chiêu](Docs/HandSeals/README.md)
+
+**[So sánh thể thuật, né và đỡ trước và sau nâng cấp](Docs/CombatQA/index.html)** · [Xem đòn phản kích](Docs/CombatQA/Counter.png) · [Xem cảnh báo chiêu diện rộng](Docs/CombatQA/Danger.png)
+
+**[So sánh hiệu ứng Rasengan và Ảnh Phân Thân trước bản kết ấn](Docs/SkillQA/index.html)** · [Kiểm thử kỹ năng hiện tại](Docs/HandSeals/Win64.txt)
+
 **[So sánh đồ họa trước và sau, xem cả sáu làng](Docs/AtmosphereQA/index.html)** · [Kết quả đo trên Intel UHD và cách kiểm thử](Docs/AtmosphereQA/README.md)
 
 <details>
@@ -11,7 +21,7 @@ Cảnh `Assets/Game/Scenes/VerticalSlice_KonohaNaruto.unity` chứa menu và c�
 
 </details>
 
-> **Fan game cá nhân** phong cách anime stylized (Unity **2022.3.62f3** + URP **14.0.12** + Blender **5.2.3 LTS**). Toàn bộ nhân vật Đội 7, shader cel/nước/fog, chunk thế giới mở, biểu tượng game và nhạc nền/SFX đều được tự dựng hoặc tự tổng hợp, **không sao chép tài sản thương mại**.
+> **Fan game cá nhân** phong cách anime stylized (Unity **2022.3.62f3** + URP **14.0.12** + Blender **5.2.3 LTS**). Toàn bộ nhân vật Đội 7, shader cel/nước/fog, chunk thế giới mở, biểu tượng game và hiệu ứng âm thanh đều được tự dựng hoặc tự tổng hợp, **không sao chép tài sản thương mại**.
 
 ---
 
@@ -24,6 +34,16 @@ Sau khi chỉnh sửa game, chạy `.\Tools\BuildAndTest.ps1` trong PowerShell t
 
 ## 2. Điều khiển
 
+[Xem màn hình đổi phím](Docs/ControlsQA/Keys.png) · [Xem ví dụ sau khi đổi phím và vị trí nút M](Docs/ControlsQA/CustomHUD.png)
+
+Từ menu chính hoặc khi tạm dừng bằng **Esc**, mở **Cài đặt → Phím kỹ năng**. Bấm ô phím của một kỹ năng rồi nhấn chữ cái hoặc số mới. Nếu chọn phím của một kỹ năng khác, hai kỹ năng sẽ đổi phím cho nhau. Thay đổi có hiệu lực ngay và được lưu trên máy. Nhấn **Esc** để hủy thao tác đang chờ hoặc chọn **Đặt lại phím** để khôi phục bảy phím mặc định.
+
+Các phím **W A S D**, **F G H** và **M** được dành cho di chuyển, tương tác và bản đồ. Khi gán phím số, **X** hay **V** cho một kỹ năng, game ưu tiên lựa chọn của bạn trên phím đó. **N0–N9** là các phím số ở cụm bên phải bàn phím.
+
+Nhấn **M** để mở hoặc đóng bản đồ khi đang chơi hoặc tạm dừng. Bạn cũng có thể giữ **Alt trái** rồi bấm nút **M** ở góc dưới bên phải bản đồ nhỏ.
+
+### Phím mặc định
+
 | Phím | Thao tác |
 | --- | --- |
 | WASD hoặc mũi tên | Di chuyển theo hướng camera |
@@ -33,12 +53,20 @@ Sau khi chỉnh sửa game, chạy `.\Tools\BuildAndTest.ps1` trong PowerShell t
 | Space, C | Nhảy hoặc nhảy kép, lướt né |
 | F, M, Esc | Mở cửa khi có lời nhắc, bản đồ, tạm dừng |
 | F5 | Lưu nhanh hành trình |
+| F6 | Chọn, đổi hoặc dừng đấu tập |
 | Esc → Về cổng làng | Trở lại điểm dịch chuyển của làng hiện tại nếu bị kẹt |
 | G tại quầy Ichiraku, H | Mua mì với giá 120 Ryo, ăn một phần để hồi tối đa 450 HP |
 | Chuột trái hoặc J, K, R | Đánh thường, đánh nặng, ném kunai |
 | T hoặc Ctrl trái | Đỡ và phản đòn |
+| K trong 1,15 giây sau khi đỡ hoặc né chuẩn | Đá phản kích một lần, không tốn thể lực. Sát thương cơ bản bằng 2,4 lần sức tấn công. |
 | Tab hoặc chuột giữa | Khóa hoặc bỏ khóa mục tiêu |
 | E, Q | Rasengan, Ảnh Phân Thân |
+
+Nhấn E hoặc Q một lần để nhân vật tự kết ấn. Khung cận cảnh bên trái cho thấy hai bàn tay đổi thế trong khi bạn vẫn quan sát được đối thủ. Nếu bị đánh trúng hoặc lướt né trước lúc phát chiêu, nhân vật dừng kết ấn. Chakra đã tiêu và thời gian hồi chiêu vẫn được tính từ lúc bấm phím.
+
+Khi thấy ba vệt đỏ tụ vào tay đối thủ, chuẩn bị đỡ hoặc né. Với chiêu diện rộng, vòng đỏ ngoài cùng đánh dấu ranh giới và vòng sáng bên trong lan ra theo thời gian. Khi phòng thủ thành công đúng lúc, thanh vàng dưới lời nhắc **K** đếm thời gian phản kích còn lại. Đá quét thường vẫn tốn 20 thể lực.
+
+Chạy `.\Tools\BuildAndTest.ps1 -CombatQA` để kiểm tra thêm chuyển động và giao chiến. Mỗi bài ghi 270 ảnh trong thư mục `Action` hoặc `Duel` của lần chạy. Phần kiểm tra bổ sung sau video đối đầu ghi riêng ảnh chiêu diện rộng và cú đá phản kích.
 
 [Xem hướng dẫn di chuyển](Docs/TraversalQA/README.md) · [Kiểm tra kiến trúc](Docs/ArchitectureQA/README.md)
 
@@ -51,7 +79,7 @@ Naruto/
 │   ├── Editor/                         # Bộ công cụ import, build & QA tự động (Gate 0 → Gate 7)
 │   ├── Game/
 │   │   ├── Animation/                  # ShinobiAnimationRigController (IK/BlendTree), SecondaryMotion & CastOrganicMotionBridge (49 NV)
-│   │   ├── Audio/                      # GameAudioManager.cs (nhạc ngũ cung crossfade & SFX chiến đấu/jutsu tự tổng hợp)
+│   │   ├── Audio/                      # GameAudioManager.cs (tiếng ra chiêu, va chạm và môi trường)
 │   │   ├── Benchmark/                  # Bộ kiểm chứng & đo hiệu năng tự động Win64 (Gate 0 → Gate 7)
 │   │   ├── Characters/                 # NarutoHero (166), SasukeHero (168), SakuraHero (161), KakashiHero (181)
 │   │   │   ├── <Hero>Hero/Authoring~/  # File gốc Blender .blend của Đội 7

@@ -30,6 +30,8 @@ namespace NarutoGame.Benchmark
             var pixels = new Texture2D(960,540,TextureFormat.RGB24,false);
             var log = new StringBuilder("frame,yaw,guard,hp,enemy,action,leftX,leftY,leftZ,rightX,rightY,rightZ,lowestWrist,hips,x,z,range,steps\n");
             int parries=0, hits=0;
+            bool parryWindow=false, earlyBonus=false;
+            int warningFrames=0;
             void Parry(bool perfect,Vector3 pos) { if (perfect) parries++; }
             void Hit(string text,Vector3 p,float damage,bool crit) { hits++; }
             combat.OnPerfectDodgeOrParry += Parry;
@@ -69,6 +71,12 @@ namespace NarutoGame.Benchmark
                 player.vMoveZ=Vector3.Dot(direction,front);
                 yield return null;
                 yield return end;
+                if (rival.WarningVertices>0) warningFrames++;
+                if (combat.CounterRemaining>0)
+                {
+                    if (parries==0) earlyBonus=true;
+                    else parryWindow |= combat.Parried;
+                }
                 var delta = rival.transform.position-root.position;
                 float yaw = Vector3.Angle(root.forward, Vector3.ProjectOnPlane(delta,Vector3.up));
                 if (f>=8 && f<80)
@@ -116,8 +124,95 @@ namespace NarutoGame.Benchmark
             Record(blockDamage>0 && cleanDamage>blockDamage,$"block={blockDamage:F1} direct={cleanDamage:F1}");
             Record(parries==1,$"perfect parries={parries}");
             Record(hits==3,$"combo hits={hits}");
+            Record(warningFrames>=12, $"Melee warning visible for {warningFrames} frames");
+            Record(!earlyBonus && parryWindow && combat.CounterRemaining<=0, "Counter opens only on contact and expires");
+            yield return CheckCounter(player,combat,camera,hero,rival);
             File.WriteAllText(Path.Combine(_dir,"duel.csv"),log.ToString());
             File.WriteAllLines(Path.Combine(_dir,"duel.txt"),_report);
+        }
+
+        IEnumerator CheckCounter(NinjaPlayerController player, CombatController combat, Camera camera,
+            PartyMemberState hero, EnemyAIController rival)
+        {
+            var root=hero.actorObject.transform;
+            rival.tier=EnemyTier.EliteJonin;
+            rival.attackRange=0;
+            rival.detectRange=13;
+            for (int i=0;i<90 && !rival.ChargingBurst;i++) yield return null;
+            bool started=rival.ChargingBurst;
+            var rig = rival.GetComponentInChildren<Animator>();
+            var left = rig.GetBoneTransform(HumanBodyBones.LeftHand);
+            var right = rig.GetBoneTransform(HumanBodyBones.RightHand);
+            int held = 0;
+            float hp=hero.currentHp;
+            int frames=0;
+            while(rival.ChargingBurst && frames++<48)
+            {
+                if (Vector3.Distance(left.position,right.position) < .21f) held++;
+                if ((frames==7 || frames==16) && _offscreen)
+                {
+                    Vector3 focus=rival.transform.position+Vector3.up*1.38f+rival.transform.forward*.17f;
+                    camera.transform.position=focus+rival.transform.forward*1.12f+rival.transform.right*.20f;
+                    camera.transform.LookAt(focus);
+                    camera.fieldOfView=44;
+                }
+                if ((frames == 10 || frames == 22) && _offscreen)
+                {
+                    yield return new WaitForEndOfFrame();
+                    if (frames == 22)
+                    {
+                        var li = rig.GetBoneTransform(HumanBodyBones.LeftIndexIntermediate);
+                        var ri = rig.GetBoneTransform(HumanBodyBones.RightIndexIntermediate);
+                        float separation = Vector3.Distance(li.position,ri.position);
+                        Record(separation < .055f && Mathf.Abs(Vector3.Dot(li.up,ri.up)) < .30f,
+                            $"Rival crossing fingers: index separation={separation:F3}m");
+                    }
+                    Record(Vector3.Distance(left.position,right.position)<.21f && left.position.y-rival.transform.position.y>1.1f,
+                        "Rival hands meet at chest height on the captured frame");
+                    Capture(camera,frames == 10 ? "RivalOpening" : "RivalSeal");
+                }
+                if (frames==14)
+                {
+                    var center=rival.transform.position;
+                    camera.transform.position=center+new Vector3(0,16,-1.5f);
+                    camera.transform.LookAt(center);
+                    camera.fieldOfView=66;
+                    if (_offscreen) Capture(camera,"Danger");
+                }
+                if (frames==23) player.TriggerDodgeDash(root.right);
+                yield return null;
+            }
+            yield return new WaitForEndOfFrame();
+            Record(held>=8,$"Rival held seals during {held} warning frames");
+            Record(started && frames>=24 && frames<=29 && rival.WarningVertices==0,
+                $"Burst charge frames={frames} and indicator cleared");
+            Record(combat.CounterRemaining>0 && !combat.Parried && hp==hero.currentHp,"Dodge opens counter without taking damage");
+            rival.tier=EnemyTier.ChuninScout;
+            // Perfect dodge slows game time. Frame counts vary with the real time it takes to render.
+            yield return new WaitForSeconds(.32f);
+            // Hold the rival at striking distance to isolate the empowered kick.
+            rival.transform.SetPositionAndRotation(root.position+root.forward*1.42f,
+                Quaternion.LookRotation(-root.forward, Vector3.up));
+            camera.transform.position=root.position+Vector3.up*1.6f+root.right*3.55f+root.forward*1.21f;
+            camera.transform.LookAt(root.position+Vector3.up*.92f+root.forward*.78f);
+            camera.fieldOfView=36;
+            float before=rival.currentHp;
+            hero.currentStamina=0;
+            combat.ExecuteHeavyStrike(hero);
+            bool used=combat.CounterRemaining==0 && hero.currentStamina==0;
+            float deadline=Time.time+.5f;
+            while(Time.time<deadline && rival.currentHp>=before) yield return null;
+            yield return new WaitForEndOfFrame();
+            if (_offscreen) Capture(camera,"Counter");
+            Record(used && before-rival.currentHp>=hero.attackPower*2.4f-.01f,
+                $"Free K consumed once, damage={before-rival.currentHp:F1}");
+            int serial=hero.heroController.ActionSerial;
+            hero.currentStamina=0;
+            combat.ExecuteHeavyStrike(hero);
+            Record(serial==hero.heroController.ActionSerial,"Second kick still requires stamina");
+            player.TeleportTo(new Vector3(0,2,-108));
+            yield return null;
+            Record(combat.CounterRemaining<=0 && hero.heroController.Motion.TrailVertices==0,"Travel clears combat effects");
         }
     }
 }

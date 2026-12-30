@@ -31,7 +31,6 @@ namespace NarutoGame.VerticalSlice
         public float fogStart;
         public float fogEnd;
         public RegionWeatherType weather;
-        public string musicTheme;
         public string kageDoorId;
     }
 
@@ -39,7 +38,7 @@ namespace NarutoGame.VerticalSlice
     /// Seamless 6-Village Shinobi Continent Controller:
     ///   - Manages Konohagakure, Sunagakure, Kirigakure, Kumogakure, Iwagakure, and Amegakure
     ///   - Distance-streams village GameObject roots (~480m cutoff) so Intel UHD keeps 45-60 FPS!
-    ///   - Smoothly transitions Sunlight, Ambient Trilight, Fog, Weather & BGM as Naruto crosses borders
+    ///   - Smoothly transitions Sunlight, Ambient Trilight, Fog & Weather as Naruto crosses borders
     ///   - Powers 1-Click Fast Travel from the Fullscreen Shinobi World Map [M] + Genshin Arrival Banner!
     /// </summary>
     [DefaultExecutionOrder(-20)]
@@ -59,7 +58,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(1.00f, 0.955f, 0.886f, 1f), sunAngles = new Vector2(37f, 54f), sunIntensity = 1.48f,
                 ambientSky = new Color(0.64f, 0.80f, 0.98f, 1f), ambientEquator = new Color(0.92f, 0.86f, 0.78f, 1f), ambientGround = new Color(0.50f, 0.45f, 0.40f, 1f),
                 fogColor = new Color(0.78f, 0.86f, 0.95f, 1f), fogStart = 140f, fogEnd = 560f,
-                weather = RegionWeatherType.Sun, musicTheme = "KonohaPeace", kageDoorId = "Hokage_Building_Main"
+                weather = RegionWeatherType.Sun, kageDoorId = "Hokage_Building_Main"
             },
             new ShinobiVillageDef
             {
@@ -71,7 +70,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(1.00f, 0.91f, 0.75f, 1f), sunAngles = new Vector2(35f, 25f), sunIntensity = 1.57f,
                 ambientSky = new Color(0.94f, 0.78f, 0.56f, 1f), ambientEquator = new Color(0.96f, 0.80f, 0.58f, 1f), ambientGround = new Color(0.62f, 0.44f, 0.28f, 1f),
                 fogColor = new Color(0.92f, 0.76f, 0.54f, 1f), fogStart = 110f, fogEnd = 420f,
-                weather = RegionWeatherType.Sand, musicTheme = "SunaDesert", kageDoorId = "Suna_Kazekage_Mansion"
+                weather = RegionWeatherType.Sand, kageDoorId = "Suna_Kazekage_Mansion"
             },
             new ShinobiVillageDef
             {
@@ -83,7 +82,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(0.82f, 0.94f, 0.98f, 1f), sunAngles = new Vector2(34f, 24f), sunIntensity = 1.24f,
                 ambientSky = new Color(0.58f, 0.76f, 0.84f, 1f), ambientEquator = new Color(0.76f, 0.86f, 0.90f, 1f), ambientGround = new Color(0.38f, 0.48f, 0.54f, 1f),
                 fogColor = new Color(0.68f, 0.82f, 0.86f, 1f), fogStart = 65f, fogEnd = 295f,
-                weather = RegionWeatherType.DenseFog, musicTheme = "AmeRain", kageDoorId = "Kiri_Mizukage_Mansion"
+                weather = RegionWeatherType.DenseFog, kageDoorId = "Kiri_Mizukage_Mansion"
             },
             new ShinobiVillageDef
             {
@@ -95,7 +94,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(0.98f, 0.98f, 1.00f, 1f), sunAngles = new Vector2(38f, 34f), sunIntensity = 1.66f,
                 ambientSky = new Color(0.66f, 0.82f, 1.00f, 1f), ambientEquator = new Color(0.88f, 0.92f, 0.98f, 1f), ambientGround = new Color(0.52f, 0.56f, 0.64f, 1f),
                 fogColor = new Color(0.84f, 0.90f, 0.98f, 1f), fogStart = 120f, fogEnd = 480f,
-                weather = RegionWeatherType.Sun, musicTheme = "KonohaPeace", kageDoorId = "Kumo_Raikage_Mansion"
+                weather = RegionWeatherType.Sun, kageDoorId = "Kumo_Raikage_Mansion"
             },
             new ShinobiVillageDef
             {
@@ -107,7 +106,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(1.00f, 0.86f, 0.70f, 1f), sunAngles = new Vector2(35f, 48f), sunIntensity = 1.58f,
                 ambientSky = new Color(0.76f, 0.72f, 0.74f, 1f), ambientEquator = new Color(0.88f, 0.74f, 0.62f, 1f), ambientGround = new Color(0.48f, 0.36f, 0.30f, 1f),
                 fogColor = new Color(0.80f, 0.68f, 0.60f, 1f), fogStart = 115f, fogEnd = 440f,
-                weather = RegionWeatherType.Sun, musicTheme = "SunaDesert", kageDoorId = "Iwa_Tsuchikage_Mansion"
+                weather = RegionWeatherType.Sun, kageDoorId = "Iwa_Tsuchikage_Mansion"
             },
             new ShinobiVillageDef
             {
@@ -119,7 +118,7 @@ namespace NarutoGame.VerticalSlice
                 sunColor = new Color(0.64f, 0.74f, 0.88f, 1f), sunAngles = new Vector2(44f, 18f), sunIntensity = 0.96f,
                 ambientSky = new Color(0.36f, 0.46f, 0.62f, 1f), ambientEquator = new Color(0.48f, 0.56f, 0.68f, 1f), ambientGround = new Color(0.24f, 0.28f, 0.36f, 1f),
                 fogColor = new Color(0.34f, 0.42f, 0.52f, 1f), fogStart = 60f, fogEnd = 275f,
-                weather = RegionWeatherType.Rain, musicTheme = "AmeRain", kageDoorId = "Ame_Pain_Tower"
+                weather = RegionWeatherType.Rain, kageDoorId = "Ame_Pain_Tower"
             }
         };
 
@@ -322,9 +321,6 @@ namespace NarutoGame.VerticalSlice
 
             if (WeatherAndDayNightManager.Instance != null)
                 WeatherAndDayNightManager.Instance.SetRegionWeather(v.weather);
-
-            if (GameAudioManager.Instance != null && !string.IsNullOrEmpty(v.musicTheme))
-                GameAudioManager.Instance.PlayTheme(v.musicTheme);
 
             if (instantLighting)
                 BlendAtmosphere(v, 1f);

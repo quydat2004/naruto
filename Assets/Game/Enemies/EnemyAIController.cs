@@ -80,6 +80,20 @@ namespace NarutoGame.Enemies
         float _auraTimer;
         Vector3 _knockbackVel;
         bool _telegraphRunning;
+        const float MeleeTime = .28f, BurstTime = .85f, BurstRadius = 8.6f;
+        SkillRibbons _warning;
+        HandSealMotion _seals;
+        float _lowerHandsAt = float.NegativeInfinity;
+        AnimatorCullingMode? _previousCulling;
+        Transform _leftHand, _rightHand;
+        float _contactAt;
+        Vector3 _burstOrigin;
+        internal bool ChargingBurst => _telegraphRunning;
+        internal bool Busy => _telegraphRunning || _meleeWindupRunning || _staggerTimer > 0;
+        internal bool Sparring { get; set; }
+        internal CounterCast Counter { get; set; }
+        internal void Bind(float duration) => _staggerTimer = Mathf.Max(_staggerTimer, duration);
+        internal int WarningVertices => _warning?.VertexCount ?? 0;
         bool _meleeWindupRunning;
         Coroutine _meleeWindupCoroutine;
         Animator _animator;
@@ -112,7 +126,66 @@ namespace NarutoGame.Enemies
 
         void OnDisable()
         {
+            StopAllCoroutines();
+            _meleeWindupRunning = _telegraphRunning = false;
+            _lowerHandsAt = float.NegativeInfinity;
+            RestoreCulling();
+            _meleeWindupCoroutine = null;
+            _warning?.Clear();
             CombatController.Instance?.UnregisterTarget(this);
+        }
+
+        void OnDestroy() => _warning?.Dispose();
+
+        void RestoreCulling()
+        {
+            if (_animator && _previousCulling.HasValue) _animator.cullingMode = _previousCulling.Value;
+            _previousCulling = null;
+        }
+
+        void LateUpdate()
+        {
+            // Finish the baked opening of the hands even after the danger ring expires.
+            float recovery = Time.time - _lowerHandsAt;
+            if (_previousCulling.HasValue && !_telegraphRunning && (recovery >= .23f || !IsAlive))
+                RestoreCulling();
+            if (IsAlive && _seals != null && recovery >= 0 && recovery < .23f && Time.deltaTime > 0f)
+                _seals.Apply(true, HeroSignatureVFX.SealTime + recovery);
+            if ((!_meleeWindupRunning && !_telegraphRunning) || !IsAlive)
+            {
+                if (WarningVertices > 0) _warning.Clear();
+                return;
+            }
+            float progress = Mathf.Clamp01(1-(_contactAt-Time.time)/(_telegraphRunning ? BurstTime : MeleeTime));
+            if (_telegraphRunning && _seals != null && Time.deltaTime > 0f)
+                _seals.Apply(true, progress * HeroSignatureVFX.SealTime);
+            var cam = Camera.main;
+            if (!cam || (cam.transform.position-transform.position).sqrMagnitude > 48*48)
+            {
+                _warning?.Clear();
+                return;
+            }
+            _warning ??= new SkillRibbons();
+            _warning.Begin(cam.transform);
+            if (_telegraphRunning)
+                _warning.Danger(_burstOrigin+Vector3.up*.085f, BurstRadius, progress);
+            // Converging embers distinguish the incoming strike from the blue guard.
+            var point = transform.position + Vector3.up*1.33f + transform.forward*.36f;
+            if (_telegraphRunning && _seals != null)
+                point = (_leftHand.position + _rightHand.position) * .5f + transform.forward * .09f;
+            var red = new Color(1,.073f,.021f,.94f);
+            float r = .06f+.39f*(1-progress);
+            bool signing = _telegraphRunning && _seals != null;
+            _warning.Glow(point,.39f, new Color(1,.095f,.016f,signing ? .18f : .28f+.37f*progress));
+            if (signing) r = Mathf.Max(.21f, r);
+            for (int i=0;i<3;i++)
+            {
+                float angle = i*2.0944f + 2.6f*progress;
+                _warning.Sweep(point,cam.transform.right,cam.transform.up,r*1.15f,r,angle,1.79f,
+                    Vector3.zero,.055f,red,.34f);
+            }
+            _warning.Glint(point,signing ? .04f+.04f*progress : .08f+.19f*progress,red);
+            _warning.Draw();
         }
 
         void Update()
@@ -150,7 +223,7 @@ namespace NarutoGame.Enemies
                 return;
             }
 
-            if (_meleeWindupRunning)
+            if (Sparring || _meleeWindupRunning || _telegraphRunning || (Counter && Counter.Busy))
             {
                 _rigController?.FeedLocomotionTelemetry(0f, 0f, true, 0f);
                 return;
@@ -227,10 +300,8 @@ namespace NarutoGame.Enemies
         IEnumerator ExecuteMeleeWindupRoutine(Transform player)
         {
             _meleeWindupRunning = true;
-            float contactAt = Time.time + .28f;
+            float contactAt = _contactAt = Time.time + MeleeTime;
             Vector3 origin = transform.position;
-            // Readable 0.28s melee telegraph glint so player can genuinely react with Dodge [C] or Perfect Parry [T/Ctrl]!
-            AnimeVFXLibrary.Instance?.PlayParrySpark(transform.position + Vector3.up * 1.28f + transform.forward * 0.45f, perfect: false);
             if (_heroController != null)
             {
                 string[] combos = { "Combo1", "Combo2", "Combo3" };
@@ -291,24 +362,44 @@ namespace NarutoGame.Enemies
                 var remaining = Vector3.ProjectOnPlane(player.position - transform.position, Vector3.up);
                 if (HitsStaticWallCapsule(remaining.normalized, remaining.magnitude, out _)) yield break;
             }
-            DeliverDamageToPlayer(attackPower);
+            if (CombatController.ClearSight(transform.position, player, transform)) DeliverDamageToPlayer(attackPower);
         }
 
         IEnumerator ExecuteTelegraphedBossJutsu(Transform player)
         {
             _telegraphRunning = true;
             _specialTimer = IsEnragedPhase2 ? 6.5f : 9.5f;
-            float aoeRadius = 8.6f;
-
-            // Crystal-clear Crimson Danger Zone ring for 0.85s so player reads exact hitbox & dodge timing!
-            AnimeVFXLibrary.Instance?.PlayBossDangerTelegraph(transform.position, aoeRadius, 0.85f);
-            yield return new WaitForSeconds(0.85f);
+            _burstOrigin = transform.position;
+            _contactAt = Time.time + BurstTime;
+            if (_heroController && _animator && _animator.isHuman)
+            {
+                _leftHand = _animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                _rightHand = _animator.GetBoneTransform(HumanBodyBones.RightHand);
+                if (_leftHand && _rightHand)
+                {
+                    var signature = _heroController.GetComponent<HeroSignatureVFX>();
+                    // The arena rival shares the V2 rig and action pass but has its own heroId.
+                    _seals ??= new HandSealMotion(_animator, signature ? signature.signatureType :
+                        HeroSignatureType.NarutoRasenganClone, _heroController.Motion != null);
+                    // Keep the full upper-body pose current across camera cuts and LOD changes.
+                    _previousCulling = _animator.cullingMode;
+                    _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    _heroController.PlayAction("ShadowClone", .08f, skipDefaultVfx: true);
+                    _rigController?.SetShoutPeak(BurstTime);
+                    _seals.Begin();
+                }
+            }
+            while (Time.time < _contactAt && IsAlive) yield return null;
 
             _telegraphRunning = false;
             if (!IsAlive) yield break;
+            _lowerHandsAt = Time.time;
 
-            SpawnBossAuraFlash();
-            if (player != null && Vector3.Distance(transform.position, player.position) < aoeRadius)
+            AnimeVFXLibrary.Instance?.PlayHitImpact(_burstOrigin + Vector3.up*1.15f,
+                AnimeVFXLibrary.FromElement(element), heavy:true);
+            if (player != null && player == GetActivePlayerTransform() &&
+                Vector3.Distance(_burstOrigin, player.position) < BurstRadius &&
+                CombatController.ClearSight(_burstOrigin, player, transform))
                 DeliverDamageToPlayer(attackPower * 1.65f);
         }
 
@@ -331,10 +422,10 @@ namespace NarutoGame.Enemies
                     bool perfectParry = (Time.time - pc.LastParryTime) <= 0.35f;
                     if (perfectParry)
                     {
-                        _staggerTimer = 1.25f;
                         PartyManager.Instance?.ActiveMember?.heroController?.Motion?.Brace(true);
                         CombatController.Instance?.TriggerPerfectDefenseFeedback(isParry: true, contact);
                         ApplyHit(attackPower * 0.75f, ChakraElement.Taijutsu, -transform.forward, true);
+                        _staggerTimer = 1.25f;
                         return;
                     }
                     AnimeVFXLibrary.Instance?.PlayParrySpark(contact, perfect: false);
@@ -342,7 +433,15 @@ namespace NarutoGame.Enemies
                 }
             }
 
-            PartyManager.Instance?.ApplyDamageToActive(rawDmg, pc != null && pc.IsGuarding);
+            PartyManager.Instance?.ApplyDamageToActive(rawDmg, pc != null && pc.IsGuarding, this);
+        }
+
+        // Only ordinary attacks carry a source. Returned damage, parries and
+        // scripted HP changes cannot start a second retaliation.
+        internal void ReceiveAttack(PartyMemberState attacker, float damage, ChakraElement type, Vector3 direction, bool heavy)
+        {
+            ApplyHit(damage, type, direction, heavy);
+            if (IsAlive) CounterCast.Retaliate(attacker, this, true);
         }
 
         public void TakeDamage(float dmg)
@@ -404,7 +503,7 @@ namespace NarutoGame.Enemies
                 _animator.CrossFadeInFixedTime("Base Layer.Knockdown", 0.08f, 0);
             CombatController.Instance?.UnregisterTarget(this);
             AnimeVFXLibrary.Instance?.PlayKageBunshinSmoke(transform.position + Vector3.up * 0.9f);
-            OnAnyEnemyDefeated?.Invoke(this);
+            if (!Sparring) OnAnyEnemyDefeated?.Invoke(this);
             Destroy(gameObject, 1.0f);
         }
 

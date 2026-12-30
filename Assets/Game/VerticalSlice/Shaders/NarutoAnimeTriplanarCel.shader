@@ -256,11 +256,12 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 litCol += (1.0h - cel) * creviceAO * half3(0.019h, 0.021h, 0.030h);
 
                 // Crisp stylized specular glint (sunlit roof tile crests, cobblestone bevels, metal trim)
-                if (_SpecIntensity > 0.005h)
+                half specAmt = _SpecIntensity + (_Paving > 0.5h ? 0.14h : 0.0h);
+                if (specAmt > 0.005h)
                 {
                     half3 H = SafeNormalize(L + V);
-                    half spec = pow(saturate(dot(N, H)), _SpecPower);
-                    half crispSpec = smoothstep(0.28h, 0.62h, spec) * _SpecIntensity * cel * creviceAO;
+                    half spec = pow(saturate(dot(N, H)), _Paving > 0.5h ? 22.0h : _SpecPower);
+                    half crispSpec = smoothstep(0.26h, 0.60h, spec) * specAmt * cel * creviceAO;
                     litCol += mainLight.color * crispSpec * (1.0h-cover);
                 }
 
@@ -320,6 +321,10 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                     litCol += emAdd;
                 }
 
+                // Retain pigment and grain on sun-facing plaster and tiled roofs.
+                half peak = max(litCol.r, max(litCol.g, litCol.b));
+                half excess = max(0.0h, peak - .69h);
+                litCol *= 1 - (excess - excess / (1 + 3.1h * excess)) / max(.69h, peak);
                 litCol = VillageAir(litCol, IN.positionWS, IN.fogFactor);
                 return half4(litCol, 1.0h);
             }

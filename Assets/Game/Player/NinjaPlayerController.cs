@@ -403,7 +403,8 @@ namespace NarutoGame.Player
 
             var state = _party != null ? _party.ActiveMember : null;
 
-            bool guardNow = useVirtualInput ? vGuard : (Input.GetKey(KeyCode.T) || Input.GetKey(KeyCode.LeftControl));
+            var keys = CombatBindings.Current;
+            bool guardNow = useVirtualInput ? vGuard : (Input.GetKey(keys[CombatAction.Guard]) || Input.GetKey(KeyCode.LeftControl));
             bool wasGuarding = IsGuarding;
             IsGuarding = guardNow && _actionLockTimer <= 0f && mode == NinjaLocomotionMode.Grounded;
             if (IsGuarding && !wasGuarding) LastParryTime = Time.time;
@@ -432,7 +433,7 @@ namespace NarutoGame.Player
             float targetSpeed = IsGuarding ? walkSpeed * 0.85f : sprinting ? runSpeed : walkingSlow ? walkSpeed : jogSpeed;
             bool jumpPressed = useVirtualInput ? vJumpDown : (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0));
             vJumpDown = false;
-            bool dashPressed = useVirtualInput ? vDashDown : (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.JoystickButton1));
+            bool dashPressed = useVirtualInput ? vDashDown : (Input.GetKeyDown(keys[CombatAction.Dodge]) || Input.GetKeyDown(KeyCode.JoystickButton1));
             vDashDown = false;
             _jumpBuffer = jumpPressed ? 0.12f : Mathf.Max(0f, _jumpBuffer - dt);
 
@@ -777,6 +778,17 @@ namespace NarutoGame.Player
                 _verticalVel = 0f;
                 _jumpGraceTimer = 0f;
             }
+            // A downward substep can press the capsule into a stair seam.
+            // Retry only the untravelled portion on verified low treads.
+            if (!isWater && !forceWallSweep && mode == NinjaLocomotionMode.Grounded &&
+                _jumpGraceTimer <= 0f && _horizVel.sqrMagnitude > .25f)
+            {
+                Vector3 intended = _horizVel * dt;
+                Vector3 moved = _activeActor.position - posBeforeMove;
+                moved.y = 0;
+                if (moved.sqrMagnitude < .16f * intended.sqrMagnitude)
+                    TryStepUp(intended - moved);
+            }
             // Measure ACTUAL achieved planar speed (prevents running-in-place full sprint speed into a solid wall!)
             Vector3 actualHorizDisp = _activeActor.position - posBeforeMove;
             actualHorizDisp.y = 0f;
@@ -1075,6 +1087,31 @@ namespace NarutoGame.Player
                 _cc.Move(stepDelta);
             }
             return hitSteep;
+        }
+
+        void TryStepUp(Vector3 remaining)
+        {
+            Vector3 feet = _activeActor.position;
+            float probe = _cc.stepOffset + .04f;
+            var dir = remaining.normalized;
+            Vector3 ahead = feet + dir * (_cc.radius + .055f);
+            if (!Physics.Raycast(ahead + Vector3.up * probe, Vector3.down, out var tread,
+                probe, ~0, QueryTriggerInteraction.Ignore)) return;
+            float rise = tread.point.y - feet.y;
+            if (rise < .035f || rise > _cc.stepOffset || tread.normal.y < .85f ||
+                IsCharacterCollider(tread.transform)) return;
+
+            // A lip below a wall or door is not a step. Require headroom and
+            // a clear horizontal path, then use the controller for every leg.
+            float lift = rise + _cc.skinWidth;
+            if (HasOverheadCeiling(lift)) return;
+            Vector3 raised = feet + Vector3.up*lift;
+            if (Physics.CapsuleCast(raised + Vector3.up*_cc.radius,
+                raised + Vector3.up*(_cc.height-_cc.radius), _cc.radius-.01f, dir,
+                remaining.magnitude+.025f, ~0, QueryTriggerInteraction.Ignore)) return;
+            var flags = _cc.Move(Vector3.up * lift);
+            if ((flags & CollisionFlags.Above) == 0) _cc.Move(remaining);
+            _cc.Move(Vector3.down * (lift + .04f));
         }
 
         bool HasOverheadCeiling(float clearance)

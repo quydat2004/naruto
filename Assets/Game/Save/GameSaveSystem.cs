@@ -20,14 +20,14 @@ namespace NarutoGame.Save
     [Serializable]
     public sealed class UserSettingsData
     {
-        public int settingsVersion = 1;
+        public int settingsVersion = 2;
         public int graphicsTier = 0;         // 0=Thấp, 1=Trung bình, 2=Cao
         public int resolutionWidth = 1920;
         public int resolutionHeight = 1080;
         public bool fullscreen = false;
         public bool vsync = false;
         public int fpsCap = 0;               // 0=Unlimited, 30, 60, 120
-        public float musicVolume = 0.55f;
+        public float skillVolume = Audio.GameAudioManager.DefaultSkillVolume;
         public float sfxVolume = 0.75f;
         public float cameraSensitivity = 2.4f;
         public int difficulty = 1;           // 0=Dễ, 1=Thường, 2=Khó
@@ -362,6 +362,11 @@ namespace NarutoGame.Save
                 catch { CachedSettings = null; }
             }
             if (CachedSettings == null) CachedSettings = new UserSettingsData();
+            if (CachedSettings.settingsVersion < 2)
+            {
+                CachedSettings.skillVolume = Audio.GameAudioManager.DefaultSkillVolume;
+                CachedSettings.settingsVersion = 2;
+            }
             ApplySettings(CachedSettings, saveToDisk: false);
             return CachedSettings;
         }
@@ -388,7 +393,7 @@ namespace NarutoGame.Save
 
             EnemyAIController.GlobalDifficultyMultiplier = s.difficulty == 0 ? 0.75f : (s.difficulty == 2 ? 1.45f : 1.0f);
 
-            Audio.GameAudioManager.Instance?.SetVolumes(s.musicVolume, s.sfxVolume);
+            Audio.GameAudioManager.Instance?.SetVolumes(s.skillVolume, s.sfxVolume);
 
             if (saveToDisk)
             {

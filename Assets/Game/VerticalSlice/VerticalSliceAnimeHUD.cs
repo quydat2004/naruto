@@ -17,12 +17,12 @@ namespace NarutoGame.VerticalSlice
     /// AAA Anime-RPG UI Suite for Naruto Open Konoha (Zero Tutorial Clutter Edition):
     ///   - Cinematic Live Konoha Main Menu with seamless gradient veil & Konoha Crest emblem
     ///   - Sleek Lacquer-Gold Pause Menu (ESC)
-    ///   - Professional 2-Tab Settings Modal (Display Mode Fullscreen/Windowed + Resolution + Graphics + Custom Sliders + Audio/Camera)
+    ///   - Settings for display, audio, camera and combat keys
     ///   - Procedurally Illustrated 6-Village Shinobi Continent Atlas ([M]) with Kanji medallions & 1-Click Fast Travel
     ///   - Refined Minimalist Gameplay HUD (Faded Location Banner, Clean Circular Radar, Storm-4 Boss Bar, Hero Portrait Card, Clean Jutsu Orbs)
     ///   - Crisp Vietnamese Typography via dynamic OS Segoe UI font; ZERO tutorial bars / keybind guides; TODO_SUBTITLE strictly OFF!
     /// </summary>
-    public sealed class VerticalSliceAnimeHUD : MonoBehaviour
+    public sealed partial class VerticalSliceAnimeHUD : MonoBehaviour
     {
         public static VerticalSliceAnimeHUD Instance { get; private set; }
 
@@ -40,16 +40,21 @@ namespace NarutoGame.VerticalSlice
         public const bool SubtitlesEnabled = false;
 
         const string PrefPrefix = "NarutoVS_";
-        const string PrefMusicVol = PrefPrefix + "MusicVol";
+        const string PrefSkillVol = PrefPrefix + "SkillVol";
         const string PrefSfxVol = PrefPrefix + "SfxVol";
         const string PrefMouseSens = PrefPrefix + "MouseSens";
         const string PrefInvertY = PrefPrefix + "InvertY";
         const string PrefReduceShake = PrefPrefix + "ReduceShake";
 
-        public enum MenuPanel { None, MainMenu, PauseMenu, Settings, WorldMap, Defeat }
+        public enum MenuPanel { None, MainMenu, PauseMenu, Settings, WorldMap, Defeat, Sparring }
         MenuPanel _activeMenu = MenuPanel.None;
         MenuPanel _returnMenu = MenuPanel.MainMenu;
-        int _settingsTab = 0; // 0 = Hiển thị & Đồ họa, 1 = Âm thanh & Camera
+        int _settingsTab;
+        internal readonly CombatBindings Bindings = new CombatBindings();
+        internal static bool UsingMapCursor => Instance && !Instance.IsMenuActive && Input.GetKey(KeyCode.LeftAlt);
+        internal CombatAction? ListeningFor { get; private set; }
+        string _keyNotice;
+        static readonly string[] ActionNames = { "Đánh thường", "Đá / Phản kích", "Ném kunai", "Rasengan", "Ảnh Phân Thân", "Phòng thủ", "Lướt né" };
         string _selectedMapVillageId = "Konoha";
         bool _mapFromPause;
         Vector2? _waypoint;
@@ -143,6 +148,7 @@ namespace NarutoGame.VerticalSlice
         Texture2D _vertGradCardTex;
         Texture2D _circleMaskTex;
         Texture2D _circleBorderTex;
+        Texture2D _cooldownAtlas;
         Texture2D _circleGlowTex;
         Texture2D _minimapBgTex;
         Texture2D _arrowTex;
@@ -217,6 +223,7 @@ namespace NarutoGame.VerticalSlice
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
+            if (!HasAutomatedCliFlag()) Bindings.Load();
             BuildFonts();
             BuildProceduralGuiTextures();
         }
@@ -306,6 +313,7 @@ namespace NarutoGame.VerticalSlice
 
         void OnDestroy()
         {
+            if (_cooldownAtlas) Destroy(_cooldownAtlas);
             if (CombatController.Instance != null)
                 CombatController.Instance.OnHitLanded -= HandleHitLanded;
             Time.timeScale = 1f;
@@ -317,7 +325,7 @@ namespace NarutoGame.VerticalSlice
             var am = GameAudioManager.Instance;
             if (am != null)
             {
-                float m = PlayerPrefs.GetFloat(PrefMusicVol, am.musicVolume);
+                float m = PlayerPrefs.GetFloat(PrefSkillVol, am.skillVolume);
                 float s = PlayerPrefs.GetFloat(PrefSfxVol, am.sfxVolume);
                 am.SetVolumes(Mathf.Clamp01(m), Mathf.Clamp01(s));
             }
@@ -385,7 +393,9 @@ namespace NarutoGame.VerticalSlice
 
         public void OpenSettings(int tabIndex = 0, MenuPanel returnTo = MenuPanel.PauseMenu)
         {
-            _settingsTab = Mathf.Clamp(tabIndex, 0, 1);
+            _settingsTab = Mathf.Clamp(tabIndex, 0, 2);
+            ListeningFor = null;
+            _keyNotice = null;
             _returnMenu = returnTo;
             _activeMenu = MenuPanel.Settings;
             _activeSliderId = -1;
@@ -397,6 +407,14 @@ namespace NarutoGame.VerticalSlice
                 NinjaThirdPersonCamera.Instance.isPauseMenuOpen = (returnTo != MenuPanel.MainMenu);
             }
             NinjaThirdPersonCamera.SetCursorLocked(false);
+        }
+
+        internal void ToggleMap()
+        {
+            if (_activeMenu == MenuPanel.None || _activeMenu == MenuPanel.PauseMenu)
+                SetWorldMapOpen(true);
+            else if (_activeMenu == MenuPanel.WorldMap)
+                SetWorldMapOpen(false);
         }
 
         public void SetWorldMapOpen(bool open, string selectVillageId = null)
@@ -507,6 +525,14 @@ namespace NarutoGame.VerticalSlice
             }
 
             var actor = party?.ActiveMember?.actorObject;
+            if (_sparring && (!_sparring.IsAlive || !actor || !_playing ||
+                (actor.transform.position - _sparring.transform.position).sqrMagnitude > 36f * 36f))
+                EndSparring();
+            if (_playing && !hideHudForPortraitShot && Input.GetKeyDown(KeyCode.F6))
+            {
+                if (_activeMenu == MenuPanel.Sparring) CloseAllMenus();
+                else if (_activeMenu == MenuPanel.PauseMenu || _activeMenu == MenuPanel.None) OpenSparring();
+            }
             if (_playing && (_activeMenu == MenuPanel.None || _activeMenu == MenuPanel.PauseMenu))
             {
                 if (_activeMenu == MenuPanel.None && VisitLandmark(KonohaDoorManager.Instance?.NearestInteractableDoor))
@@ -539,19 +565,17 @@ namespace NarutoGame.VerticalSlice
                     OpenPauseMenu();
                 else if (_activeMenu == MenuPanel.WorldMap)
                     SetWorldMapOpen(false);
-                else if (_activeMenu == MenuPanel.PauseMenu)
+                else if (_activeMenu == MenuPanel.PauseMenu || _activeMenu == MenuPanel.Sparring)
                     CloseAllMenus();
                 else if (_activeMenu == MenuPanel.Settings)
-                    _activeMenu = _returnMenu;
+                {
+                    if (ListeningFor.HasValue) CaptureBinding(KeyCode.Escape);
+                    else _activeMenu = _returnMenu;
+                }
             }
 
-            if (!hideHudForPortraitShot && Input.GetKeyDown(KeyCode.M))
-            {
-                if (_activeMenu == MenuPanel.None)
-                    SetWorldMapOpen(true);
-                else if (_activeMenu == MenuPanel.WorldMap)
-                    SetWorldMapOpen(false);
-            }
+            else if (!hideHudForPortraitShot && Input.GetKeyDown(KeyCode.M))
+                ToggleMap();
 
             var active = PartyManager.Instance != null ? PartyManager.Instance.ActiveMember : null;
             if (active != null)
@@ -568,9 +592,10 @@ namespace NarutoGame.VerticalSlice
                     UpdateLandmark(active.actorObject.transform.position);
             }
 
-            if (featuredRival != null && featuredRival.IsAlive)
+            var currentRival = ActiveRival;
+            if (currentRival != null && currentRival.IsAlive)
             {
-                float bHp = Mathf.Clamp01(featuredRival.CurrentHp / Mathf.Max(1f, featuredRival.MaxHp));
+                float bHp = Mathf.Clamp01(currentRival.CurrentHp / Mathf.Max(1f, currentRival.MaxHp));
                 _bossHpDisplay = Mathf.Lerp(_bossHpDisplay, bHp, dt * 10f);
                 _bossHpLag = _bossHpLag > _bossHpDisplay ? Mathf.MoveTowards(_bossHpLag, _bossHpDisplay, dt * 0.22f) : _bossHpDisplay;
             }
@@ -659,6 +684,8 @@ namespace NarutoGame.VerticalSlice
             float s = Mathf.Clamp(Screen.height / 1080f, 0.55f, 1.35f);
             float w = Screen.width;
             float h = Screen.height;
+            if (_activeMenu == MenuPanel.Sparring) { DrawSparring(w,h,s); return; }
+            if (_activeMenu == MenuPanel.None) DrawCounterNotices(w,h,s);
             if (Time.unscaledTime < _noticeUntil && _activeMenu == MenuPanel.None)
             {
                 var banner = new Rect(w*.5f - 185f*s, h*.84f, 370f*s, 42f*s);
@@ -714,16 +741,14 @@ namespace NarutoGame.VerticalSlice
             DrawGuardStateBadge(w, h, s);
             DrawDoorInteractionPrompt(w, h, s);
             var economy = PlayerProgressionAndEconomy.Instance;
-            if (economy && (Time.time < _foodMessageUntil || VillageLife.AtRamenCounter))
+            if (economy && Time.time < _foodMessageUntil && !string.IsNullOrEmpty(_foodMessage))
             {
-                string hint = Time.time < _foodMessageUntil ? _foodMessage :
-                    $"[G] Mua mì  •  {economy.FindItem("ichiraku_ramen").buyPriceRyo} Ryo     [H] Ăn mì     Ví {economy.ryo} Ryo";
-                var card = new Rect(w*.5f - 228f*s, h*.63f, 456f*s, 42f*s);
+                var card = new Rect(w*.5f - 210f*s, h*.63f, 420f*s, 40f*s);
                 DrawRoundedCard(card, ColObsidianDeep, ColGoldSoft, .42f, s);
-                _titleStyle.fontSize = Mathf.RoundToInt(16f*s);
+                _titleStyle.fontSize = Mathf.RoundToInt(15.5f*s);
                 _titleStyle.alignment = TextAnchor.MiddleCenter;
                 _titleStyle.normal.textColor = ColIvory;
-                GUI.Label(card, hint, _titleStyle);
+                GUI.Label(card, _foodMessage, _titleStyle);
             }
             DrawFloatingDamageNumbers(s);
         }
@@ -809,7 +834,7 @@ namespace NarutoGame.VerticalSlice
             DrawSolid(new Rect(0f, 0f, w, h), new Color(0.025f, 0.040f, 0.075f, 0.68f));
 
             float pw = 420f * s;
-            float ph = 618f * s;
+            float ph = 680f * s;
             float px = (w - pw) * 0.5f;
             float py = (h - ph) * 0.5f;
             Rect card = new Rect(px, py, pw, ph);
@@ -843,7 +868,7 @@ namespace NarutoGame.VerticalSlice
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 CloseAllMenus();
             }
-            if (DrawAnimeButton(new Rect(bx, by + (bh + gap), bw, bh), "BẢN ĐỒ THẾ GIỚI", primary: false, s))
+            if (DrawAnimeButton(new Rect(bx, by + (bh + gap), bw, bh), "BẢN ĐỒ THẾ GIỚI   [M]", primary: false, s))
             {
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 SetWorldMapOpen(true);
@@ -872,6 +897,8 @@ namespace NarutoGame.VerticalSlice
             {
                 Application.Quit();
             }
+            if (DrawAnimeButton(new Rect(bx, by + 7f * (bh + gap), bw, bh), "ĐẤU TẬP   [F6]", false, s))
+                OpenSparring();
             var wallet = PlayerProgressionAndEconomy.Instance;
             if (wallet)
             {
@@ -889,6 +916,12 @@ namespace NarutoGame.VerticalSlice
         // =====================================================================
         void DrawSettingsOverlay(float w, float h, float s)
         {
+            var evt = Event.current;
+            if (ListeningFor.HasValue && evt.type == EventType.KeyDown && evt.keyCode != KeyCode.None)
+            {
+                CaptureBinding(evt.keyCode);
+                evt.Use();
+            }
             DrawSolid(new Rect(0f, 0f, w, h), new Color(0.020f, 0.035f, 0.068f, 0.74f));
 
             float pw = Mathf.Min(780f * s, w - 56f * s);
@@ -926,11 +959,13 @@ namespace NarutoGame.VerticalSlice
             float tabH = 42f * s;
             int nextTab = DrawSegmentedControl(
                 new Rect(px + padX, tabY, pw - padX * 2f, tabH),
-                new[] { "HIỂN THỊ & ĐỒ HỌA", "ÂM THANH & CAMERA" },
+                new[] { "HIỂN THỊ & ĐỒ HỌA", "ÂM THANH & CAMERA", "PHÍM KỸ NĂNG" },
                 _settingsTab, s);
             if (nextTab != _settingsTab)
             {
                 _settingsTab = nextTab;
+                ListeningFor = null;
+                _keyNotice = null;
                 _activeSliderId = -1;
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
             }
@@ -1010,29 +1045,29 @@ namespace NarutoGame.VerticalSlice
                     gqm?.SetVSync(nextVs == 1, savePref: true);
                 }
             }
-            else
+            else if (_settingsTab == 1)
             {
                 var am = GameAudioManager.Instance;
                 var camCtrl = NinjaThirdPersonCamera.Instance;
 
-                // Row 1: Music Volume
-                float mVol = am != null ? am.musicVolume : 0.55f;
+                // Row 1: Skill Volume
+                float skillVol = am != null ? am.skillVolume : GameAudioManager.DefaultSkillVolume;
                 float sVol = am != null ? am.sfxVolume : 0.75f;
-                DrawSettingRowLabel(contentX, rowY, labelW, 40f * s, "Nhạc nền", "Giai điệu Làng Lá & Nhẫn Giới", s);
-                float nmVol = DrawAnimeSlider(201, new Rect(ctrlX, rowY + 4f * s, ctrlW, 32f * s), mVol, 0f, 1f, $"{Mathf.RoundToInt(mVol * 100f)}%", s);
-                if (am != null && Mathf.Abs(nmVol - mVol) > 0.004f)
+                DrawSettingRowLabel(contentX, rowY, labelW, 40f * s, "Âm thanh chiêu thức", "Tụ lực, ra chiêu và phản đòn", s);
+                float newSkill = DrawAnimeSlider(201, new Rect(ctrlX, rowY + 4f * s, ctrlW, 32f * s), skillVol, 0f, 1f, $"{Mathf.RoundToInt(skillVol * 100f)}%", s);
+                if (am != null && Mathf.Abs(newSkill - skillVol) > 0.004f)
                 {
-                    am.SetVolumes(nmVol, sVol);
-                    if (!HasAutomatedCliFlag()) { PlayerPrefs.SetFloat(PrefMusicVol, nmVol); PlayerPrefs.Save(); }
+                    am.SetVolumes(newSkill, sVol);
+                    if (!HasAutomatedCliFlag()) { PlayerPrefs.SetFloat(PrefSkillVol, newSkill); PlayerPrefs.Save(); }
                 }
                 rowY += rowStep;
 
                 // Row 2: SFX Volume
-                DrawSettingRowLabel(contentX, rowY, labelW, 40f * s, "Âm thanh hiệu ứng", "Nhẫn thuật, đòn đánh & môi trường", s);
+                DrawSettingRowLabel(contentX, rowY, labelW, 40f * s, "Hiệu ứng khác", "Bước chân, đòn đánh & môi trường", s);
                 float nsVol = DrawAnimeSlider(202, new Rect(ctrlX, rowY + 4f * s, ctrlW, 32f * s), sVol, 0f, 1f, $"{Mathf.RoundToInt(sVol * 100f)}%", s);
                 if (am != null && Mathf.Abs(nsVol - sVol) > 0.004f)
                 {
-                    am.SetVolumes(nmVol, nsVol);
+                    am.SetVolumes(newSkill, nsVol);
                     if (!HasAutomatedCliFlag()) { PlayerPrefs.SetFloat(PrefSfxVol, nsVol); PlayerPrefs.Save(); }
                 }
                 rowY += rowStep;
@@ -1072,18 +1107,31 @@ namespace NarutoGame.VerticalSlice
                 }
             }
 
+            else DrawKeySettings(contentX, rowY, contentW, s);
+
             // Bottom Footer Bar: Reset Defaults + Done
             float footY = card.yMax - 72f * s;
             GUI.color = ColGoldHairline;
             GUI.DrawTexture(new Rect(contentX, footY - 14f * s, contentW, 1.5f * s), _horizFadeCenterTex);
             GUI.color = Color.white;
 
-            if (DrawAnimeButton(new Rect(contentX, footY, 190f * s, 46f * s), "KHÔI PHỤC MẶC ĐỊNH", primary: false, s))
+            if (_settingsTab == 2)
+            {
+                if (DrawAnimeButton(new Rect(contentX, footY, 210f*s, 46f*s), "ĐẶT LẠI PHÍM", false, s))
+                    ResetBindings();
+            }
+            else if (DrawAnimeButton(new Rect(contentX, footY, 190f * s, 46f * s), "KHÔI PHỤC MẶC ĐỊNH", primary: false, s))
             {
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 gqm?.ApplyTier(GraphicsQualityTier.Medium, applyExpensiveChanges: true, savePref: true);
                 gqm?.SetDisplayMode(true, 1600, 900, savePref: true);
-                GameAudioManager.Instance?.SetVolumes(0.55f, 0.75f);
+                GameAudioManager.Instance?.SetVolumes(GameAudioManager.DefaultSkillVolume, 0.75f);
+                if (!HasAutomatedCliFlag())
+                {
+                    PlayerPrefs.DeleteKey(PrefSkillVol);
+                    PlayerPrefs.DeleteKey(PrefSfxVol);
+                    PlayerPrefs.Save();
+                }
                 if (NinjaThirdPersonCamera.Instance != null)
                 {
                     NinjaThirdPersonCamera.Instance.mouseSensitivity = 2.2f;
@@ -1094,9 +1142,98 @@ namespace NarutoGame.VerticalSlice
 
             if (DrawAnimeButton(new Rect(card.xMax - padX - 210f * s, footY, 210f * s, 46f * s), "HOÀN TẤT", primary: true, s))
             {
+                ListeningFor = null;
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 _activeMenu = _returnMenu;
             }
+        }
+
+        internal void ListenFor(CombatAction action)
+        {
+            if (_activeMenu != MenuPanel.Settings || _settingsTab != 2) return;
+            ListeningFor = ListeningFor == action ? null : action;
+            _keyNotice = null;
+        }
+
+        internal void CaptureBinding(KeyCode key)
+        {
+            if (_activeMenu != MenuPanel.Settings || _settingsTab != 2 || !ListeningFor.HasValue) return;
+            CombatAction action = ListeningFor.Value;
+            if (key == KeyCode.Escape)
+            {
+                ListeningFor = null;
+                _keyNotice = null;
+                return;
+            }
+            if (!Bindings.Assign(action, key, out var other))
+            {
+                _keyNotice = key == KeyCode.M ? "M dành cho bản đồ. Chọn phím khác hoặc nhấn Esc để hủy."
+                    : "Phím này không khả dụng. Chọn chữ cái hoặc số khác, nhấn Esc để hủy.";
+                return;
+            }
+            ListeningFor = null;
+            if (!HasAutomatedCliFlag()) Bindings.Save();
+            string name = ActionNames[(int)action];
+            _keyNotice = other.HasValue
+                ? $"Đã đổi phím giữa {name} và {ActionNames[(int)other.Value]}."
+                : $"Đã lưu  •  {name}   [{Bindings.Label(action)}]";
+        }
+
+        internal void ResetBindings()
+        {
+            ListeningFor = null;
+            Bindings.Reset();
+            if (!HasAutomatedCliFlag()) Bindings.Save();
+            _keyNotice = "Đã khôi phục các phím kỹ năng mặc định.";
+        }
+
+        void DrawKeySettings(float x, float y, float width, float s)
+        {
+            float gap = 14*s, col = (width-gap)*.5f;
+            _bodyStyle.fontSize = Mathf.Max(11, Mathf.RoundToInt(15*s));
+            _bodyStyle.normal.textColor = ColMuted;
+            _bodyStyle.alignment = TextAnchor.MiddleLeft;
+            GUI.Label(new Rect(x,y,width,26*s), "Chọn ô phím rồi nhấn chữ cái hoặc số. Hai kỹ năng sẽ đổi phím nếu trùng nhau.", _bodyStyle);
+
+            void Row(int slot, CombatAction? action, Texture2D icon, string description)
+            {
+                var r = new Rect(x+(slot%2)*(col+gap), y+(38+slot/2*76)*s, col, 66*s);
+                bool waiting = action.HasValue && action == ListeningFor;
+                string name = action.HasValue ? ActionNames[(int)action.Value] : "Bản đồ thế giới";
+                DrawRoundedCard(r, new Color(.075f,.109f,.174f,.95f), waiting ? ColGold : ColGoldHairline, 0, s);
+                var emblem = new Rect(r.x+12*s, r.y+12*s, 42*s, 42*s);
+                GUI.DrawTexture(emblem, icon, ScaleMode.ScaleToFit);
+                GUI.color = ColGoldSoft;
+                GUI.DrawTexture(emblem, _circleBorderTex);
+                GUI.color = Color.white;
+                DrawSettingRowLabel(r.x+66*s, r.y+12*s, col-160*s, 42*s, name, description, s);
+                var button = new Rect(r.xMax-84*s,r.y+13*s,72*s,40*s);
+                if (!action.HasValue)
+                {
+                    _keyStyle.fontSize = Mathf.RoundToInt(16*s);
+                    _keyStyle.normal.textColor = ColGold;
+                    GUI.Label(button, "M", _keyStyle);
+                    _keyStyle.normal.textColor = Color.white;
+                }
+                else if (DrawAnimeButton(button, waiting ? "..." : Bindings.Label(action.Value), waiting, s))
+                    ListenFor(action.Value);
+            }
+
+            Row(0, CombatAction.Skill, _rasenganCircTex, "40 chakra");
+            Row(1, CombatAction.Ultimate, _cloneCircTex, "85 chakra");
+            Row(2, CombatAction.Light, _taijutsuCircTex, "Hoặc chuột trái");
+            Row(3, CombatAction.Heavy, _heavyCircTex, "20 thể lực");
+            Row(4, CombatAction.Kunai, _kunaiCircTex, "Tấn công tầm xa");
+            Row(5, CombatAction.Guard, _konohaCrestTex, "Giữ phím hoặc Ctrl trái");
+            Row(6, CombatAction.Dodge, _arrowTex, "Né theo hướng di chuyển");
+            Row(7, null, _minimapBgTex, "Phím cố định");
+
+            _bodyStyle.fontSize = Mathf.Max(11, Mathf.RoundToInt(15*s));
+            _bodyStyle.alignment = TextAnchor.MiddleCenter;
+            _bodyStyle.normal.textColor = ListeningFor.HasValue ? ColGold : ColIvory;
+            string hint = ListeningFor.HasValue ? $"Nhấn phím mới cho {ActionNames[(int)ListeningFor.Value]}    •    Esc để hủy"
+                : "Tự động lưu   •   Giữ Alt trái để bấm nút M trên bản đồ nhỏ.";
+            GUI.Label(new Rect(x,y+350*s,width,36*s), _keyNotice ?? hint, _bodyStyle);
         }
 
         void DrawSettingRowLabel(float x, float y, float w, float h, string title, string subtitle, float s)
@@ -1152,7 +1289,7 @@ namespace NarutoGame.VerticalSlice
             DrawShadowText(new Rect(headX + crestSz + 12f * s, headY, frame.width * 0.65f, 38f * s),
                 "BẢN ĐỒ THẾ GIỚI NHẪN GIẢ", _menuTitleStyle);
 
-            if (DrawAnimeButton(new Rect(frame.xMax - 156f * s, headY, 128f * s, 38f * s), "ĐÓNG", primary: false, s))
+            if (DrawAnimeButton(new Rect(frame.xMax - 156f * s, headY, 128f * s, 38f * s), "ĐÓNG   [M]", primary: false, s))
             {
                 GameAudioManager.Instance?.PlaySfx("ui_click", 0.03f);
                 SetWorldMapOpen(false);
@@ -1668,8 +1805,8 @@ namespace NarutoGame.VerticalSlice
                 DrawPin(new Vector3(-298f, 0f, -32f), new Color(0.56f, 0.84f, 0.96f), 6f * s, "Cầu Mưa");
             }
 
-            if (featuredRival != null && featuredRival.IsAlive)
-                DrawPin(featuredRival.transform.position, new Color(1.0f, 0.22f, 0.22f), 9f * s, "");
+            if (ActiveRival != null && ActiveRival.IsAlive)
+                DrawPin(ActiveRival.transform.position, new Color(1.0f, 0.22f, 0.22f), 9f * s, "");
 
             if (_waypoint.HasValue)
             {
@@ -1693,13 +1830,18 @@ namespace NarutoGame.VerticalSlice
             GUI.DrawTexture(new Rect(center.x - arrowSz * 0.5f, center.y - arrowSz * 0.5f, arrowSz, arrowSz), _arrowTex);
             GUI.color = Color.white;
             GUI.matrix = prevM;
+
+            // Clicking directly on the circular minimap opens the Shinobi World Map (no protruding "M" hint button!)
+            if (GUI.Button(mRect, GUIContent.none, GUIStyle.none))
+                ToggleMap();
         }
 
         void DrawBossBar(float w, float s)
         {
-            if (featuredRival == null || !featuredRival.IsAlive) return;
+            var currentRival = ActiveRival;
+            if (currentRival == null || !currentRival.IsAlive) return;
             var pc = NinjaPlayerController.Instance;
-            if (pc != null && pc.ActiveActor != null && Vector3.Distance(pc.ActiveActor.position, featuredRival.transform.position) > 36f)
+            if (pc != null && pc.ActiveActor != null && Vector3.Distance(pc.ActiveActor.position, currentRival.transform.position) > 36f)
                 return;
 
             float bw = 540f * s;
@@ -1713,7 +1855,7 @@ namespace NarutoGame.VerticalSlice
 
             _bossStyle.fontSize = Mathf.RoundToInt(17 * s);
             _bossStyle.wordWrap = false;
-            DrawShadowText(new Rect(bx - 80f * s, by, bw + 160f * s, 24f * s), featuredRival.DisplayName.ToUpperInvariant(), _bossStyle);
+            DrawShadowText(new Rect(bx - 80f * s, by, bw + 160f * s, 24f * s), currentRival.DisplayName.ToUpperInvariant(), _bossStyle);
 
             float barY = by + 30f * s;
             float barH = 12f * s;
@@ -1721,6 +1863,7 @@ namespace NarutoGame.VerticalSlice
             DrawSolid(new Rect(bx, barY, bw, barH), new Color(0.16f, 0.08f, 0.10f, 0.94f));
             DrawSolid(new Rect(bx, barY, bw * _bossHpLag, barH), new Color(1.0f, 0.82f, 0.34f, 0.88f));
             GUI.DrawTexture(new Rect(bx, barY, bw * _bossHpDisplay, barH), _barGradRed);
+            if (_sparring) DrawPracticeStatus(new Rect(w*.5f-143*s, barY+24*s, 286*s, 32*s), s);
         }
 
         void DrawBottomLeftHeroCard(float h, float s)
@@ -1804,20 +1947,35 @@ namespace NarutoGame.VerticalSlice
             var active = PartyManager.Instance != null ? PartyManager.Instance.ActiveMember : null;
             float skCd = active != null ? active.skillCooldown : 0f;
             float ultCd = active != null ? active.ultimateCooldown : 0f;
+            var combat = CombatController.Instance;
+            bool counter = combat && combat.CounterRemaining > 0;
+            float kunai = combat ? combat.KunaiCooldown : 0;
 
             float baseY = h - 108f * s;
             float rX = w - 104f * s;
 
             // Clean minimalist keycaps (single token — zero cramped "1/G" overflow!)
-            DrawJutsuOrb(new Rect(rX - 332f * s, baseY + 18f * s, 58f * s, 58f * s), _taijutsuCircTex, "LMB", 0f, new Color(0.98f, 0.80f, 0.42f, 1f), s);
-            DrawJutsuOrb(new Rect(rX - 262f * s, baseY + 18f * s, 58f * s, 58f * s), _heavyCircTex,    "1",   0f, new Color(0.98f, 0.48f, 0.24f, 1f), s);
-            DrawJutsuOrb(new Rect(rX - 188f * s, baseY + 14f * s, 64f * s, 64f * s), _kunaiCircTex,    "2",   0f, new Color(0.84f, 0.91f, 0.98f, 1f), s);
-            DrawJutsuOrb(new Rect(rX - 104f * s, baseY + 4f * s,  74f * s, 74f * s), _rasenganCircTex, "3",   skCd, new Color(0.24f, 0.86f, 1.0f, 1f), s);
-            DrawJutsuOrb(new Rect(rX - 8f * s,   baseY - 8f * s,  86f * s, 86f * s), _cloneCircTex,    "4",   ultCd, new Color(1.0f, 0.70f, 0.24f, 1f), s);
+            DrawJutsuOrb(new Rect(rX - 332f * s, baseY + 18f * s, 58f * s, 58f * s), _taijutsuCircTex, CombatAction.Light, 0f, new Color(0.98f, 0.80f, 0.42f, 1f), s);
+            DrawJutsuOrb(new Rect(rX - 262f*s, baseY + 18f*s, 58f*s,58f*s), _heavyCircTex,CombatAction.Heavy,0,
+                counter ? ColGold : new Color(.98f,.48f,.24f),s,available:counter || active == null || active.currentStamina>=20,pulse:counter);
+            DrawJutsuOrb(new Rect(rX - 188f*s, baseY + 14f*s,64f*s,64f*s), _kunaiCircTex,CombatAction.Kunai,kunai,
+                new Color(.84f,.91f,.98f),s,CombatController.KunaiDelay);
+            DrawJutsuOrb(new Rect(rX - 104f*s, baseY + 4f*s,74f*s,74f*s), _rasenganCircTex,CombatAction.Skill,skCd,
+                new Color(.24f,.86f,1f),s,CombatController.SkillDelay,active == null || active.currentChakra>=40);
+            DrawJutsuOrb(new Rect(rX - 8f*s, baseY - 8f*s,86f*s,86f*s), _cloneCircTex,CombatAction.Ultimate,ultCd,
+                new Color(1f,.70f,.24f),s,CombatController.UltimateDelay,active == null || active.currentChakra>=85);
         }
 
-        void DrawJutsuOrb(Rect rect, Texture2D iconTex, string keyLabel, float cd, Color rimCol, float s)
+        void DrawJutsuOrb(Rect rect, Texture2D iconTex, CombatAction action, float cd, Color rimCol, float s,
+            float duration=1, bool available=true, bool pulse=false)
         {
+            bool dim = cd>0 || !available;
+            if (pulse)
+            {
+                float pad = (5+2*Mathf.Sin(Time.time*18))*s;
+                GUI.color = ColGold;
+                GUI.DrawTexture(new Rect(rect.x-pad,rect.y-pad,rect.width+2*pad,rect.height+2*pad),_circleBorderTex);
+            }
             // Soft drop shadow
             GUI.color = new Color(0f, 0f, 0f, 0.42f);
             GUI.DrawTexture(new Rect(rect.x - 1f * s, rect.y + 3f * s, rect.width + 2f * s, rect.height + 2f * s), _circleMaskTex, ScaleMode.ScaleToFit, true);
@@ -1829,30 +1987,34 @@ namespace NarutoGame.VerticalSlice
             Rect inner = new Rect(rect.x + 4f * s, rect.y + 4f * s, rect.width - 8f * s, rect.height - 8f * s);
             if (iconTex != null)
             {
-                GUI.color = cd > 0.05f ? new Color(0.40f, 0.44f, 0.52f, 0.90f) : Color.white;
+                GUI.color = dim ? new Color(0.40f, 0.44f, 0.52f, 0.90f) : Color.white;
                 GUI.DrawTexture(inner, iconTex, ScaleMode.ScaleToFit, true);
                 GUI.color = Color.white;
             }
 
-            GUI.color = cd > 0.05f ? new Color(0.42f, 0.46f, 0.55f, 0.68f) : rimCol;
+            GUI.color = dim ? new Color(0.42f, 0.46f, 0.55f, 0.68f) : rimCol;
             GUI.DrawTexture(rect, _circleBorderTex, ScaleMode.ScaleToFit, true);
             GUI.color = Color.white;
 
-            if (cd > 0.05f)
+            if (cd > 0)
             {
+                int step = Mathf.Clamp(Mathf.RoundToInt((1-cd/duration)*63),0,63);
+                GUI.color = rimCol;
+                GUI.DrawTextureWithTexCoords(rect,_cooldownAtlas,new Rect((step%8)/8f,(step/8)/8f,.125f,.125f));
+                GUI.color = Color.white;
                 _titleStyle.fontSize = Mathf.RoundToInt(20 * s);
                 _titleStyle.alignment = TextAnchor.MiddleCenter;
                 _titleStyle.normal.textColor = ColIvory;
-                DrawShadowText(rect, $"{cd:F1}", _titleStyle);
+                DrawShadowText(rect, $"{Mathf.Ceil(cd*10)*.1f:F1}", _titleStyle);
+            }
+            else if (!available)
+            {
+                _keyStyle.fontSize = Mathf.RoundToInt(12*s);
+                _keyStyle.normal.textColor = ColIvory;
+                DrawShadowText(rect,action==CombatAction.Heavy ? "20 TL" : action==CombatAction.Skill ? "40 CK" : "85 CK",_keyStyle);
             }
 
-            float kw = (keyLabel.Length > 1 ? 34f : 24f) * s;
-            float kh = 20f * s;
-            Rect kRect = new Rect(rect.x + (rect.width - kw) * 0.5f, rect.yMax - kh * 0.62f, kw, kh);
-            DrawRoundedCard(kRect, ColObsidianDeep, rimCol * 0.85f, 0f, s);
-            _keyStyle.fontSize = Mathf.RoundToInt(10.5f * s);
-            _keyStyle.normal.textColor = ColIvory;
-            GUI.Label(kRect, keyLabel, _keyStyle);
+            // Icon-only Genshin-style Jutsu orb (no on-screen keybind hint badges cluttering the HUD!)
         }
 
         void DrawLockOnReticle(float s)
@@ -1867,29 +2029,43 @@ namespace NarutoGame.VerticalSlice
             if (sp.z < 0.25f) return;
 
             Vector2 center = new Vector2(sp.x, Screen.height - sp.y);
-            float pulse = 1.0f + 0.08f * Mathf.Sin(Time.unscaledTime * 8.5f);
-            float sz = 36f * s * pulse;
+            float pulse = 1f + .06f*Mathf.Sin(Time.time*6);
+            float sz = 39f*s*pulse;
             Matrix4x4 prevM = GUI.matrix;
-            GUIUtility.RotateAroundPivot(45f + Time.unscaledTime * 42f, center);
+            GUIUtility.RotateAroundPivot(45f, center);
             Rect r = new Rect(center.x - sz * 0.5f, center.y - sz * 0.5f, sz, sz);
-            DrawBorder(r, 2.2f * s, new Color(1.0f, 0.86f, 0.28f, 0.95f));
+            for (int i=0;i<4;i++)
+            {
+                GUIUtility.RotateAroundPivot(90f,center);
+                DrawSolid(new Rect(r.x-s,r.y-s,13*s,5*s),ColObsidianDeep);
+                DrawSolid(new Rect(r.x-s,r.y-s,5*s,13*s),ColObsidianDeep);
+                DrawSolid(new Rect(r.x,r.y,11*s,3*s),ColGold);
+                DrawSolid(new Rect(r.x,r.y,3*s,11*s),ColGold);
+            }
             GUI.matrix = prevM;
-            DrawSolid(new Rect(center.x - 3f * s, center.y - 3f * s, 6f * s, 6f * s), new Color(1.0f, 0.26f, 0.20f, 0.96f));
         }
 
         void DrawGuardStateBadge(float w, float h, float s)
         {
             var pc = NinjaPlayerController.Instance;
-            if (pc == null || !pc.IsGuarding) return;
-            bool parryHot = (Time.time - pc.LastParryTime) <= 0.35f;
-            float bw = (parryHot ? 210f : 156f) * s;
+            var combat = CombatController.Instance;
+            float remaining = combat ? combat.CounterRemaining : 0;
+            if (pc == null || (!pc.IsGuarding && remaining<=0)) return;
+            bool counter = remaining > 0;
+            float bw = (counter ? 278f : 156f) * s;
             float bh = 30f * s;
             Rect r = new Rect((w - bw) * 0.5f, h - 56f * s, bw, bh);
-            Color rim = parryHot ? new Color(1.0f, 0.88f, 0.32f, 0.98f) : new Color(0.32f, 0.86f, 1.0f, 0.92f);
+            Color rim = counter ? ColGold : new Color(0.32f, 0.86f, 1.0f, 0.92f);
             DrawRoundedCard(r, ColObsidianDeep, rim, 0.35f, s);
             _keyStyle.fontSize = Mathf.RoundToInt(12 * s);
             _keyStyle.normal.textColor = rim;
-            GUI.Label(r, parryHot ? "PHẢN ĐÒN HOÀN HẢO!" : "PHÒNG THỦ", _keyStyle);
+            string defense = counter && combat.Parried ? "ĐỠ CHUẨN" : "NÉ CHUẨN";
+            GUI.Label(r, counter ? $"{defense}   ·   PHẢN KÍCH" : "PHÒNG THỦ", _keyStyle);
+            if (counter)
+            {
+                float length = (r.width-24*s)*remaining/CombatController.CounterWindow;
+                DrawSolid(new Rect(r.center.x-length*.5f,r.yMax-4*s,length,2*s),rim);
+            }
             _keyStyle.normal.textColor = Color.white;
         }
 
@@ -1901,24 +2077,17 @@ namespace NarutoGame.VerticalSlice
 
             string action = door.isOpen ? "Đóng cửa" : "Mở cửa";
             string text = $"{action}  •  {door.record.nameVi}";
-            float pw = Mathf.Clamp((text.Length * 10.2f + 86f) * s, 260f * s, 520f * s);
-            float ph = 42f * s;
+            float pw = Mathf.Clamp((text.Length * 10.0f + 44f) * s, 230f * s, 490f * s);
+            float ph = 38f * s;
             float px = (w - pw) * 0.5f;
-            float py = h * 0.70f;
+            float py = h * 0.72f;
 
             DrawRoundedCard(new Rect(px, py, pw, ph), ColObsidianDeep, ColGoldSoft, 0.42f, s);
 
-            Rect kRect = new Rect(px + 10f * s, py + 7f * s, 28f * s, 28f * s);
-            DrawRoundedCard(kRect, ColGold, ColIvory * 0.85f, 0f, s);
-            _keyStyle.fontSize = Mathf.RoundToInt(14 * s);
-            _keyStyle.normal.textColor = new Color(0.08f, 0.05f, 0.02f, 1f);
-            GUI.Label(kRect, "F", _keyStyle);
-            _keyStyle.normal.textColor = Color.white;
-
             _titleStyle.fontSize = Mathf.RoundToInt(15 * s);
-            _titleStyle.alignment = TextAnchor.MiddleLeft;
+            _titleStyle.alignment = TextAnchor.MiddleCenter;
             _titleStyle.normal.textColor = ColIvory;
-            GUI.Label(new Rect(px + 48f * s, py, pw - 58f * s, ph), text, _titleStyle);
+            GUI.Label(new Rect(px + 12f * s, py, pw - 24f * s, ph), text, _titleStyle);
         }
 
         void DrawFloatingDamageNumbers(float s)
@@ -2164,6 +2333,7 @@ namespace NarutoGame.VerticalSlice
             _vertGradCardTex     = BuildVerticalButtonTex(64, new Color(0.11f, 0.15f, 0.23f), new Color(0.05f, 0.08f, 0.13f));
             _circleMaskTex       = BuildCircleTex(128, borderOnly: false);
             _circleBorderTex     = BuildCircleTex(128, borderOnly: true);
+            _cooldownAtlas       = BuildCooldownAtlas();
             _circleGlowTex       = BuildRadialGlowTex(96);
             _minimapBgTex        = BuildMinimapBgTex(192);
             _arrowTex            = BuildArrowTex(32);
@@ -2474,6 +2644,27 @@ namespace NarutoGame.VerticalSlice
                 }
             }
             tex.Apply();
+            return tex;
+        }
+
+        // Bake once. Each orb selects one clockwise arc without per-frame pixel writes.
+        static Texture2D BuildCooldownAtlas()
+        {
+            const int size=80, side=size*8;
+            var tex = new Texture2D(side,side,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
+            var pixels = new Color32[side*side];
+            for (int y=0;y<size;y++)
+            for (int x=0;x<size;x++)
+            {
+                Vector2 p = new Vector2(x+.5f-size*.5f,y+.5f-size*.5f);
+                float a = Mathf.Clamp01(2.15f-Mathf.Abs(p.magnitude-37));
+                if (a<=0) continue;
+                int start = Mathf.CeilToInt(63*Mathf.Repeat(Mathf.Atan2(p.x,p.y)/(2*Mathf.PI),1));
+                for (int i=start;i<64;i++)
+                    pixels[(y+(i/8)*size)*side+x+(i%8)*size] = new Color32(255,255,255,(byte)(255*a));
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false,true);
             return tex;
         }
 

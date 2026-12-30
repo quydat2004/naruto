@@ -52,10 +52,13 @@ Shader "Naruto/WindCore"
                 float strands = current(5*phase - r*3.8 + t*2.1, 0.032);
                 float band = dot(n, float3(0.55,0.72,-0.42));
                 float crossFlow = current(band*3.1 + sin(3*n.z-t*4)*0.38 + t*1.5, 0.05);
-                half3 col = lerp(half3(.008,.045,.56), half3(.013,.57,1.45), facing*facing);
-                col += half3(.31,1.16,1.7) * (curl + .65*strands + .72*crossFlow) * smoothstep(.08,.27,r);
+                half3 col = lerp(half3(.003,.026,.44), half3(.008,.36,1.18), facing*facing);
+                // Deeper gaps between streams preserve the spin when bloom is on.
+                float lane = sin(6.28318*twist);
+                col *= .81 + .19*lane;
+                col += half3(.37,1.28,1.75) * (curl + .65*strands + .72*crossFlow) * smoothstep(.08,.27,r);
                 col += half3(.21,1.14,1.75) * (1 - smoothstep(.016,.09,abs(r-.88)));
-                col += half3(2.1,2.8,3.2) * exp2(-r*r*22);
+                col += half3(2.1,2.8,3.2) * exp2(-r*r*34);
                 half opacity = .97h - .21h * smoothstep(.92,1.0,r);
                 return half4(col * opacity, opacity);
             }

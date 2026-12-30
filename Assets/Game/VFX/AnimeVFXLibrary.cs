@@ -762,7 +762,8 @@ namespace NarutoGame.VFX
                 new Vector3(0, 0.5f, 0), new Vector3(0.48f, 0.08f, 0.22f), new Vector3(-0.42f, 0.12f, 0.34f),
                 new Vector3(-0.35f, -0.05f, -0.45f), new Vector3(0.38f, -0.08f, -0.36f), new Vector3(0, -0.48f, 0)
             };
-            m.triangles = new[] { 0,1,2, 0,2,3, 0,3,4, 0,4,1, 5,2,1, 5,3,2, 5,4,3, 5,1,4 };
+            // Outward winding keeps the ink pass behind the lit faces.
+            m.triangles = new[] { 0,2,1, 0,3,2, 0,4,3, 0,1,4, 5,1,2, 5,2,3, 5,3,4, 5,4,1 };
             var cols = new Color32[6];
             for (int i = 0; i < 6; i++) cols[i] = new Color32(126, 114, 102, 255);
             m.colors32 = cols;

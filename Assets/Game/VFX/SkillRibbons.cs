@@ -109,6 +109,25 @@ namespace NarutoGame.VFX
             }
         }
 
+        // A sheet cut along the radial direction. Unlike a billboard stroke its
+        // width foreshortens as the camera orbits the spell. UV.y is arc progress.
+        public void Current(Vector3 center, Vector3 x, Vector3 y, float start, float end,
+            float angle, float span, Vector3 travel, float width, Color tail, Color tip)
+        {
+            if (width < .002f || tip.a <= .008f) return;
+            int segments = Mathf.Clamp(Mathf.CeilToInt(Mathf.Abs(span)*12), 18, 80);
+            for (int i=0; i<=segments; ++i)
+            {
+                float u = i/(float)segments;
+                float a = angle + span*u;
+                Vector3 d = x*Mathf.Cos(a) + y*Mathf.Sin(a);
+                float envelope = Mathf.Sin(u*Mathf.PI)*(.42f+1.13f*u);
+                float r = Mathf.Lerp(start,end,u);
+                Vector3 p = center + d*r + travel*u;
+                Pair(p, d*Mathf.Min(width*envelope, r*.85f), Color.Lerp(tail,tip,u), 16+u, i>0);
+            }
+        }
+
         public void Trail(Vector3[] points, int count, Vector3 offset, float width, Color tint, float alpha)
         {
             if (count < 2 || alpha <= .01f) return;
@@ -160,6 +179,44 @@ namespace NarutoGame.VFX
 
         public void Sigil(Vector3 p, Vector3 x, Vector3 z, float radius, Color color) =>
             Stamp(p, x*radius, z*radius, 12, color);
+
+        public void Danger(Vector3 p, float radius, float progress) =>
+            Stamp(p,Vector3.right*radius,Vector3.forward*radius,20,new Color(progress,0,0,1));
+
+        public void Ember(Vector3 p, float radius, float spin, Color color, bool dark)
+        {
+            Vector3 x = _right * Mathf.Cos(spin) + _up * Mathf.Sin(spin);
+            Vector3 y = _up * Mathf.Cos(spin) - _right * Mathf.Sin(spin);
+            Stamp(p, x * radius, y * radius, dark ? 28 : 24, color);
+        }
+
+        public void Pulse(Vector3 p, float radius, Color color) =>
+            Stamp(p, Vector3.right * radius, Vector3.forward * radius, 32, color);
+
+        public void Reflection(Vector3 p, float radius, Color color) =>
+            Stamp(p, Vector3.right*radius, Vector3.forward*radius, 36, color);
+
+        public void BlackFlame(Vector3 foot, float height, float width, float lean, Color color)
+        {
+            var rise = (Vector3.up * height + _right * lean) * .5f;
+            Stamp(foot + rise, _right * width, rise, 40, color);
+        }
+
+        // Follow a rising helix. The band is angled up so it is visible
+        // both at eye level and from the overhead combat camera.
+        public void Sand(Vector3 foot, Vector3 x, Vector3 z, float angle, float progress, Color tint)
+        {
+            for (int i=0; i<=28; ++i)
+            {
+                float u = i/28f;
+                float t = progress*u;
+                float a = angle + t*4.45f;
+                Vector3 dir = x*Mathf.Cos(a) + z*Mathf.Sin(a);
+                Vector3 p = foot + dir*Mathf.Lerp(1.32f,.4f,t) + Vector3.up*(t*1.51f);
+                float w = .215f*Mathf.Sin(u*Mathf.PI);
+                Pair(p, (Vector3.up-dir*.64f)*w, tint, 44+u, i>0);
+            }
+        }
 
         public void Glint(Vector3 p, float size, Color color)
         {

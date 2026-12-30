@@ -1,5 +1,7 @@
 # Phòng thủ và phản đòn trong bản sáu làng
 
+**[Xem bản cập nhật chiến đấu mới nhất](../CombatQA/index.html)**. Đỡ hoặc né đúng lúc rồi nhấn **K** trong 1,15 giây để đá phản kích miễn thể lực. Video và số đo dưới đây ghi lại lần chỉnh tư thế trước đó.
+
 [Xem hai lượt đấu cạnh nhau](index.html) · [Video sau khi chỉnh](After.mp4) · [Video trước khi chỉnh](Before.mp4) · [Các động tác khác](../ActionQA/README.md)
 
 ## Thử trong game
