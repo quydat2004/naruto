@@ -87,6 +87,7 @@ namespace NarutoGame.Combat
         {
             foreach (var counter in FindObjectsOfType<CounterCast>()) counter.Cancel();
             VerticalSliceAnimeHUD.Instance?.EndSparring();
+            VerticalSliceAnimeHUD.Instance?.EndVillageTrial();
             // Invalidate pending attacks while allowing hitstop to restore the clock.
             _travelVersion++;
             var party = PartyManager.Instance;

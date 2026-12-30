@@ -11,7 +11,7 @@ namespace NarutoGame.VerticalSlice
     {
         EnemyAIController _sparring;
         internal EnemyAIController SparringOpponent => _sparring;
-        EnemyAIController ActiveRival => _sparring ? _sparring : featuredRival;
+        EnemyAIController ActiveRival => _trialBoss ? _trialBoss : (_sparring ? _sparring : featuredRival);
         CharacterRosterDatabase _roster;
         int _page;
         string _practiceError;

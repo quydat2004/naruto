@@ -257,6 +257,8 @@ namespace NarutoGame.Core
             if (streets)
                 foreach (var cell in streets.GetComponentsInChildren<MeshRenderer>(true))
                 {
+                    if (cell.sharedMaterial != null && !cell.sharedMaterial.enableInstancing)
+                        cell.sharedMaterial.enableInstancing = true;
                     bool casts = tier == GraphicsQualityTier.High ||
                         (tier == GraphicsQualityTier.Medium && cell.name.StartsWith("Street_"));
                     cell.shadowCastingMode = casts ? UnityEngine.Rendering.ShadowCastingMode.On :
@@ -269,12 +271,12 @@ namespace NarutoGame.Core
             if (streets)
             {
                 bool high = tier == GraphicsQualityTier.High;
-                // Full district FBXs use one shared mesh per neighbourhood. On Low,
-                // reserve dynamic shadow draws for nearby actors, trees and props.
+                // Full district FBXs (and their spatial cells) control dynamic shadows per tier:
+                // Low reserves shadows for actors, avenue trees & props; Medium skips indoor furniture & perimeter foliage cards.
                 foreach (var cell in streets.transform.parent.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     string id = cell.name;
-                    if (id.StartsWith("VS_Konoha_IntFurn") || id.StartsWith("VS_Konoha_LandmarkFurniture"))
+                    if (id.StartsWith("VS_Konoha_IntFurn") || id.StartsWith("VS_Konoha_LandmarkFurniture") || id.StartsWith("VS_Konoha_FoliageCards"))
                         cell.shadowCastingMode = high ? ShadowCastingMode.On : ShadowCastingMode.Off;
                     else if (id.StartsWith("VS_Konoha_District_Center") || id.StartsWith("VS_Konoha_Landmarks"))
                         cell.shadowCastingMode = tier == GraphicsQualityTier.Low ? ShadowCastingMode.Off : ShadowCastingMode.On;

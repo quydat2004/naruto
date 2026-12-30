@@ -2633,6 +2633,60 @@ namespace NarutoGame.Benchmark
             Record("U20_STAMPS_RELOAD",hud.BeginJourney() && hud.Stamps == 63 &&
                 !hud.VisitLandmark(dm.FindDoorById(wm.ActiveVillage.kageDoorId)) && wallet.ryo == initialRyo+1000,
                 $"stamps={hud.Stamps}, balance={wallet.ryo}");
+
+            // U22: Shinobi Forge Upgrades & Persistent Save/Load
+            float baseMaxHp = hero.maxHp;
+            int ryoBeforeUpg = wallet.ryo;
+            hud.OpenUpgrades();
+            yield return WaitFrames(4);
+            bool upgMenuOk = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.Upgrades && Time.timeScale == 0f;
+            yield return SnapPng("ui_16_upgrades_1080p.png");
+            bool boughtUpg = hud.TryBuyUpgrade(0);
+            bool upgApplied = boughtUpg && hud.UpgHp == 1 && Mathf.Approximately(hero.maxHp, baseMaxHp + 180f) && wallet.ryo == ryoBeforeUpg - 180;
+            hud.CloseAllMenus();
+            hud.SelectJourney(testFolder);
+            bool upgReloadOk = hud.BeginJourney() && hud.UpgHp == 1 && Mathf.Approximately(hero.maxHp, baseMaxHp + 180f);
+            Record("U22_UPGRADES_AND_SAVE", upgMenuOk && upgApplied && upgReloadOk,
+                $"menu={upgMenuOk}, applied={upgApplied}, reload={upgReloadOk}, maxHp={hero.maxHp:0}, ryo={wallet.ryo}");
+
+            // U23: 6-Village Shinobi Trial Modal, Spawn, Victory Reward & Persistence
+            wm.FastTravelToVillage("Konoha", false);
+            PlaceActor(naruto, GroundedPos(0f, -108f), 0f);
+            yield return WaitFrames(4);
+            hud.OpenTrials();
+            yield return WaitFrames(4);
+            bool trialMenuOk = hud.ActiveMenu == VerticalSliceAnimeHUD.MenuPanel.Trials && Time.timeScale == 0f;
+            yield return SnapPng("ui_17_trials_1080p.png");
+            int ryoBeforeTrial = wallet.ryo;
+            bool trialStarted = hud.StartVillageTrial("Konoha", allowTeleport: false);
+            var trialBoss = hud.TrialOpponent;
+            bool trialSpawnOk = trialStarted && trialBoss != null && trialBoss.IsAlive;
+            if (trialBoss != null)
+                trialBoss.ReceiveAttack(hero, 99999f, ChakraElement.Wind, Vector3.forward, true);
+            yield return WaitFrames(4);
+            bool trialCleared = (hud.Trials & 1) != 0 && wallet.ryo == ryoBeforeTrial + 300;
+            hud.EndVillageTrial();
+            hud.SelectJourney(testFolder);
+            bool trialReloadOk = hud.BeginJourney() && (hud.Trials & 1) != 0 && wallet.ryo == ryoBeforeTrial + 300;
+            Record("U23_VILLAGE_TRIAL_AND_SAVE", trialMenuOk && trialSpawnOk && trialCleared && trialReloadOk,
+                $"menu={trialMenuOk}, spawn={trialSpawnOk}, cleared={trialCleared}, reload={trialReloadOk}, trials={hud.Trials}, ryo={wallet.ryo}");
+
+            // U24: 6-Village Natural Environmental Soundscapes (strictly zero BGM)
+            var am = NarutoGame.Audio.GameAudioManager.Instance;
+            var ambNames = new HashSet<string>();
+            if (am != null && wm != null)
+            {
+                foreach (var v in ShinobiWorldRegionManager.Villages)
+                {
+                    wm.FastTravelToVillage(v.id, false);
+                    for (int f = 0; f < 45; f++) yield return null;
+                    if (!string.IsNullOrEmpty(am.ActiveAmbienceName)) ambNames.Add(am.ActiveAmbienceName);
+                }
+            }
+            bool noMusicSource = am != null && !am.transform.Find("MusicSource");
+            Record("U24_SIX_VILLAGE_AMBIENCE", noMusicSource && ambNames.Count >= 6,
+                $"noMusic={noMusicSource}, distinctAmbiences={ambNames.Count} ({string.Join(",", ambNames)})");
+
             lines.Add($"=== UI QA SUMMARY: {lines.Count - failures}/{lines.Count} PASSED, {failures} FAILED ===");
             File.WriteAllLines(Path.Combine(_outDir, "ui_qa_report.txt"), lines);
             Debug.Log($"[UITEST] Completed: {lines.Count - 1 - failures}/{lines.Count - 1} PASSED, {failures} FAILED");

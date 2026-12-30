@@ -2,7 +2,9 @@
 
 > **[Chơi Naruto Open World trên Windows](Builds/NarutoOpenWorld_Win64/NarutoOpenWorld.exe)**. Giữ nguyên thư mục `NarutoOpenWorld_Data` bên cạnh tệp chạy. [Khám phá Làng Lá và quán mì](Docs/VillageLife/README.md).
 
-**[Xem hiệu ứng và nghe thử chiêu thức](Docs/SkillQA/Impact/index.html)** · Bản Windows đã bỏ nhạc nền. Vào **Cài đặt → Âm thanh & Camera** để chỉnh riêng tiếng chiêu thức. Không có giọng nói.
+**[Báo cáo nâng cấp toàn diện V9: Hiệu năng +28% FPS, 6 làng, Thử Thách F7 & Lò Rèn F8](Docs/Upgrade_V9/README.md)** · Đánh bại 6 thủ lĩnh làng kiếm Ryo, cường hóa chỉ số nhân vật và trải nghiệm âm thanh môi trường riêng từng làng.
+
+**[Xem hiệu ứng và nghe thử chiêu thức](Docs/SkillQA/Impact/index.html)** · Bản Windows đã bỏ nhạc nền, có âm thanh môi trường riêng cho cả sáu làng. Vào **Cài đặt → Âm thanh & Camera** để chỉnh riêng tiếng chiêu thức. Không có giọng nói.
 
 **[Đấu tập với 49 nhân vật và tra cứu phản chiêu](Docs/PhanCong.md)** · Nhấn **F6**, chọn đối thủ và đánh trúng một lần để xem họ kết ấn đáp trả. Dưới thanh máu đối thủ có đồng hồ hồi chiêu.
 
@@ -54,6 +56,8 @@ Nhấn **M** để mở hoặc đóng bản đồ khi đang chơi hoặc tạm d
 | F, M, Esc | Mở cửa khi có lời nhắc, bản đồ, tạm dừng |
 | F5 | Lưu nhanh hành trình |
 | F6 | Chọn, đổi hoặc dừng đấu tập |
+| F7 | Mở bảng Thử Thách Lục Đại Nhẫn Thôn (6 thủ lĩnh làng) |
+| F8 | Mở Lò Rèn & Nâng Cấp Nhẫn Giả (hoặc bấm G trước cửa hàng nhẫn cụ) |
 | Esc → Về cổng làng | Trở lại điểm dịch chuyển của làng hiện tại nếu bị kẹt |
 | G tại quầy Ichiraku, H | Mua mì với giá 120 Ryo, ăn một phần để hồi tối đa 450 HP |
 | Chuột trái hoặc J, K, R | Đánh thường, đánh nặng, ném kunai |

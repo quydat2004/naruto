@@ -14,13 +14,13 @@ namespace NarutoGame.Save
     internal sealed class JourneySave
     {
         internal const string FileName = "six_villages.json";
-        public int version = 2;
+        public int version = 3;
         public string village, savedAt, doorId;
         public bool atGate, hasWaypoint;
         public Vector3 position;
         public Vector2 waypoint;
         public float yaw, hp, chakra, stamina, skillCooldown, ultimateCooldown;
-        public int ryo, ramen;
+        public int ryo, ramen, trials, upgHp, upgChakra, upgAtk, upgDef;
         public string checksum;
         public int stamps;
 
@@ -42,7 +42,9 @@ namespace NarutoGame.Save
                 atGate = gate, position = actor.ActiveActor.position, yaw = actor.ActiveActor.eulerAngles.y,
                 hp = hero.currentHp, chakra = hero.currentChakra, stamina = hero.currentStamina,
                 skillCooldown = hero.skillCooldown, ultimateCooldown = hero.ultimateCooldown,
-                ryo = wallet.ryo, ramen = meal.count, hasWaypoint = hud.Waypoint.HasValue,
+                ryo = wallet.ryo, ramen = meal.count,
+                trials = hud.Trials, upgHp = hud.UpgHp, upgChakra = hud.UpgChakra, upgAtk = hud.UpgAtk, upgDef = hud.UpgDef,
+                hasWaypoint = hud.Waypoint.HasValue,
                 waypoint = hud.Waypoint.GetValueOrDefault(), doorId = hud.PinnedDoorId,
                 stamps = hud.Stamps
             };
@@ -69,6 +71,12 @@ namespace NarutoGame.Save
                 }
                 else atGate = true;
             }
+            hud.Trials = Mathf.Clamp(trials, 0, 63);
+            hud.UpgHp = Mathf.Clamp(upgHp, 0, VerticalSliceAnimeHUD.MaxUpgradeLevel);
+            hud.UpgChakra = Mathf.Clamp(upgChakra, 0, VerticalSliceAnimeHUD.MaxUpgradeLevel);
+            hud.UpgAtk = Mathf.Clamp(upgAtk, 0, VerticalSliceAnimeHUD.MaxUpgradeLevel);
+            hud.UpgDef = Mathf.Clamp(upgDef, 0, VerticalSliceAnimeHUD.MaxUpgradeLevel);
+            hud.ApplyShinobiUpgrades(healDelta: false);
             hero.currentHp = Mathf.Clamp(hp, 1, hero.maxHp);
             hero.currentChakra = Mathf.Clamp(chakra, 0, hero.maxChakra);
             hero.currentStamina = Mathf.Clamp(stamina, 0, hero.maxStamina);
@@ -102,15 +110,20 @@ namespace NarutoGame.Save
             if (!File.Exists(path)) return null;
             try
             {
-                var data = JsonUtility.FromJson<JourneySave>(File.ReadAllText(path));
-                if (data == null || (data.version != 1 && data.version != 2) || data.ryo < 0 || data.ramen < 0 ||
-                    data.stamps < 0 || data.stamps > 63 || (data.version == 1 && data.stamps != 0) ||
+                string rawText = File.ReadAllText(path);
+                var data = JsonUtility.FromJson<JourneySave>(rawText);
+                if (data == null || (data.version != 1 && data.version != 2 && data.version != 3) || data.ryo < 0 || data.ramen < 0 ||
+                    data.stamps < 0 || data.stamps > 63 || data.trials < 0 || data.trials > 63 ||
+                    data.upgHp < 0 || data.upgChakra < 0 || data.upgAtk < 0 || data.upgDef < 0 ||
+                    (data.version == 1 && data.stamps != 0) ||
                     data.hp <= 0 || ShinobiWorldRegionManager.FindVillage(data.village).id != data.village) return null;
                 var expected = data.checksum;
                 data.checksum = "";
                 var payload = JsonUtility.ToJson(data);
-                // The old writer ended the signed payload immediately after checksum.
+                // Preserve exact verification for legacy v1 and v2 save files.
                 if (data.version == 1) payload = payload.Replace(",\"stamps\":0}", "}");
+                if (data.version == 2 && !rawText.Contains("\"trials\":"))
+                    payload = payload.Replace(",\"trials\":0,\"upgHp\":0,\"upgChakra\":0,\"upgAtk\":0,\"upgDef\":0", "");
                 return GameSaveSystem.ComputeSha256(payload) == expected ? data : null;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
@@ -121,7 +134,7 @@ namespace NarutoGame.Save
 
         internal void Write(string path)
         {
-            version = 2;
+            version = 3;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             checksum = "";
             checksum = GameSaveSystem.ComputeSha256(JsonUtility.ToJson(this));

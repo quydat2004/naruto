@@ -36,6 +36,36 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
 
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half4 _AlbedoFill;
+            float _TileScale;
+            half _BumpScale;
+            half _BlendSharpness;
+            half _AOScale;
+            half _Paving;
+            half _VertexColorStrength;
+            half4 _ShadowColor;
+            half4 _DeepShadowColor;
+            half _CelThreshold;
+            half _CelSmooth;
+            half _ShadowStrength;
+            half _SpecIntensity;
+            half _SpecPower;
+            half4 _RimColor;
+            half _RimIntensity;
+            half4 _TopMossColor;
+            half _TopMossAmount;
+            half4 _EmissionColor;
+            half _EmissionStrength;
+        CBUFFER_END
+        ENDHLSL
+
         Pass
         {
             Name "ForwardLit"
@@ -54,8 +84,6 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Rendering/Shaders/VillageAtmosphere.hlsl"
 
             // Global character world position (xyz = pos, w = speed) for grounded contact shadow!
@@ -72,31 +100,6 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
-                half4 _BaseColor;
-                half4 _AlbedoFill;
-                float _TileScale;
-                half _BumpScale;
-                half _BlendSharpness;
-                half _AOScale;
-                half _Paving;
-                half _VertexColorStrength;
-                half4 _ShadowColor;
-                half4 _DeepShadowColor;
-                half _CelThreshold;
-                half _CelSmooth;
-                half _ShadowStrength;
-                half _SpecIntensity;
-                half _SpecPower;
-                half4 _RimColor;
-                half _RimIntensity;
-                half4 _TopMossColor;
-                half _TopMossAmount;
-                half4 _EmissionColor;
-                half _EmissionStrength;
-            CBUFFER_END
 
             struct Attributes
             {
@@ -208,15 +211,23 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 sharpenedTex = lerp(sharpenedTex, _AlbedoFill.rgb, _AlbedoFill.a);
                 half3 albedo = sharpenedTex * _BaseColor.rgb * vcol * (0.975h + 0.045h * (half)macroNoise);
                 half pool = 0;
+                half regionalSheen = 0;
                 UNITY_BRANCH if (_Paving > .5h)
                 {
                     half wash = SAMPLE_TEXTURE2D(_VillageNoise,sampler_VillageNoise,IN.positionWS.xz * .074).r;
+                    half drift = SAMPLE_TEXTURE2D(_VillageNoise,sampler_VillageNoise,IN.positionWS.xz * float2(.031,.095)).r;
                     half worn = smoothstep(.29h,.75h,wash);
-                    // Worn limestone edges are cooler than the sand in the joints.
-                    albedo *= lerp(half3(.61h,.74h,.92h),half3(1.01h,1.02h,1.04h),worn);
-                    pool = smoothstep(.5h,.64h,wash + .18h*(1-creviceAO)) * _VillageWeather.y * saturate(geomN.y);
-                    albedo *= 1 - .32h * _VillageWeather.y - .17h * pool;
-                    N = normalize(lerp(N,geomN,.78h*pool));
+                    // Worn limestone edges are cooler than the sand in the joints (Konoha baseline).
+                    half3 konohaWash = lerp(half3(.61h,.74h,.92h),half3(1.01h,1.02h,1.04h),worn);
+                    half regionalBlend = saturate(_VillageRoadTint.a);
+                    albedo *= lerp(konohaWash, _VillageRoadTint.rgb * lerp(.86h, 1.08h, worn), regionalBlend);
+                    // Regional joint/crevice fill (drifting sand in Suna, moss in Kiri, dark wet grit in Ame, frost in Kumo, red dust in Iwa)
+                    half jointMask = saturate((1.0h - creviceAO) * 1.45h + smoothstep(.56h, .88h, drift) * .28h) * regionalBlend;
+                    albedo = lerp(albedo, _VillageRoadCrevice.rgb, jointMask * .62h);
+                    regionalSheen = _VillageRoadCrevice.a * regionalBlend * saturate(geomN.y);
+                    pool = smoothstep(.48h,.63h,wash + .19h*(1-creviceAO)) * max(_VillageWeather.y, regionalSheen * .45h) * saturate(geomN.y);
+                    albedo *= 1 - .32h * _VillageWeather.y - .18h * pool;
+                    N = normalize(lerp(N,geomN,.80h*pool));
                 }
 
                 // Top-ledge moss on cliff/rock shelves
@@ -255,8 +266,8 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
                 litCol *= lerp(half3(.59h,.76h,1.03h),half3(1,1,1),shadowAtten);
                 litCol += (1.0h - cel) * creviceAO * half3(0.019h, 0.021h, 0.030h);
 
-                // Crisp stylized specular glint (sunlit roof tile crests, cobblestone bevels, metal trim)
-                half specAmt = _SpecIntensity + (_Paving > 0.5h ? 0.14h : 0.0h);
+                // Crisp stylized specular glint (sunlit roof tile crests, cobblestone bevels, wet/frosted regional stone)
+                half specAmt = _SpecIntensity + (_Paving > 0.5h ? (0.14h + regionalSheen * 0.20h) : 0.0h);
                 if (specAmt > 0.005h)
                 {
                     half3 H = SafeNormalize(L + V);
@@ -344,8 +355,6 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
             #pragma vertex ShadowVert
             #pragma fragment ShadowFrag
             #pragma multi_compile_instancing
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             float3 _LightDirection;
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -376,7 +385,6 @@ Shader "Naruto/VerticalSlice/TriplanarAnimeCel"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
             #pragma multi_compile_instancing
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings   { float4 positionCS : SV_POSITION; };

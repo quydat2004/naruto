@@ -31,7 +31,10 @@ namespace NarutoGame.VerticalSlice
         readonly List<InteractiveDoor> _allDoors = new List<InteractiveDoor>(260);
         readonly Dictionary<string, InteractiveDoor> _byId = new Dictionary<string, InteractiveDoor>(StringComparer.OrdinalIgnoreCase);
         readonly List<InteractiveDoor> _animatingDoors = new List<InteractiveDoor>(16);
+        readonly List<InteractiveDoor> _openDoors = new List<InteractiveDoor>(16);
         readonly Light[] _interiorLights = new Light[2];
+        float _cullSweepTimer;
+        Vector3 _lastCullCamPos = new Vector3(9999f, 0f, 9999f);
         Mesh _unitCubeMesh;
         Mesh _centerLeafMesh;
         Mesh _leftHingeLeafMesh;
@@ -211,8 +214,31 @@ namespace NarutoGame.VerticalSlice
         {
             if (door == null) return;
             door.Toggle();
+            if (door.isOpen)
+            {
+                if (!_openDoors.Contains(door)) _openDoors.Add(door);
+            }
+            else
+            {
+                _openDoors.Remove(door);
+            }
             if (!_animatingDoors.Contains(door))
                 _animatingDoors.Add(door);
+        }
+
+        public bool HasOpenDoorNear(Vector3 pos, float radius)
+        {
+            if (_openDoors.Count == 0) return false;
+            float r2 = radius * radius;
+            for (int i = 0; i < _openDoors.Count; i++)
+            {
+                var d = _openDoors[i];
+                if (d == null || !d.isOpen || d.record == null) continue;
+                float dx = d.record.x - pos.x;
+                float dz = d.record.z - pos.z;
+                if (dx * dx + dz * dz <= r2) return true;
+            }
+            return false;
         }
 
         void Update()
@@ -235,6 +261,13 @@ namespace NarutoGame.VerticalSlice
             Vector3 camP = mainCam != null ? mainCam.transform.position : p;
             float cullDistance = Mathf.Clamp(62f * QualitySettings.lodBias, 48f, 100f);
             float cullDistSq = cullDistance * cullDistance;
+            _cullSweepTimer -= dt;
+            bool doCullSweep = _cullSweepTimer <= 0f || (camP - _lastCullCamPos).sqrMagnitude > 9f;
+            if (doCullSweep)
+            {
+                _cullSweepTimer = 0.15f;
+                _lastCullCamPos = camP;
+            }
 
             InteractiveDoor bestDoor = null;
             float bestDoorD2 = 3.35f * 3.35f;
@@ -246,9 +279,12 @@ namespace NarutoGame.VerticalSlice
             {
                 var d = _allDoors[i];
                 var r = d.record;
-                float cdx = r.x - camP.x;
-                float cdz = r.z - camP.z;
-                d.SetRenderVisible((cdx * cdx + cdz * cdz) < cullDistSq || d.isOpen);
+                if (doCullSweep)
+                {
+                    float cdx = r.x - camP.x;
+                    float cdz = r.z - camP.z;
+                    d.SetRenderVisible((cdx * cdx + cdz * cdz) < cullDistSq || d.isOpen);
+                }
 
                 float dx = r.x - p.x;
                 float dz = r.z - p.z;

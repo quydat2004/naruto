@@ -79,8 +79,8 @@ namespace NarutoGame.VerticalSlice
         }
         void Puff(Vector3 c, Vector3 rad, Vector3 crownCenter, Color low, Color high)
         {
-            // Soft 5-sided biconvex painterly cloud pufflet (12 verts, 20 tris) — ZERO jagged flat wedges!
-            const int S = 5;
+            // Soft 4-sided biconvex painterly cloud pufflet (10 verts, 16 tris) — smooth rounded silhouette, 20% leaner!
+            const int S = 4;
             Vector3 outward = (c - crownCenter);
             outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : up;
             int bot = Point(c + down * rad.y, (outward * 0.65f + down * 0.35f + up * 0.25f).normalized, low * 0.86f, .43f);
@@ -141,8 +141,8 @@ namespace NarutoGame.VerticalSlice
         void Crown(Vector3 center,float radius,Color low,Color high)
         {
             float R(float a,float b) => Lerp(a,b,(float)_canopy.NextDouble());
-            int sides=_distant ? 7 : 10;
-            int rings=_distant ? 4 : 5;
+            int sides=_distant ? 6 : 8;
+            int rings=_distant ? 3 : 4;
             float phaseOffset = R(0, 6.283f);
             var size=new Vector3(radius,radius*this.R(.55f,.73f),radius*this.R(.86f,1.12f));
             for(int j=0;j<=rings;j++)
@@ -164,18 +164,18 @@ namespace NarutoGame.VerticalSlice
                 if(j>0) Bands(_vertices.Count-2*sides,sides);
             }
             if (_distant) return;
-            // Rounded outer lobes on the near mesh only.
-            for(int k=0;k<7;k++)
+            // Rounded outer lobes on the near mesh only (5 fuller puffs cut per-tree tris ~45% with zero jagged edges).
+            for(int k=0;k<5;k++)
             {
-                float phi = phaseOffset + k * (2f * PI / 7f) + R(-0.24f, 0.24f);
-                float y = R(-0.18f, 0.62f);
+                float phi = phaseOffset + k * (2f * PI / 5f) + R(-0.24f, 0.24f);
+                float y = R(-0.16f, 0.62f);
                 var sphereDir = (Dir(phi)*Sqrt(Max(0.05f, 1f-y*y)) + up*y).normalized;
                 var p = center + Scale(sphereDir, size) * R(0.76f, 0.90f);
-                float pr = radius * R(0.30f, 0.44f);
-                var pRad = new Vector3(pr, pr * R(0.62f, 0.78f), pr * R(0.88f, 1.12f));
+                float pr = radius * R(0.34f, 0.48f);
+                var pRad = new Vector3(pr, pr * R(0.64f, 0.80f), pr * R(0.88f, 1.12f));
                 float tCol = Clamp01(0.45f + 0.48f * y);
                 Puff(p, pRad, center, Color.Lerp(low * 0.84f, high * 0.94f, tCol), Color.Lerp(low, high * 1.10f, Clamp01(tCol + 0.34f)));
-                Spray(p + Scale(sphereDir,pRad)*.96f, sphereDir, pr, phi*5, low, high);
+                if (k < 4) Spray(p + Scale(sphereDir,pRad)*.96f, sphereDir, pr, phi*5, low, high);
             }
         }
         public Mesh Tree(string name,int baseTint,int tipTint,bool petals=false)
@@ -205,14 +205,14 @@ namespace NarutoGame.VerticalSlice
                 }
             }
             if (_distant) return Finish(name);
-            Grass(.83f,7,0xffe2b4);
+            Grass(.83f,4,0xffe2b4,10);
             if (petals)
             {
                 // Petal corners share a phase so each blossom drifts as one piece.
-                for(int j=0;j<52;j++)
+                for(int j=0;j<36;j++)
                 {
                     var p=Dir(j*2.4f)*R(.8f,3.2f)+up*R(3.25f,5.42f);
-                    float phase=j/52f;
+                    float phase=j/36f;
                     var axis=Dir(R(0,PI))*.043f;
                     var face=new Vector3(phase,2,0);
                     int a=Point(p-axis,face,Ink(0xf289ae),1);
@@ -253,33 +253,33 @@ namespace NarutoGame.VerticalSlice
                     a=b;
                 }
             }
-            Grass(.97f,4,0xffaa42);
+            Grass(.97f,3,0xffaa42,10);
             return Finish("Oasis palm");
         }
-        void Grass(float radius,int flowers,int tint)
+        void Grass(float radius,int flowers,int tint,int clumps=14)
         {
-            for(int k=0;k<22;k++)
+            for(int k=0;k<clumps;k++)
             {
                 var p=Dir(k*2.4f)*R(.08f,radius)-up*.04f;
-                float h=R(.24f,.56f);
-                for(int j=0;j<7;j++)
+                float h=R(.26f,.58f);
+                for(int j=0;j<5;j++)
                 {
                     var d=Dir(2.4f*j+k);
-                    Blade(p,(up*R(.58f,1.26f)+d*R(.24f,.92f))*h,Cross(up,d)*.042f,Ink(0x215b3e),Ink(j%2==0?0x7cb838:0xc0da52),.93f);
+                    Blade(p,(up*R(.58f,1.26f)+d*R(.24f,.92f))*h,Cross(up,d)*.048f,Ink(0x215b3e),Ink(j%2==0?0x7cb838:0xc0da52),.93f);
                 }
                 if(k>=flowers)continue;
                 var top=p+up*(h+.13f);
-                Limb(p,top,.014f,.008f,0x71a745,3);
-                for(int j=0;j<6;j++)
+                Limb(p,top,.015f,.009f,0x71a745,3);
+                for(int j=0;j<5;j++)
                 {
-                    var d=Dir(j*PI/3);
-                    Blade(top,d*.118f+up*.055f,Cross(up,d)*.056f,Ink(0xffb834),Ink(tint),.1f);
+                    var d=Dir(j*2f*PI/5f);
+                    Blade(top,d*.126f+up*.055f,Cross(up,d)*.062f,Ink(0xffb834),Ink(tint),.1f);
                 }
             }
         }
         public Mesh Flowers(int tint)
         {
-            Grass(1.18f,14,tint);
+            Grass(1.18f,9,tint,14);
             return Finish("Wildflowers");
         }
 

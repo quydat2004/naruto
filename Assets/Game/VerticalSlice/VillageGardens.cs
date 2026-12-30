@@ -49,10 +49,19 @@ namespace NarutoGame.VerticalSlice
                 new GardenMesh(45,true).Tree("Laurel canopy",0x175361,0x69c99f),
                 new GardenMesh(59,true).Tree("Golden canopy",0x875232,0xfada5a)
             };
+            var regionMgr = ShinobiWorldRegionManager.Instance;
+            Transform MakeVillageRoot(string villageId)
+            {
+                var r = new GameObject("Gardens_" + villageId).transform;
+                r.SetParent(transform, false);
+                regionMgr?.RegisterVillageAttachment(villageId, r.gameObject);
+                return r;
+            }
+            var konohaRoot = MakeVillageRoot("Konoha");
             void Leaf(int type,float x,float z,float size)
             {
                 float y=VerticalSliceSpawnAligner.SampleKonohaFloorY(x,z,1.5f);
-                Plant(type,new Vector3(x,y,z),size);
+                Plant(type,new Vector3(x,y,z),size,konohaRoot);
             }
             for(int sign=-1;sign<=1;sign+=2)
             {
@@ -88,11 +97,12 @@ namespace NarutoGame.VerticalSlice
                 float right = VerticalSliceSpawnAligner.SampleKonohaFloorY(x,z,1);
                 var cloth = new GardenMesh(318).Avenue("Konoha",x,right-left);
                 _scenery.Add(cloth);
-                Hang(cloth, new Vector3(0,left,z),Quaternion.identity,false);
+                Hang(cloth, new Vector3(0,left,z),Quaternion.identity,false,konohaRoot);
             }
             foreach(var v in ShinobiWorldRegionManager.Villages)
             {
                 if(v.id=="Konoha")continue;
+                var vRoot = MakeVillageRoot(v.id);
                 int type=v.id switch {"Suna"=>5,"Iwa"=>2,"Kumo"=>4,_=>3};
                 var center=new Vector3(v.centerXZ.x,v.fastTravelPos.y-.15f,v.centerXZ.y);
                 var banners = new GardenMesh(417).Avenue(v.id,6.1f,0);
@@ -100,7 +110,7 @@ namespace NarutoGame.VerticalSlice
                 var horizon = new GardenMesh(541+type*17).Horizon(v.id);
                 _scenery.Add(horizon);
                 var vista = new GameObject(horizon.name);
-                vista.transform.SetParent(transform,false);
+                vista.transform.SetParent(vRoot,false);
                 vista.transform.SetPositionAndRotation(center,Quaternion.Euler(0,v.fastTravelYaw,0));
                 vista.AddComponent<MeshFilter>().sharedMesh=horizon;
                 var skyline=vista.AddComponent<MeshRenderer>();
@@ -110,26 +120,26 @@ namespace NarutoGame.VerticalSlice
                 skyline.reflectionProbeUsage=ReflectionProbeUsage.Off;
                 float spacing = v.id=="Kumo" || v.id=="Ame" ? 24f : 34f;
                 foreach (float offset in new[] {-spacing,spacing})
-                    Hang(banners,center+Vector3.right*offset,Quaternion.Euler(0,90,0),true);
+                    Hang(banners,center+Vector3.right*offset,Quaternion.Euler(0,90,0),true,vRoot);
                 for(int side=-1;side<=1;side+=2)
                 for(int along=-1;along<=1;along+=2)
                 {
                     foreach(float x in new[]{13,27,41,56})
                     {
                         var p=center+new Vector3(along*(x+Range(-1,1)),0,side*Range(7.8f,8.6f));
-                        Plant(type,p,Range(.82f,1.18f));
-                        Plant(type==3?7:6,p+Vector3.right*1.16f,.93f);
+                        Plant(type,p,Range(.82f,1.18f),vRoot);
+                        Plant(type==3?7:6,p+Vector3.right*1.16f,.93f,vRoot);
                     }
-                    Plant(type,center+new Vector3(10*along,0,side*25),1.13f);
-                    Plant(type,center+new Vector3(17*along,0,side*27),.96f);
+                    Plant(type,center+new Vector3(10*along,0,side*25),1.13f,vRoot);
+                    Plant(type,center+new Vector3(17*along,0,side*27),.96f,vRoot);
                 }
             }
         }
 
-        void Hang(Mesh cloth, Vector3 position, Quaternion rotation, bool posts)
+        void Hang(Mesh cloth, Vector3 position, Quaternion rotation, bool posts, Transform parent)
         {
             var go = new GameObject(cloth.name);
-            go.transform.SetParent(transform,false);
+            go.transform.SetParent(parent,false);
             go.transform.SetPositionAndRotation(position,rotation);
             go.AddComponent<MeshFilter>().sharedMesh = cloth;
             var renderer = go.AddComponent<MeshRenderer>();
@@ -150,11 +160,11 @@ namespace NarutoGame.VerticalSlice
             }
         }
 
-        void Plant(int type,Vector3 position,float size)
+        void Plant(int type,Vector3 position,float size,Transform parent)
         {
             bool tree=type<6;
             var go=new GameObject(_plants[type].name);
-            go.transform.SetParent(transform,false);
+            go.transform.SetParent(parent,false);
             go.transform.SetPositionAndRotation(position,Quaternion.Euler(0,Range(0,360),0));
             go.transform.localScale=Vector3.one*size;
             go.AddComponent<MeshFilter>().sharedMesh=_plants[type];
@@ -173,9 +183,9 @@ namespace NarutoGame.VerticalSlice
                 far.shadowCastingMode=ShadowCastingMode.Off;
                 far.lightProbeUsage=LightProbeUsage.Off;
                 far.reflectionProbeUsage=ReflectionProbeUsage.Off;
-                lod.SetLODs(new[]{new LOD(.30f,new Renderer[]{renderer}),new LOD(.045f,new Renderer[]{far})});
+                lod.SetLODs(new[]{new LOD(.33f,new Renderer[]{renderer}),new LOD(.048f,new Renderer[]{far})});
             }
-            else lod.SetLODs(new[]{new LOD(tree?.07f:.082f,new Renderer[]{renderer})});
+            else lod.SetLODs(new[]{new LOD(tree?.075f:.095f,new Renderer[]{renderer})});
             lod.RecalculateBounds();
             if(tree)
             {

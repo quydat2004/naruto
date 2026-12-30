@@ -3,6 +3,9 @@
 
 // x = cloud opacity, y = wetness, z = low mist, w = suspended dust
 float4 _VillageWeather;
+half4 _VillageRoadTint;    // rgb = regional road surface tint, a = style blend
+half4 _VillageRoadCrevice; // rgb = regional mortar/crevice color, a = extra damp/frost sheen
+half4 _VillageWallTint;    // rgb = subtle regional street facade tint, a = blend weight
 float4 _CastWave;   // ground centre xz, radius, strength
 float4 _CastOrigin; // world position, inverse squared radius
 half4 _CastLight;   // hue, envelope

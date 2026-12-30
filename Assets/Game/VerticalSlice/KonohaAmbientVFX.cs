@@ -224,18 +224,18 @@ namespace NarutoGame.VerticalSlice
             }
             else if (regionId == "Kumo")
             {
-                // High-Altitude Kumogakure Cloud Wisps & Lightning Motes!
-                main.startLifetime = new ParticleSystem.MinMaxCurve(3.8f, 5.8f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1.0f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.45f, 1.05f);
-                main.gravityModifier = 0.0f;
+                // High-Altitude Kumogakure Crisp Alpine Snow Flurries & Luminous Mountain Mist!
+                main.startLifetime = new ParticleSystem.MinMaxCurve(4.2f, 6.4f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.45f, 1.05f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.20f);
+                main.gravityModifier = 0.025f;
                 main.startColor = new ParticleSystem.MinMaxGradient(
-                    new Color(0.94f, 0.98f, 1.00f, 0.34f),
-                    new Color(0.76f, 0.90f, 1.00f, 0.42f));
-                em.rateOverTime = 16f;
+                    new Color(0.95f, 0.98f, 1.00f, 0.78f),
+                    new Color(0.76f, 0.92f, 1.00f, 0.62f));
+                em.rateOverTime = 26f;
                 vel.x = new ParticleSystem.MinMaxCurve(1.4f, 2.8f);
-                vel.y = new ParticleSystem.MinMaxCurve(0.05f, 0.25f);
-                vel.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+                vel.y = new ParticleSystem.MinMaxCurve(-0.55f, -0.18f);
+                vel.z = new ParticleSystem.MinMaxCurve(-0.45f, 0.45f);
                 if (_ambientRend != null)
                 {
                     _ambientRend.renderMode = ParticleSystemRenderMode.Billboard;
@@ -264,17 +264,17 @@ namespace NarutoGame.VerticalSlice
             }
             else
             {
-                // Classic Sunlit Konoha Drifting Green & Golden Leaves!
-                main.startLifetime = new ParticleSystem.MinMaxCurve(5.5f, 8.5f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1.1f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.11f, 0.22f);
-                main.gravityModifier = 0.045f;
+                // Sunlit Konoha Drifting Sakura Blossom Petals & Warm Afternoon Leaves!
+                main.startLifetime = new ParticleSystem.MinMaxCurve(5.2f, 8.2f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 1.0f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.19f);
+                main.gravityModifier = 0.040f;
                 main.startColor = new ParticleSystem.MinMaxGradient(
-                    new Color(0.48f, 0.84f, 0.34f, 0.92f),
-                    new Color(0.86f, 0.92f, 0.42f, 0.88f));
-                em.rateOverTime = 7.5f;
-                vel.x = new ParticleSystem.MinMaxCurve(0.65f, 1.55f);
-                vel.y = new ParticleSystem.MinMaxCurve(-0.35f, 0.12f);
+                    new Color(1.00f, 0.76f, 0.84f, 0.92f),
+                    new Color(0.62f, 0.88f, 0.42f, 0.88f));
+                em.rateOverTime = 9.5f;
+                vel.x = new ParticleSystem.MinMaxCurve(0.65f, 1.50f);
+                vel.y = new ParticleSystem.MinMaxCurve(-0.34f, 0.10f);
                 vel.z = new ParticleSystem.MinMaxCurve(-0.45f, 0.45f);
                 if (_ambientRend != null)
                 {

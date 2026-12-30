@@ -19,10 +19,14 @@ namespace NarutoGame.Audio
         AudioSource _ambienceSource, _sfxSource, _skills, _charge;
         readonly Dictionary<string, AudioClip> _sfxClips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, AudioClip> _skillClips = new Dictionary<string, AudioClip>();
+        readonly Dictionary<string, AudioClip> _villageAmbience = new Dictionary<string, AudioClip>(System.StringComparer.OrdinalIgnoreCase);
+        AudioClip _desiredAmbience;
+        float _ambienceFade = 1f;
         HeroSignatureVFX _charging;
         internal bool Charging => _charging;
         internal int Releases { get; private set; }
         internal int CounterHits { get; private set; }
+        internal string ActiveAmbienceName => _ambienceSource && _ambienceSource.clip ? _ambienceSource.clip.name : "";
         bool _paused;
         int _lastImpactFrame = -1;
 
@@ -90,12 +94,61 @@ namespace NarutoGame.Audio
                 if (_paused) { _skills.Pause(); _charge.Pause(); }
                 else { _skills.UnPause(); _charge.UnPause(); }
             }
+            AudioClip target = ResolveRegionalAmbience();
+            if (target != null && target != _desiredAmbience)
+                _desiredAmbience = target;
+
+            if (_ambienceSource != null && _desiredAmbience != null)
+            {
+                bool indoor = !string.IsNullOrEmpty(NarutoGame.VerticalSlice.KonohaDoorManager.Instance?.CurrentInteriorNameVi);
+                float baseVol = sfxVolume * (indoor ? 0.14f : 0.32f);
+                float dt = Time.unscaledDeltaTime;
+                if (_ambienceSource.clip != _desiredAmbience)
+                {
+                    _ambienceFade = Mathf.MoveTowards(_ambienceFade, 0f, dt * 1.8f);
+                    if (_ambienceFade <= 0.01f || !_ambienceSource.isPlaying)
+                    {
+                        _ambienceSource.clip = _desiredAmbience;
+                        _ambienceSource.Play();
+                    }
+                }
+                else
+                {
+                    if (!_ambienceSource.isPlaying) _ambienceSource.Play();
+                    _ambienceFade = Mathf.MoveTowards(_ambienceFade, 1f, dt * 1.4f);
+                }
+                _ambienceSource.volume = baseVol * _ambienceFade;
+            }
+        }
+
+        internal void SnapAmbienceImmediate()
+        {
+            AudioClip target = ResolveRegionalAmbience();
+            if (target == null || _ambienceSource == null) return;
+            _desiredAmbience = target;
+            _ambienceFade = 1f;
+            if (_ambienceSource.clip != target)
+            {
+                _ambienceSource.clip = target;
+                _ambienceSource.Play();
+            }
+            else if (!_ambienceSource.isPlaying)
+            {
+                _ambienceSource.Play();
+            }
+        }
+
+        AudioClip ResolveRegionalAmbience()
+        {
+            var region = NarutoGame.VerticalSlice.ShinobiWorldRegionManager.Instance;
+            if (region != null && !string.IsNullOrEmpty(region.ActiveVillageId) &&
+                _villageAmbience.TryGetValue(region.ActiveVillageId, out var regional) && regional != null)
+                return regional;
+
             var weather = WeatherAndDayNightManager.Instance;
-            if (!weather) return;
-            var ambience = _sfxClips[weather.ActiveWeather == RegionWeatherType.Rain ? "amb_rain" : "amb_wind"];
-            if (_ambienceSource.clip == ambience) return;
-            _ambienceSource.clip = ambience;
-            _ambienceSource.Play();
+            if (!weather) return _sfxClips.TryGetValue("amb_wind", out var fallback) ? fallback : null;
+            string key = weather.ActiveWeather == RegionWeatherType.Rain ? "amb_rain" : "amb_wind";
+            return _sfxClips.TryGetValue(key, out var clip) ? clip : null;
         }
 
         public void SetVolumes(float skill, float sfx)
@@ -260,8 +313,26 @@ namespace NarutoGame.Audio
             _sfxClips["fanfare"]     = BuildFanfare("SFX_Fanfare");
             _sfxClips["door_slide"]  = LoadWav("SFX_DoorSlide")   ?? BuildNoiseBurst("SFX_DoorSlide", 0.30f, 240f, 0.32f);
             _sfxClips["door_open"]   = LoadWav("SFX_DoorOpen")    ?? BuildNoiseBurst("SFX_DoorOpen",  0.34f, 195f, 0.36f);
-            _sfxClips["amb_wind"]    = LoadWav("AMB_KonohaWind")  ?? BuildAmbientLoop("AMB_Wind", 4.0f, brightRain: false);
-            _sfxClips["amb_rain"]    = _sfxClips["amb_wind"];
+            _sfxClips["upgrade_forge"] = LoadWav("SFX_UpgradeForge") ?? _sfxClips["parry_clang"];
+            _sfxClips["trial_gong"]    = LoadWav("SFX_TrialGong")    ?? _sfxClips["fanfare"];
+            _sfxClips["stamp_chime"]   = LoadWav("SFX_StampChime")   ?? _sfxClips["perfect_dodge_chime"];
+            _sfxClips["coin_ryo"]      = LoadWav("SFX_CoinRyo")      ?? _sfxClips["ui_click"];
+
+            var ambKonoha = LoadWav("AMB_Konoha") ?? LoadWav("AMB_KonohaWind") ?? BuildAmbientLoop("AMB_Konoha", 4.0f, brightRain: false);
+            var ambSuna   = LoadWav("AMB_Suna")   ?? ambKonoha;
+            var ambKiri   = LoadWav("AMB_Kiri")   ?? ambKonoha;
+            var ambKumo   = LoadWav("AMB_Kumo")   ?? ambKonoha;
+            var ambIwa    = LoadWav("AMB_Iwa")    ?? ambKonoha;
+            var ambAme    = LoadWav("AMB_Ame")    ?? BuildAmbientLoop("AMB_Rain", 4.0f, brightRain: true);
+
+            _sfxClips["amb_wind"] = ambKonoha;
+            _sfxClips["amb_rain"] = ambAme;
+            _villageAmbience["Konoha"] = ambKonoha;
+            _villageAmbience["Suna"]   = ambSuna;
+            _villageAmbience["Kiri"]   = ambKiri;
+            _villageAmbience["Kumo"]   = ambKumo;
+            _villageAmbience["Iwa"]    = ambIwa;
+            _villageAmbience["Ame"]    = ambAme;
         }
 
         static AudioClip BuildHeavyImpact(string name)

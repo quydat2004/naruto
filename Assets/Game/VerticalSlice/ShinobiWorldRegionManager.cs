@@ -133,13 +133,37 @@ namespace NarutoGame.VerticalSlice
         public float ArrivalBannerTimer { get; private set; }
 
         readonly Dictionary<string, GameObject> _villageRoots = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, List<GameObject>> _villageAttachments = new Dictionary<string, List<GameObject>>(StringComparer.OrdinalIgnoreCase);
+        readonly List<MeshRenderer> _interiorFurnRenderers = new List<MeshRenderer>(16);
+        bool _interiorFurnVisible = true;
         Light _sunLight;
         Camera _camera;
         float _streamCheckTimer;
         Texture2D _noise;
         Vector4 _weather;
+        Vector4 _roadTint = new Vector4(1f, 1f, 1f, 0f);
+        Vector4 _roadCrevice = new Vector4(0.5f, 0.5f, 0.5f, 0f);
+        Vector4 _wallTint = new Vector4(1f, 1f, 1f, 0f);
         static readonly int WeatherId = Shader.PropertyToID("_VillageWeather");
+        static readonly int RoadTintId = Shader.PropertyToID("_VillageRoadTint");
+        static readonly int RoadCreviceId = Shader.PropertyToID("_VillageRoadCrevice");
+        static readonly int WallTintId = Shader.PropertyToID("_VillageWallTint");
         static readonly int NoiseId = Shader.PropertyToID("_VillageNoise");
+
+        public void RegisterVillageAttachment(string villageId, GameObject attachment)
+        {
+            if (string.IsNullOrEmpty(villageId) || attachment == null) return;
+            if (!_villageAttachments.TryGetValue(villageId, out var list))
+            {
+                list = new List<GameObject>(4);
+                _villageAttachments[villageId] = list;
+            }
+            if (!list.Contains(attachment)) list.Add(attachment);
+            bool active = ActiveVillage == null || string.Equals(ActiveVillage.id, villageId, StringComparison.OrdinalIgnoreCase);
+            if (!active && _villageRoots.TryGetValue(villageId, out var root) && root != null)
+                active = root.activeSelf;
+            attachment.SetActive(active);
+        }
 
         // A small periodic field shared by the cloud projection, stone wash and water.
         static Texture2D CreateNoise()
@@ -189,6 +213,9 @@ namespace NarutoGame.VerticalSlice
         {
             if (Instance != this) return;
             Shader.SetGlobalVector(WeatherId, Vector4.zero);
+            Shader.SetGlobalVector(RoadTintId, new Vector4(1f, 1f, 1f, 0f));
+            Shader.SetGlobalVector(RoadCreviceId, Vector4.zero);
+            Shader.SetGlobalVector(WallTintId, new Vector4(1f, 1f, 1f, 0f));
             Shader.SetGlobalTexture(NoiseId, null);
             Destroy(_noise);
             Instance = null;
@@ -223,13 +250,39 @@ namespace NarutoGame.VerticalSlice
             for (int i = 0; i < worldRoot.transform.childCount; i++)
             {
                 var child = worldRoot.transform.GetChild(i).gameObject;
+                if (child.name.StartsWith("VS_Konoha_", StringComparison.OrdinalIgnoreCase))
+                {
+                    RegisterVillageAttachment("Konoha", child);
+                    foreach (var mr in child.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (mr.name.StartsWith("VS_Konoha_IntFurn", StringComparison.OrdinalIgnoreCase) ||
+                            mr.name.StartsWith("VS_Konoha_LandmarkFurniture", StringComparison.OrdinalIgnoreCase))
+                            _interiorFurnRenderers.Add(mr);
+                    }
+                    continue;
+                }
                 for (int k = 0; k < ids.Length; k++)
                 {
                     if (child.name.IndexOf($"VS_Village_{ids[k]}", StringComparison.OrdinalIgnoreCase) >= 0)
                         _villageRoots[ids[k]] = child;
                 }
             }
-            Debug.Log($"[SHINOBI_WORLD] Cached {_villageRoots.Count} distant village roots for seamless streaming.");
+            UpdateInteriorFurnitureVisibility(ActiveVillage != null ? ActiveVillage.fastTravelPos : Vector3.zero, force: true);
+            Debug.Log($"[SHINOBI_WORLD] Cached {_villageRoots.Count} distant village roots & {_interiorFurnRenderers.Count} interior furniture renderers.");
+        }
+
+        void UpdateInteriorFurnitureVisibility(Vector3 playerPos, bool force = false)
+        {
+            if (_interiorFurnRenderers.Count == 0) return;
+            var dm = KonohaDoorManager.Instance;
+            bool needInterior = dm != null && (!string.IsNullOrEmpty(dm.CurrentInteriorNameVi) || dm.HasOpenDoorNear(playerPos, 24f));
+            if (!force && needInterior == _interiorFurnVisible) return;
+            _interiorFurnVisible = needInterior;
+            for (int i = 0; i < _interiorFurnRenderers.Count; i++)
+            {
+                var mr = _interiorFurnRenderers[i];
+                if (mr != null) mr.enabled = needInterior;
+            }
         }
 
         public static ShinobiVillageDef FindVillage(string id)
@@ -245,9 +298,12 @@ namespace NarutoGame.VerticalSlice
             var v = FindVillage(villageId);
             if (v == null) return;
 
-            // 1. Ensure destination village mesh/colliders are ACTIVE before floor raycast!
+            // 1. Ensure destination village mesh/colliders & attachments are ACTIVE before floor raycast!
             if (_villageRoots.TryGetValue(v.id, out var vRoot) && vRoot != null && !vRoot.activeSelf)
                 vRoot.SetActive(true);
+            if (_villageAttachments.TryGetValue(v.id, out var attList))
+                for (int i = 0; i < attList.Count; i++)
+                    if (attList[i] != null && !attList[i].activeSelf) attList[i].SetActive(true);
             Physics.SyncTransforms();
 
             var pc = NinjaPlayerController.Instance;
@@ -262,6 +318,7 @@ namespace NarutoGame.VerticalSlice
                 ArrivalBannerTimer = 0f;
             SetActiveRegion(v, onHighway: false, instantLighting: true, showBanner: triggerBanner);
             UpdateDistanceStreaming(v.fastTravelPos);
+            GameAudioManager.Instance?.SnapAmbienceImmediate();
             GameAudioManager.Instance?.PlaySfx("ui_click", 0.04f);
             Debug.Log($"[SHINOBI_WORLD] Fast-traveled to {v.id} ({v.nameVi}) at {v.fastTravelPos}.");
         }
@@ -297,9 +354,10 @@ namespace NarutoGame.VerticalSlice
             else if (ActiveVillage != null && pc != null)
                 pc.waterSurfaceY = insideVillage ? ActiveVillage.waterY : -2.80f;
 
-            // 2. Smoothly blend regional atmosphere (Sun, Ambient, Fog)
+            // 2. Smoothly blend regional atmosphere (Sun, Ambient, Fog) & toggle indoor furniture cleanly
             if (ActiveVillage != null)
                 BlendAtmosphere(ActiveVillage, Time.deltaTime * 2.2f);
+            UpdateInteriorFurnitureVisibility(p);
 
             // 3. Periodically stream distant village roots for 50-60 FPS on Intel UHD!
             _streamCheckTimer -= Time.unscaledDeltaTime;
@@ -348,6 +406,39 @@ namespace NarutoGame.VerticalSlice
             };
             _weather = Vector4.Lerp(_weather, weather, t);
             Shader.SetGlobalVector(WeatherId, _weather);
+            Vector4 roadTint = v.id switch
+            {
+                "Suna" => new Vector4(1.22f, 0.96f, 0.64f, 0.88f), // Sun-baked desert sandstone flagstones
+                "Kiri" => new Vector4(0.74f, 0.90f, 0.94f, 0.84f), // Cool damp coastal slate stone
+                "Ame"  => new Vector4(0.56f, 0.64f, 0.74f, 0.92f), // Dark rain-soaked basalt & steel-grey slate
+                "Iwa"  => new Vector4(1.14f, 0.82f, 0.64f, 0.86f), // Rugged terracotta canyon slabs
+                "Kumo" => new Vector4(1.04f, 1.08f, 1.16f, 0.80f), // Crisp pale mountain granite
+                _      => new Vector4(1.00f, 1.00f, 1.00f, 0.00f)  // Konoha classic warm limestone cobblestone
+            };
+            Vector4 roadCrevice = v.id switch
+            {
+                "Suna" => new Vector4(1.02f, 0.76f, 0.42f, 0.06f), // Wind-drifted golden desert sand in joints
+                "Kiri" => new Vector4(0.24f, 0.46f, 0.42f, 0.46f), // Mossy teal crevices + damp harbor sheen
+                "Ame"  => new Vector4(0.16f, 0.22f, 0.32f, 0.88f), // Wet dark iron-slate grit + puddle specular
+                "Iwa"  => new Vector4(0.72f, 0.40f, 0.26f, 0.04f), // Warm highland clay dust
+                "Kumo" => new Vector4(0.92f, 0.96f, 1.04f, 0.56f), // Frosted alpine snow seams + crisp glint
+                _      => new Vector4(0.50f, 0.50f, 0.50f, 0.00f)
+            };
+            Vector4 wallTint = v.id switch
+            {
+                "Suna" => new Vector4(1.08f, 0.95f, 0.80f, 0.36f),
+                "Kiri" => new Vector4(0.86f, 0.96f, 0.98f, 0.34f),
+                "Ame"  => new Vector4(0.76f, 0.84f, 0.94f, 0.44f),
+                "Iwa"  => new Vector4(1.06f, 0.90f, 0.80f, 0.34f),
+                "Kumo" => new Vector4(0.96f, 0.99f, 1.06f, 0.30f),
+                _      => new Vector4(1.00f, 1.00f, 1.00f, 0.00f)
+            };
+            _roadTint    = Vector4.Lerp(_roadTint, roadTint, t);
+            _roadCrevice = Vector4.Lerp(_roadCrevice, roadCrevice, t);
+            _wallTint    = Vector4.Lerp(_wallTint, wallTint, t);
+            Shader.SetGlobalVector(RoadTintId, _roadTint);
+            Shader.SetGlobalVector(RoadCreviceId, _roadCrevice);
+            Shader.SetGlobalVector(WallTintId, _wallTint);
             if (_sunLight != null)
             {
                 _sunLight.color = Color.Lerp(_sunLight.color, v.sunColor, t);
@@ -366,15 +457,23 @@ namespace NarutoGame.VerticalSlice
         void UpdateDistanceStreaming(Vector3 refPos)
         {
             Vector2 refXZ = new Vector2(refPos.x, refPos.z);
-            foreach (var kv in _villageRoots)
+            for (int vi = 0; vi < Villages.Length; vi++)
             {
-                if (kv.Value == null) continue;
-                var v = FindVillage(kv.Key);
+                var v = Villages[vi];
                 float dist = Vector2.Distance(refXZ, v.centerXZ);
-                float limit = Mathf.Min(440f, RenderSettings.fogEndDistance + v.radius);
-                bool shouldBeActive = dist < limit || (ActiveVillage != null && ActiveVillage.id == kv.Key);
-                if (kv.Value.activeSelf != shouldBeActive)
-                    kv.Value.SetActive(shouldBeActive);
+                float maxDist = v.id == "Konoha" ? 405f : 440f;
+                float limit = Mathf.Min(maxDist, RenderSettings.fogEndDistance + v.radius);
+                bool shouldBeActive = dist < limit || (ActiveVillage != null && ActiveVillage.id == v.id);
+
+                if (_villageRoots.TryGetValue(v.id, out var root) && root != null && root.activeSelf != shouldBeActive)
+                    root.SetActive(shouldBeActive);
+
+                if (_villageAttachments.TryGetValue(v.id, out var attList))
+                {
+                    for (int i = 0; i < attList.Count; i++)
+                        if (attList[i] != null && attList[i].activeSelf != shouldBeActive)
+                            attList[i].SetActive(shouldBeActive);
+                }
             }
         }
     }

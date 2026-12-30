@@ -10,7 +10,7 @@ namespace NarutoGame.NPC
     // is travelled distance, so turn speed and foot cadence agree with the route.
     public sealed class VillageWalker : MonoBehaviour
     {
-        const float Radius=.59f, Stride=1.09f;
+        const float Radius=.59f, Stride=1.14f;
         readonly Transform[] _arm=new Transform[2],_sleeve=new Transform[2],_hand=new Transform[2],
                              _leg=new Transform[2],_shin=new Transform[2],_foot=new Transform[2];
         Transform _torso,_head,_eyes,_mouth,_rig;
@@ -38,8 +38,8 @@ namespace NarutoGame.NPC
                 w._side=Vector3.Cross(Vector3.up,d);
                 w._span=length;
                 w._distance=t*length;
-                w._speed=.91f+.083f*(serial%5);
-                w._scale=.93f+.047f*(serial%4);
+                w._speed=.96f+.085f*(serial%5);
+                w._scale=1.01f+.038f*(serial%4);
                 w._clock=serial*.825f;
                 if(slope)
                 {
@@ -185,9 +185,9 @@ namespace NarutoGame.NPC
             float sway=Sin(2*PI*cycle)*_pace, breath=Sin(_clock*2.8f), greet=Sin(PI*_greet);
             var hip=new Vector3(.023f*sway,.766f-.022f*Cos(4*PI*cycle),0);
             _torso.localPosition=hip+Vector3.up*(.005f*breath);
-            _torso.localRotation=Quaternion.Euler(4+greet*6,9*Cos(2*PI*cycle)*_pace,sway*2);
-            _head.localPosition=_torso.localPosition+_torso.localRotation*new Vector3(0,.494f,.016f);
-            _head.localRotation=Quaternion.Euler(3+breath+greet*11,_turn+sway*3,-sway*2);
+            _torso.localRotation=Quaternion.Euler(2.5f+greet*5.5f,8*Cos(2*PI*cycle)*_pace,sway*2.2f);
+            _head.localPosition=_torso.localPosition+_torso.localRotation*new Vector3(0,.494f,.014f);
+            _head.localRotation=Quaternion.Euler(2+breath+greet*10,_turn+sway*3,-sway*2);
             float blink=SmoothStep(.07f,1,Abs(Repeat(_clock,3.71f)-.8f)*12);
             _eyes.localScale=new Vector3(1,blink,1);
             _mouth.localScale=new Vector3(1,.1f+greet*Abs(Sin(_clock*12)),1);
@@ -206,10 +206,11 @@ namespace NarutoGame.NPC
                 VillageResident.Link(_shin[i],knee,ankle,.38f);
                 _foot[i].localPosition=ankle;
                 _foot[i].localRotation=Quaternion.Euler(18*lift*Cos(PI*swing),s*5,0);
-                var shoulder=_torso.localPosition+_torso.localRotation*new Vector3(.17f*s,.38f,0);
+                var shoulder=_torso.localPosition+_torso.localRotation*new Vector3(.158f*s,.384f,0);
                 float wave=i==1?greet:0;
-                var elbow=shoulder+new Vector3(s*(.058f+.14f*wave),-.236f+wave*.17f,-z*.44f-.05f);
-                var hand=elbow+Vector3.Lerp(new Vector3(s*.011f,-.246f,.119f-z*.34f),
+                float armSwing=Cos(2*PI*cycle+i*PI)*_pace;
+                var elbow=shoulder+new Vector3(s*(.052f+.14f*wave),-.238f+wave*.17f,-.055f+armSwing*.14f);
+                var hand=elbow+Vector3.Lerp(new Vector3(s*.008f,-.244f,.108f+armSwing*.18f),
                     new Vector3(.05f+.085f*Sin(_clock*16),.219f,.12f),wave);
                 VillageResident.Link(_sleeve[i],shoulder,elbow,.235f);
                 VillageResident.Link(_arm[i],elbow,hand,.274f);

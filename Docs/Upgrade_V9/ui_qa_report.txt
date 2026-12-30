@@ -1,0 +1,30 @@
+[UITEST][PASS] U01_NO_SUBTITLES: SubtitlesEnabled=False
+[UITEST][PASS] U02_MAIN_MENU: activeMenu=MainMenu, panorama=True, timeScale=1.0
+[UITEST][PASS] U03_SETTINGS_TABS: tab0Ok=True, tab1Ok=True
+[UITEST][PASS] U03B_RESERVED_CANCEL: Map and movement reserved, Escape cancels without changing keys
+[UITEST][PASS] U03C_BINDINGS: Swap, reload, keypad and shortcut ownership
+[UITEST][PASS] U03D_INVALID_KEYS: Invalid settings restore all defaults
+[UITEST][PASS] U04_DISPLAY_MODE_FULLSCREEN_WINDOWED: fsOk=True, winOk=True, winRes=1280x720, mode=Windowed
+[UITEST][PASS] U05B_TOGGLE_MAP: Map shortcut opens and returns to gameplay
+[UITEST][PASS] U05C_RESET_KEYS: Pause menu bindings and key-only reset
+[UITEST][PASS] U05_PAUSE_MENU: activeMenu=PauseMenu, timeScale=0.0
+[UITEST][PASS] U10_MAP_PAUSE_AND_PIN: backToPause=True, waypoint=(-115.00, -295.00)
+[UITEST][PASS] U06_WORLD_MAP_AND_FAST_TRAVEL: mapOpen=True, village=Suna, bannerTimer=3.74
+[UITEST][PASS] U07_GAMEPLAY_HUD_CLEAN: menuActive=False, timeScale=1.0
+[UITEST][PASS] U08_COMBAT_BOSS_GUARD_HUD: isGuarding=True, lockedTarget=True
+[UITEST][PASS] U09_DOOR_PROMPT_HUD: nearestDoor=Học Viện Ninja Konoha (忍者学校)
+[UITEST][PASS] U12_ENTRANCE_PIN: pinned=True, cleared=True
+[UITEST][PASS] U11_RESPAWN: defeated=True, hp=1200, pos=(0.00, 1.82, -142.00)
+[UITEST][PASS] U13_SAVE: saved=True
+[UITEST][PASS] U14_CONTINUE: pos=(0.00, 1.76, -116.00), hp=739, balance=430, pin=Konoha_Ninja_Academy
+[UITEST][PASS] U15_GATE_FALLBACK: village=Iwa, pos=(-282.00, 8.14, 290.00)
+[UITEST][PASS] U16_BACKUP: village=Konoha, balance=430
+[UITEST][PASS] U21_RESIDENT_COLORS: painted=40/40
+[UITEST][PASS] U17_STREETS: trees=166, flowers=166, pedestrians=16
+[UITEST][PASS] U18_LEGACY: version=1, balance=430
+[UITEST][PASS] U19_SIX_STAMPS: stamps=63, balance=1430
+[UITEST][PASS] U20_STAMPS_RELOAD: stamps=63, balance=1430
+[UITEST][PASS] U22_UPGRADES_AND_SAVE: menu=True, applied=True, reload=True, maxHp=1380, ryo=1250
+[UITEST][PASS] U23_VILLAGE_TRIAL_AND_SAVE: menu=True, spawn=True, cleared=True, reload=True, trials=1, ryo=1550
+[UITEST][PASS] U24_SIX_VILLAGE_AMBIENCE: noMusic=True, distinctAmbiences=6 (AMB_Konoha,AMB_Suna,AMB_Kiri,AMB_Kumo,AMB_Iwa,AMB_Ame)
+=== UI QA SUMMARY: 29/29 PASSED, 0 FAILED ===
